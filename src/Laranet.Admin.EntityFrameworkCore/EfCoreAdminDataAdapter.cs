@@ -1,5 +1,7 @@
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Linq.Expressions;
+using System.Reflection;
 using Laranet.Admin;
 using Microsoft.EntityFrameworkCore;
 
@@ -665,8 +667,15 @@ public sealed class EfCoreAdminDataAdapter : IAdminDataAdapter, IAdminEnhancemen
 
 internal static class AdminReflectionExtensions
 {
+    // Property lookup is name-based and runs per field per row; memoizing it
+    // removes the repeated string search while keeping GetProperty semantics
+    // (including default Public|Instance binding) unchanged.
+    private static readonly ConcurrentDictionary<(Type Type, string Name), PropertyInfo?> Cache =
+        new();
+
     public static object? GetPropertyValue(this Type type, object instance, string name)
     {
-        return type.GetProperty(name)?.GetValue(instance);
+        var property = Cache.GetOrAdd((type, name), static key => key.Type.GetProperty(key.Name));
+        return property?.GetValue(instance);
     }
 }
