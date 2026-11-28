@@ -4,6 +4,9 @@
 - **Date:** 2026-11-15
 - **Supersedes:** The prototype decisions in ADR-0012 where this contract is more
   specific.
+- **Amended by:** [ADR-0017](0017-optional-standalone-admin-authentication.md),
+  which permits an optional standalone login and overrides the authentication
+  non-goal below. The rest of this decision is unchanged.
 
 ## Context
 
@@ -96,6 +99,11 @@ Authentication remains the application's responsibility. The Admin integration:
 - Does not create users, roles, cookies, tokens, password storage, or audit storage.
 - Does not introduce `Laranet.Security`.
 
+> **Amended:** an optional, opt-in standalone login built on the same native
+> primitives is now permitted. See
+> [ADR-0017](0017-optional-standalone-admin-authentication.md). Authorization
+> behavior described here is unchanged.
+
 The prototype's `Admin.Products` policy is the reference use case. A default policy
 may be conventional, but applications must be able to override it.
 
@@ -135,7 +143,10 @@ or exception hierarchy.
 - Automatic discovery of every entity or DbContext.
 - A generic repository or unit of work.
 - A custom ORM, query language, or persistence transaction manager.
-- Authentication, authorization, roles, or audit infrastructure.
+- Authentication, authorization, roles, or audit infrastructure — **as a
+  general-purpose system**; see
+  [ADR-0017](0017-optional-standalone-admin-authentication.md) for the
+  optional, admin-specific login that amends this bullet.
 - A custom view engine or frontend framework.
 - Bulk operations, dashboards, imports, relationship editors, and workflows in the
   first vertical slice.
