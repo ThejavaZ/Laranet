@@ -103,6 +103,76 @@ public class EfCoreAdminDataAdapterTests
         return db;
     }
 
+    [Fact]
+    public async Task Adapter_ShouldRejectDelete_WhenNonCascadingRelationStillReferencesRow()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        var category = new AdminCategory { Name = "Keyboards" };
+        db.Categories.Add(category);
+        await db.SaveChangesAsync();
+        db.CategoryItems.Add(new AdminCategoryItem { CategoryId = category.Id });
+        await db.SaveChangesAsync();
+
+        var adapter = new EfCoreAdminDataAdapter(db);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => adapter.DeleteAsync(CategoryResource, category.Id));
+
+        Assert.Contains("CategoryItem", error.Message, StringComparison.Ordinal);
+        Assert.Contains("CategoryId", error.Message, StringComparison.Ordinal);
+        Assert.NotNull(await db.Categories.SingleAsync());
+
+        db.CategoryItems.Remove(await db.CategoryItems.SingleAsync());
+        await db.SaveChangesAsync();
+
+        await adapter.DeleteAsync(CategoryResource, category.Id);
+
+        Assert.Empty(await db.Categories.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Adapter_ShouldAllowDelete_WhenOnlyCascadingRelationsReferenceRow()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        var parent = new AdminGroup { Name = "Admins" };
+        db.Groups.Add(parent);
+        await db.SaveChangesAsync();
+        db.GroupItems.Add(new AdminGroupItem { GroupId = parent.Id });
+        await db.SaveChangesAsync();
+
+        var adapter = new EfCoreAdminDataAdapter(db);
+        await adapter.DeleteAsync(GroupResource, parent.Id);
+
+        Assert.Empty(await db.Groups.ToListAsync());
+        Assert.Empty(await db.GroupItems.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Adapter_ShouldNotBlockSoftDelete_WhenRelationsStillReferenceRow()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        var adapter = new EfCoreAdminDataAdapter(db);
+
+        var created = await adapter.CreateAsync(
+            Resource,
+            new Dictionary<string, object?>
+            {
+                ["Name"] = "Keyboard",
+                ["Price"] = "99",
+                ["IsActive"] = "true",
+            });
+
+        await adapter.DeleteAsync(Resource, created["Id"]!);
+
+        Assert.True((await db.Products.SingleAsync()).IsDeleted);
+    }
+
     private static AdminResource Resource { get; } = new(
         "Products",
         typeof(AdminProduct),
@@ -137,6 +207,26 @@ public class EfCoreAdminDataAdapterTests
         [],
         []);
 
+    private static AdminResource CategoryResource { get; } = new(
+        "Categories",
+        typeof(AdminCategory),
+        [
+            new AdminField("Id", "ID", typeof(int), IsKey: true, IsReadOnly: true),
+            new AdminField("Name", "Name", typeof(string)),
+        ],
+        [],
+        []);
+
+    private static AdminResource GroupResource { get; } = new(
+        "Groups",
+        typeof(AdminGroup),
+        [
+            new AdminField("Id", "ID", typeof(int), IsKey: true, IsReadOnly: true),
+            new AdminField("Name", "Name", typeof(string)),
+        ],
+        [],
+        []);
+
     private sealed class AdminProduct
     {
         public int Id { get; set; }
@@ -152,9 +242,64 @@ public class EfCoreAdminDataAdapterTests
         public DateTimeOffset? DeletedAt { get; set; }
     }
 
+    private sealed class AdminCategory
+    {
+        public int Id { get; set; }
+
+        public string Name { get; set; } = string.Empty;
+    }
+
+    private sealed class AdminCategoryItem
+    {
+        public int Id { get; set; }
+
+        public int CategoryId { get; set; }
+
+        public AdminCategory? Category { get; set; }
+    }
+
+    private sealed class AdminGroup
+    {
+        public int Id { get; set; }
+
+        public string Name { get; set; } = string.Empty;
+    }
+
+    private sealed class AdminGroupItem
+    {
+        public int Id { get; set; }
+
+        public int GroupId { get; set; }
+
+        public AdminGroup? Group { get; set; }
+    }
+
     private sealed class AdminDbContext(DbContextOptions<AdminDbContext> options)
         : DbContext(options)
     {
         public DbSet<AdminProduct> Products => Set<AdminProduct>();
+
+        public DbSet<AdminCategory> Categories => Set<AdminCategory>();
+
+        public DbSet<AdminCategoryItem> CategoryItems => Set<AdminCategoryItem>();
+
+        public DbSet<AdminGroup> Groups => Set<AdminGroup>();
+
+        public DbSet<AdminGroupItem> GroupItems => Set<AdminGroupItem>();
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<AdminCategoryItem>()
+                .HasOne(item => item.Category)
+                .WithMany()
+                .HasForeignKey(item => item.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<AdminGroupItem>()
+                .HasOne(item => item.Group)
+                .WithMany()
+                .HasForeignKey(item => item.GroupId)
+                .OnDelete(DeleteBehavior.Cascade);
+        }
     }
 }

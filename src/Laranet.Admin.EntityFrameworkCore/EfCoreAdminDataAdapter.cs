@@ -4,6 +4,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using Laranet.Admin;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace Laranet.Admin.EntityFrameworkCore;
 
@@ -141,11 +142,128 @@ public sealed class EfCoreAdminDataAdapter : IAdminDataAdapter, IAdminEnhancemen
         }
         else
         {
+            // A soft-deleted row stays in the table, so its foreign keys remain
+            // valid. A physical removal must not hand a constraint violation to
+            // the provider.
+            var blocker = await FindBlockingDependentAsync(
+                resource,
+                key,
+                cancellationToken);
+
+            if (blocker is not null)
+            {
+                throw new InvalidOperationException(blocker);
+            }
+
             db.Remove(entity);
         }
 
         await db.SaveChangesAsync(cancellationToken);
     }
+
+    /// <summary>
+    /// Builds a message when a non-cascading relationship still references the row
+    /// that is about to be removed, or <see langword="null"/> when deletion is safe.
+    /// </summary>
+    private async Task<string?> FindBlockingDependentAsync(
+        AdminResource resource,
+        object key,
+        CancellationToken cancellationToken)
+    {
+        var principal = db.Model.FindEntityType(resource.ModelType);
+
+        if (principal?.FindPrimaryKey() is not { Properties.Count: 1 } principalKey)
+        {
+            return null;
+        }
+
+        var keyValue = ConvertValue(key, principalKey.Properties[0].ClrType);
+
+        if (keyValue is null)
+        {
+            return null;
+        }
+
+        foreach (var dependent in db.Model.GetEntityTypes())
+        {
+            if (dependent.ClrType is null)
+            {
+                continue;
+            }
+
+            foreach (var foreignKey in dependent.GetForeignKeys())
+            {
+                if (foreignKey.PrincipalEntityType != principal ||
+                    !IsSameKey(foreignKey.PrincipalKey.Properties, principalKey.Properties) ||
+                    foreignKey.Properties.Count != 1 ||
+                    !BlocksDeletion(foreignKey.DeleteBehavior))
+                {
+                    continue;
+                }
+
+                var property = foreignKey.Properties[0];
+
+                if (!await HasReferencesAsync(
+                        dependent.ClrType,
+                        property.Name,
+                        keyValue,
+                        cancellationToken))
+                {
+                    continue;
+                }
+
+                return $"Cannot delete this {resource.SingularName}: " +
+                    $"{dependent.ClrType.Name} records still reference it " +
+                    $"through '{property.Name}'.";
+            }
+        }
+
+        return null;
+    }
+
+    private async Task<bool> HasReferencesAsync(
+        Type dependentType,
+        string propertyName,
+        object keyValue,
+        CancellationToken cancellationToken)
+    {
+        var parameter = Expression.Parameter(dependentType, "entity");
+        var property = Expression.Property(parameter, propertyName);
+        Expression constant = Expression.Constant(keyValue);
+
+        if (constant.Type != property.Type)
+        {
+            constant = Expression.Convert(constant, property.Type);
+        }
+
+        var predicate = Expression.Lambda(
+            Expression.Equal(property, constant),
+            parameter);
+        var source = QueryableMethod(
+            "Where",
+            dependentType,
+            CreateQuery(dependentType),
+            predicate);
+
+        return await AnyAsync(source, cancellationToken);
+    }
+
+    private static bool IsSameKey(
+        IReadOnlyList<IProperty> left,
+        IReadOnlyList<IProperty> right)
+    {
+        return left.Count == right.Count &&
+            left.Select(property => property.Name)
+                .OrderBy(name => name, StringComparer.Ordinal)
+                .SequenceEqual(
+                    right.Select(property => property.Name)
+                        .OrderBy(name => name, StringComparer.Ordinal));
+    }
+
+    private static bool BlocksDeletion(DeleteBehavior behavior) =>
+        behavior is DeleteBehavior.Restrict
+            or DeleteBehavior.NoAction
+            or DeleteBehavior.ClientNoAction;
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<AdminLookupOption>> GetLookupAsync(
@@ -644,6 +762,24 @@ public sealed class EfCoreAdminDataAdapter : IAdminDataAdapter, IAdminEnhancemen
         await task;
 
         return (long)task.GetType().GetProperty("Result")!.GetValue(task)!;
+    }
+
+    private static async Task<bool> AnyAsync(
+        IQueryable source,
+        CancellationToken cancellationToken)
+    {
+        var method = typeof(EntityFrameworkQueryableExtensions)
+            .GetMethods()
+            .Single(method =>
+                method.Name == nameof(EntityFrameworkQueryableExtensions.AnyAsync)
+                && method.IsGenericMethodDefinition
+                && method.GetParameters().Length == 2);
+        var task = (Task)method
+            .MakeGenericMethod(source.ElementType)
+            .Invoke(null, [source, cancellationToken])!;
+        await task;
+
+        return (bool)task.GetType().GetProperty("Result")!.GetValue(task)!;
     }
 
     private static async Task<IList> ToListAsync(

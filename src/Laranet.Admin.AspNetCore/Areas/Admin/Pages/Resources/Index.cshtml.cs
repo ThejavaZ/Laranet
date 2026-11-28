@@ -228,7 +228,26 @@ public sealed class IndexModel(
         }
 
         var definition = resources.Get(resource);
-        await adapter.DeleteAsync(definition, key, cancellationToken);
+
+        try
+        {
+            await adapter.DeleteAsync(definition, key, cancellationToken);
+        }
+        catch (InvalidOperationException ex)
+        {
+            await AdminAudit.WriteSafeAsync(
+                audit,
+                HttpContext,
+                "delete",
+                "failure",
+                definition,
+                AdminOperation.Delete,
+                ex.Message,
+                cancellationToken);
+            TempData["AdminError"] = ex.Message;
+            return RedirectToPage(new { resource });
+        }
+
         await AdminAudit.WriteSafeAsync(
             audit,
             HttpContext,
