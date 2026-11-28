@@ -190,8 +190,20 @@ provider-specific types.
 
 ## Security boundary
 
-Use native ASP.NET Core authentication and authorization. The prototype uses Identity
-and protects every Products page with the `Admin.Products` policy:
+Authentication remains the application's decision, and native ASP.NET Core
+authorization is the only authorization mechanism. Laranet supports two paths:
+
+| Path | When to use |
+| --- | --- |
+| **Existing scheme / Identity** | The application already has users, roles, or an external IdP. The panel just calls `Challenge()` and resolves your policies. |
+| **Optional standalone login** (`AddLaranetAdminAuthentication(...)`) | A new or internal tool that should not take an Identity dependency. One call registers a cookie login, rate limiting, password reset, and optional TOTP MFA. |
+
+Both paths feed the same `IAdminAuthorization` bridge, so permissions are never
+granted by the login itself. See
+[ADR-0017](../architecture/decisions/0017-optional-standalone-admin-authentication.md).
+
+The prototype uses Identity and protects every Products page with the
+`Admin.Products` policy:
 
 ```csharp
 builder.Services.AddAuthorizationBuilder()
@@ -211,9 +223,11 @@ the explicit registration always wins. An application that registers its own
 `IAuthorizationPolicyProvider` before `AddLaranetAdmin` keeps it, because the
 admin provider uses `TryAdd` (ADR-0016).
 
-`IAdminAuthorization` is only a permission hook. It does not manage users, passwords,
-roles, tokens, cookies, or antiforgery. Razor Pages supplies native antiforgery
-protection for mutating forms.
+`IAdminAuthorization` is only a permission hook: it does not grant access on its
+own. Credential storage, cookies, tokens, and audit persistence come from the
+authentication path the application registered — Identity, its own scheme, or the
+optional standalone flow. Razor Pages supplies native antiforgery protection for
+mutating forms.
 
 ## The panel
 
@@ -269,7 +283,9 @@ for most applications.
 
 ## Integration with ASP.NET Core Identity
 
-The admin panel integrates with native ASP.NET Core Identity:
+For applications that already have users, the panel integrates with native
+ASP.NET Core Identity (this is the "existing scheme" path; the standalone path
+above needs none of this):
 
 ```csharp
 builder.Services
