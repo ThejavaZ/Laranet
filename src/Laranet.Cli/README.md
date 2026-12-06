@@ -646,6 +646,20 @@ Existing files are never overwritten unless `--force` is specified. When a
 command generates several files, all conflicts are reported before anything is
 written, so a failed command does not leave a partial result.
 
+Generation also writes `.laranet/manifest.json`, which records a SHA-256 for every
+file it produced. On the next run each target is classified:
+
+| State | Meaning | Without `--force` |
+| --- | --- | --- |
+| new | The file does not exist yet | Created |
+| unchanged | Generated here and untouched since | Regenerated |
+| modified | Generated here, then edited by hand | Refused |
+| unknown | Exists but was not generated here | Refused |
+
+Regeneration is therefore routine, while a file you edited yourself always needs an
+explicit `--force`. A missing or corrupt manifest simply makes every existing file
+`unknown`; it never blocks generation.
+
 `laranet new` also refuses to write into a directory that already contains
 files, unless `--force` is specified. Unrelated files in that directory are
 never deleted.

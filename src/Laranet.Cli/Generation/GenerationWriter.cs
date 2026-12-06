@@ -24,19 +24,25 @@ internal sealed class GenerationWriter(
     public int Write(GenerationPlan plan, GenerationOptions options)
     {
         var force = options.Force;
+        var manifest = GenerationManifest.Load(displayBaseDirectory);
 
-        var conflicts = plan.Files
-            .Where(file => File.Exists(file.Path))
+        var states = plan.Files
+            .Select(file => new PlanFile(file, Classify(manifest, file)))
             .ToArray();
 
-        if (conflicts.Length > 0 && !force)
+        var blocking = states
+            .Where(state => state.State is FileState.Untracked or FileState.Edited)
+            .ToArray();
+
+        if (blocking.Length > 0 && !force)
         {
             if (interaction is null)
             {
-                foreach (var conflict in conflicts)
+                foreach (var state in blocking)
                 {
                     error.WriteLine(
-                        $"error: {DisplayPath(conflict.Path)} already exists. Use --force to overwrite.");
+                        $"error: {DisplayPath(state.File.Path)} {DescribeConflict(state.State)} " +
+                        "Use --force to overwrite.");
                 }
 
                 return 1;
@@ -44,9 +50,9 @@ internal sealed class GenerationWriter(
 
             output.WriteLine("The following files already exist:");
 
-            foreach (var conflict in conflicts)
+            foreach (var state in blocking)
             {
-                output.WriteLine($"  {DisplayPath(conflict.Path)}");
+                output.WriteLine($"  {DisplayPath(state.File.Path)}");
             }
 
             if (!interaction.Confirm("Overwrite them? [y/N] "))
@@ -55,14 +61,12 @@ internal sealed class GenerationWriter(
 
                 return 1;
             }
-
-            force = true;
         }
 
         if (options.DryRun)
         {
-            var entries = plan.Files
-                .Select(file => (Path: file.Path, Relative: DisplayPath(file.Path), Exists: File.Exists(file.Path)))
+            var entries = states
+                .Select(state => (Path: state.File.Path, Relative: DisplayPath(state.File.Path), Exists: state.State != FileState.Missing))
                 .OrderBy(entry => entry.Relative, StringComparer.Ordinal)
                 .ToArray();
 
@@ -70,47 +74,100 @@ internal sealed class GenerationWriter(
 
             RenderTree(output, entries);
 
-            var createCount = entries.Count(entry => !entry.Exists);
-            var overwriteCount = entries.Count(entry => entry.Exists);
-
-            if (createCount > 0)
-            {
-                output.WriteLine($"{createCount} file(s) would be created.");
-            }
-
-            if (overwriteCount > 0)
-            {
-                output.WriteLine($"{overwriteCount} file(s) would be overwritten.");
-            }
+            ReportCount(
+                output,
+                states.Count(state => state.State == FileState.Missing),
+                "created");
+            ReportCount(
+                output,
+                states.Count(state => state.State == FileState.Untouched),
+                "regenerated");
+            ReportCount(
+                output,
+                states.Count(state => state.State is FileState.Edited or FileState.Untracked),
+                "overwritten");
 
             return 0;
         }
 
-        foreach (var file in plan.Files)
+        foreach (var state in states)
         {
-            var exists = File.Exists(file.Path);
-
-            var directory = Path.GetDirectoryName(file.Path);
+            var directory = Path.GetDirectoryName(state.File.Path);
 
             if (!string.IsNullOrEmpty(directory))
             {
                 Directory.CreateDirectory(directory);
             }
 
-            File.WriteAllText(file.Path, file.Content, Utf8WithoutBom);
+            File.WriteAllText(state.File.Path, state.File.Content, Utf8WithoutBom);
+            manifest.Record(displayBaseDirectory, state.File.Path);
 
             output.WriteLine(
-                $"{(exists ? "overwrote" : "created")}      {DisplayPath(file.Path)}");
+                $"{DescribeOutcome(state.State)}      {DisplayPath(state.File.Path)}");
         }
 
-        if (!options.DryRun && plan.Files.Count > 0)
+        if (plan.Files.Count > 0)
         {
+            manifest.Save(displayBaseDirectory);
             output.WriteLine();
             CliStyle.WriteNextStep(output, "run `dotnet build` to verify the generated code.");
         }
 
         return 0;
     }
+
+    private FileState Classify(GenerationManifest manifest, GeneratedFile file)
+    {
+        if (!File.Exists(file.Path))
+        {
+            return FileState.Missing;
+        }
+
+        var recorded = manifest.GetHash(displayBaseDirectory, file.Path);
+
+        if (recorded is null)
+        {
+            return FileState.Untracked;
+        }
+
+        return string.Equals(
+            recorded,
+            GenerationManifest.HashFile(file.Path),
+            StringComparison.OrdinalIgnoreCase)
+            ? FileState.Untouched
+            : FileState.Edited;
+    }
+
+    private static string DescribeConflict(FileState state) =>
+        state == FileState.Edited
+            ? "already exists and was modified since it was generated."
+            : "already exists.";
+
+    private static string DescribeOutcome(FileState state) =>
+        state switch
+        {
+            FileState.Missing => "created",
+            FileState.Untouched => "regenerated",
+            _ => "overwrote",
+        };
+
+    private static void ReportCount(TextWriter output, int count, string verb)
+    {
+        if (count > 0)
+        {
+            output.WriteLine($"{count} file(s) would be {verb}.");
+        }
+    }
+
+    private enum FileState
+    {
+        Missing,
+        Untouched,
+        Edited,
+        Untracked,
+    }
+
+    private sealed record PlanFile(GeneratedFile File, FileState State);
 
     private static void RenderTree(
         TextWriter output,
