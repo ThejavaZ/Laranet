@@ -95,6 +95,9 @@ jobs:
       - name: Verify CRUD profiles
         run: bash .github/scripts/verify-crud-profiles.sh
 
+      - name: Verify generated code from every CLI command
+        run: bash .github/scripts/verify-generators.sh
+
       - name: Wait for SQL Server
         shell: bash
         run: |
