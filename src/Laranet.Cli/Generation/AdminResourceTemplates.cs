@@ -7,8 +7,15 @@ internal static class AdminResourceTemplates
         string resourceName,
         string entityName,
         IReadOnlyList<CrudField> fields,
-        string policyName)
+        string policyName,
+        string? entityNamespace = null)
     {
+        var entityUsing =
+            string.IsNullOrWhiteSpace(entityNamespace) ||
+            string.Equals(entityNamespace, @namespace, StringComparison.Ordinal)
+                ? string.Empty
+                : $"using {entityNamespace};\n";
+
         var fieldLines = fields.Count == 0
             ? "        // Add fields here."
             : string.Join(
@@ -37,7 +44,7 @@ internal static class AdminResourceTemplates
 
         return $$"""
             using Laranet.Admin;
-
+            {{entityUsing}}
             namespace {{@namespace}};
 
             public sealed class {{resourceName}} : AdminResource<{{entityName}}>

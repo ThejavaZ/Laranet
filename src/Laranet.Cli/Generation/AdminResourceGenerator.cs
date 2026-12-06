@@ -28,7 +28,8 @@ internal sealed class AdminResourceGenerator(string? policy) : IGenerator
             resourceName,
             entityName,
             fields,
-            policyName);
+            policyName,
+            EntityIntrospector.TryReadNamespace(context.OutputDirectory, entityName));
 
         return new GenerationPlan(
             context.Name,

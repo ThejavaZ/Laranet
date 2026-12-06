@@ -221,6 +221,48 @@ public class CliGenerationTests
     }
 
     [Fact]
+    public void MakeResource_ShouldIntrospectExistingEntity_AndImportItsNamespace()
+    {
+        using var directory = new TemporaryDirectory();
+        var modelPath = directory.GetPath("Models", "Widget.cs");
+        Directory.CreateDirectory(Path.GetDirectoryName(modelPath)!);
+        File.WriteAllText(
+            modelPath,
+            """
+            namespace Test.App.Models;
+
+            public class Widget
+            {
+                public int Id { get; set; }
+
+                public string Name { get; set; } = string.Empty;
+
+                public DateTimeOffset CreatedAt { get; set; }
+            }
+            """);
+
+        var result = Run(
+            "make:resource",
+            "Widget",
+            "--output",
+            directory.Root,
+            "--namespace",
+            "Test.App");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("detected existing entity", result.Output);
+
+        var resource = File.ReadAllText(
+            directory.GetPath("Contracts", "WidgetResource.cs"));
+
+        Assert.Contains("using Test.App.Models;", resource);
+        Assert.Contains("public int Id { get; init; }", resource);
+        Assert.Contains("public string Name { get; init; }", resource);
+        Assert.Contains("public DateTimeOffset CreatedAt { get; init; }", resource);
+        Assert.Contains("Id = entity.Id", resource);
+    }
+
+    [Fact]
     public void MakeCommand_ShouldOverwrite_WhenForceIsRequested()
     {
         using var directory = new TemporaryDirectory();

@@ -20,11 +20,15 @@ internal sealed class ApiResourceGenerator : IGenerator
 
         var resourceName = entityName + "Resource";
         var target = GeneratorSupport.ResolveTarget(context, "Contracts");
+        var entityNamespace = EntityIntrospector.TryReadNamespace(
+            context.OutputDirectory,
+            entityName);
         var content = ApiResourceTemplates.Render(
             target.Namespace,
             resourceName,
             entityName,
-            fields);
+            fields,
+            entityNamespace);
 
         return new GenerationPlan(
             context.Name,

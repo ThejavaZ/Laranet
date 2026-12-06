@@ -31,7 +31,24 @@ internal static class ApiResourceRunner
                 interaction,
                 outputDirectory);
 
-            var fields = CrudFieldParser.Parse(parseResult.GetValue(arguments.Fields), allowId: true);
+            var requestedFields = parseResult.GetValue(arguments.Fields);
+            var fields = CrudFieldParser.Parse(requestedFields, allowId: true);
+
+            if (string.IsNullOrWhiteSpace(requestedFields))
+            {
+                var introspected = EntityIntrospector.TryReadResponseFields(
+                    outputDirectory,
+                    name,
+                    CrudSettings.Load(outputDirectory));
+
+                if (introspected is not null)
+                {
+                    fields = introspected;
+                    output.WriteLine(
+                        $"info: detected existing entity '{name}'; " +
+                        "generating API resource from its source.");
+                }
+            }
 
             var context = new GenerationContext(
                 name,

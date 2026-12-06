@@ -14,7 +14,88 @@ internal static partial class EntityIntrospector
     {
         settings ??= CrudSettings.Load(outputDirectory);
 
-        var files = Directory
+        var shape = ReadShape(outputDirectory, entityName);
+
+        if (shape is null)
+        {
+            return null;
+        }
+
+        var properties = shape.Properties;
+        var key = ResolveKey(properties, settings, entityName);
+        var interfaces = shape.Interfaces;
+        var requestProperties = properties
+            .Where(property => !IsServerManaged(property, key, settings))
+            .Select(ToCrudField)
+            .ToArray();
+        var responseProperties = properties
+            .Where(property => !settings.IsSoftDeleteState(property.Name))
+            .Select(ToCrudField)
+            .ToArray();
+
+        var softDelete = ResolveSoftDelete(interfaces, properties, settings, entityName);
+
+        return new EntityMetadata(
+            entityName,
+            shape.Namespace,
+            key.Type,
+            key.Name,
+            responseProperties,
+            requestProperties,
+            softDelete is not null,
+            interfaces.Contains("IAuditable"),
+            properties.Any(property =>
+                string.Equals(property.Name, "CompanyId", StringComparison.Ordinal)),
+            softDelete?.Property ?? settings.EffectiveSoftDelete,
+            softDelete?.DeletedAt ?? settings.EffectiveDeletedAt);
+    }
+
+    /// <summary>
+    /// Reads the response fields of an existing entity for a view model. Unlike
+    /// <see cref="TryRead"/> it does not require a key, because a view model has no
+    /// route constraint to derive from one.
+    /// </summary>
+    /// <param name="outputDirectory">The directory to search from.</param>
+    /// <param name="entityName">The entity type name.</param>
+    /// <param name="settings">The explicit convention settings, or the defaults.</param>
+    /// <returns>The response fields, or <see langword="null"/> when the entity is absent.</returns>
+    public static IReadOnlyList<CrudField>? TryReadResponseFields(
+        string outputDirectory,
+        string entityName,
+        CrudSettings? settings = null)
+    {
+        settings ??= CrudSettings.Load(outputDirectory);
+
+        return ReadShape(outputDirectory, entityName)?.Properties
+            .Where(property => !settings.IsSoftDeleteState(property.Name))
+            .Select(ToCrudField)
+            .ToArray();
+    }
+
+    /// <summary>
+    /// Reads only the namespace of an existing entity, without requiring the key and
+    /// convention metadata that full introspection validates.
+    /// </summary>
+    /// <param name="outputDirectory">The directory to search from.</param>
+    /// <param name="entityName">The entity type name.</param>
+    /// <returns>The entity namespace, or <see langword="null"/> when it is not found.</returns>
+    public static string? TryReadNamespace(string outputDirectory, string entityName)
+    {
+        var files = FindEntityFiles(outputDirectory, entityName);
+
+        if (files.Length == 0)
+        {
+            return null;
+        }
+
+        var match = NamespaceRegex().Match(File.ReadAllText(files[0]));
+
+        return match.Success ? match.Groups["name"].Value : null;
+    }
+
+    private static string[] FindEntityFiles(string outputDirectory, string entityName)
+    {
+        return Directory
             .EnumerateFiles(outputDirectory, "*.cs", SearchOption.AllDirectories)
             .Where(path => !path.Split(
                 Path.DirectorySeparatorChar,
@@ -26,6 +107,11 @@ internal static partial class EntityIntrospector
             .OrderBy(path => IsModelPath(path) ? 0 : 1)
             .ThenBy(path => path, StringComparer.Ordinal)
             .ToArray();
+    }
+
+    private static EntityShape? ReadShape(string outputDirectory, string entityName)
+    {
+        var files = FindEntityFiles(outputDirectory, entityName);
 
         if (files.Length == 0)
         {
@@ -83,34 +169,10 @@ internal static partial class EntityIntrospector
             .GroupBy(property => property.Name, StringComparer.Ordinal)
             .Select(group => group.First())
             .ToArray();
-        var key = ResolveKey(properties, settings, entityName);
-
         var interfaces = chain.SelectMany(item => item.Interfaces).ToHashSet(
             StringComparer.Ordinal);
-        var requestProperties = properties
-            .Where(property => !IsServerManaged(property, key, settings))
-            .Select(ToCrudField)
-            .ToArray();
-        var responseProperties = properties
-            .Where(property => !settings.IsSoftDeleteState(property.Name))
-            .Select(ToCrudField)
-            .ToArray();
 
-        var softDelete = ResolveSoftDelete(interfaces, properties, settings, entityName);
-
-        return new EntityMetadata(
-            entityName,
-            chain[0].Namespace,
-            key.Type,
-            key.Name,
-            responseProperties,
-            requestProperties,
-            softDelete is not null,
-            interfaces.Contains("IAuditable"),
-            properties.Any(property =>
-                string.Equals(property.Name, "CompanyId", StringComparison.Ordinal)),
-            softDelete?.Property ?? settings.EffectiveSoftDelete,
-            softDelete?.DeletedAt ?? settings.EffectiveDeletedAt);
+        return new EntityShape(chain[0].Namespace, properties, interfaces);
     }
 
     private static SourceProperty ResolveKey(
@@ -308,6 +370,11 @@ internal static partial class EntityIntrospector
         bool IsNullable,
         bool IsKey,
         int? MaxLength);
+
+    private sealed record EntityShape(
+        string Namespace,
+        IReadOnlyList<SourceProperty> Properties,
+        IReadOnlySet<string> Interfaces);
 }
 
 internal sealed record EntityMetadata(

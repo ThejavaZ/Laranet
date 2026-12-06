@@ -6,8 +6,15 @@ internal static class ApiResourceTemplates
         string @namespace,
         string resourceName,
         string entityName,
-        IReadOnlyList<CrudField> fields)
+        IReadOnlyList<CrudField> fields,
+        string? entityNamespace = null)
     {
+        var header =
+            string.IsNullOrWhiteSpace(entityNamespace) ||
+            string.Equals(entityNamespace, @namespace, StringComparison.Ordinal)
+                ? string.Empty
+                : $"using {entityNamespace};\n\n";
+
         var properties = fields.Count == 0
             ? string.Empty
             : string.Join(
@@ -27,7 +34,7 @@ internal static class ApiResourceTemplates
             : $"        return new {resourceName}\n        {{\n{initializers}\n        }};";
 
         return $$"""
-            namespace {{@namespace}};
+            {{header}}namespace {{@namespace}};
 
             public sealed record {{resourceName}}
             {
