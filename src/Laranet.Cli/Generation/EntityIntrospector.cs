@@ -7,8 +7,13 @@ namespace Laranet.Cli.Generation;
 /// </summary>
 internal static partial class EntityIntrospector
 {
-    public static EntityMetadata? TryRead(string outputDirectory, string entityName)
+    public static EntityMetadata? TryRead(
+        string outputDirectory,
+        string entityName,
+        CrudSettings? settings = null)
     {
+        settings ??= CrudSettings.Load(outputDirectory);
+
         var files = Directory
             .EnumerateFiles(outputDirectory, "*.cs", SearchOption.AllDirectories)
             .Where(path => !path.Split(
@@ -78,27 +83,20 @@ internal static partial class EntityIntrospector
             .GroupBy(property => property.Name, StringComparer.Ordinal)
             .Select(group => group.First())
             .ToArray();
-        var key = properties.FirstOrDefault(property => property.IsKey)
-            ?? properties.FirstOrDefault(property =>
-                string.Equals(property.Name, "Id", StringComparison.OrdinalIgnoreCase));
-
-        if (key is null)
-        {
-            throw new CliException(
-                $"The existing entity '{entityName}' does not expose a key property. " +
-                "Add an Id property or [Key] before using make:crud.");
-        }
+        var key = ResolveKey(properties, settings, entityName);
 
         var interfaces = chain.SelectMany(item => item.Interfaces).ToHashSet(
             StringComparer.Ordinal);
         var requestProperties = properties
-            .Where(property => !property.IsServerManaged)
+            .Where(property => !IsServerManaged(property, key, settings))
             .Select(ToCrudField)
             .ToArray();
         var responseProperties = properties
-            .Where(property => !property.IsSoftDeleteState)
+            .Where(property => !settings.IsSoftDeleteState(property.Name))
             .Select(ToCrudField)
             .ToArray();
+
+        var softDelete = ResolveSoftDelete(interfaces, properties, settings, entityName);
 
         return new EntityMetadata(
             entityName,
@@ -107,10 +105,83 @@ internal static partial class EntityIntrospector
             key.Name,
             responseProperties,
             requestProperties,
-            interfaces.Contains("ISoftDeletable"),
+            softDelete is not null,
             interfaces.Contains("IAuditable"),
             properties.Any(property =>
-                string.Equals(property.Name, "CompanyId", StringComparison.Ordinal)));
+                string.Equals(property.Name, "CompanyId", StringComparison.Ordinal)),
+            softDelete?.Property ?? settings.EffectiveSoftDelete,
+            softDelete?.DeletedAt ?? settings.EffectiveDeletedAt);
+    }
+
+    private static SourceProperty ResolveKey(
+        IReadOnlyList<SourceProperty> properties,
+        CrudSettings settings,
+        string entityName)
+    {
+        if (settings.KeyProperty is not null)
+        {
+            var configured = properties.FirstOrDefault(property =>
+                string.Equals(
+                    property.Name,
+                    settings.KeyProperty,
+                    StringComparison.OrdinalIgnoreCase));
+
+            if (configured is null)
+            {
+                throw new CliException(
+                    $"The existing entity '{entityName}' does not declare a property " +
+                    $"named '{settings.KeyProperty}'. Fix .laranet/crud.json or add the property.");
+            }
+
+            return configured;
+        }
+
+        return properties.FirstOrDefault(property => property.IsKey)
+            ?? properties.FirstOrDefault(property =>
+                string.Equals(property.Name, "Id", StringComparison.OrdinalIgnoreCase))
+            ?? throw new CliException(
+                $"The existing entity '{entityName}' does not expose a key property. " +
+                "Add an Id property or [Key] before using make:crud.");
+    }
+
+    private static bool IsServerManaged(
+        SourceProperty property,
+        SourceProperty key,
+        CrudSettings settings) =>
+        string.Equals(property.Name, key.Name, StringComparison.Ordinal) ||
+        settings.IsServerManaged(property.Name);
+
+    private static (string Property, string DeletedAt)? ResolveSoftDelete(
+        IReadOnlySet<string> interfaces,
+        IReadOnlyList<SourceProperty> properties,
+        CrudSettings settings,
+        string entityName)
+    {
+        var declared = interfaces.Contains("ISoftDeletable");
+        var configured = settings.DeclaresSoftDelete;
+
+        if (!declared && !configured)
+        {
+            return null;
+        }
+
+        if (configured)
+        {
+            // Trusting a configured name is only safe when the property exists;
+            // otherwise the generated code would not compile.
+            foreach (var name in new[] { settings.EffectiveSoftDelete, settings.EffectiveDeletedAt })
+            {
+                if (!properties.Any(property =>
+                        string.Equals(property.Name, name, StringComparison.Ordinal)))
+                {
+                    throw new CliException(
+                        $"The existing entity '{entityName}' does not declare a property " +
+                        $"named '{name}'. Fix .laranet/crud.json or add the property.");
+                }
+            }
+        }
+
+        return (settings.EffectiveSoftDelete, settings.EffectiveDeletedAt);
     }
 
     private static SourceEntity? Parse(string source, string path)
@@ -144,10 +215,6 @@ internal static partial class EntityIntrospector
                 var baseType = type.TrimEnd('?');
                 var isKey = name.Equals("Id", StringComparison.OrdinalIgnoreCase)
                     || propertyAttributes.Contains("[Key", StringComparison.Ordinal);
-                var isSoftDeleteState = name is "IsDeleted" or "DeletedAt";
-                var isServerManaged = isKey
-                    || name is "CreatedAt" or "UpdatedAt"
-                    || isSoftDeleteState;
                 var maxLength = MaxLengthRegex().Match(propertyAttributes).Groups["length"].Value;
 
                 return new SourceProperty(
@@ -155,7 +222,6 @@ internal static partial class EntityIntrospector
                     baseType,
                     isNullable,
                     isKey,
-                    isSoftDeleteState,
                     maxLength.Length > 0 ? int.Parse(maxLength) : null);
             })
             .ToArray();
@@ -241,13 +307,7 @@ internal static partial class EntityIntrospector
         string Type,
         bool IsNullable,
         bool IsKey,
-        bool IsSoftDeleteState,
-        int? MaxLength)
-    {
-        public bool IsServerManaged => IsKey
-            || Name is "CreatedAt" or "UpdatedAt"
-            || IsSoftDeleteState;
-    }
+        int? MaxLength);
 }
 
 internal sealed record EntityMetadata(
@@ -259,4 +319,6 @@ internal sealed record EntityMetadata(
     IReadOnlyList<CrudField> RequestFields,
     bool IsSoftDeletable,
     bool IsAuditable,
-    bool HasCompanyId);
+    bool HasCompanyId,
+    string SoftDeleteProperty,
+    string DeletedAtProperty);

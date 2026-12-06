@@ -744,8 +744,8 @@ internal static class CrudTemplates
     {
         return model.IsSoftDeletable
             ? $"""
-                       {model.EntityVariable}.IsDeleted = true;
-                       {model.EntityVariable}.DeletedAt = DateTimeOffset.UtcNow;
+                       {model.EntityVariable}.{model.SoftDeleteProperty} = true;
+                       {model.EntityVariable}.{model.DeletedAtProperty} = DateTimeOffset.UtcNow;
                """
             : $"db.Set<{model.Entity}>().Remove({model.EntityVariable});";
     }

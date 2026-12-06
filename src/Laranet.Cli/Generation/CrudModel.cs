@@ -92,6 +92,16 @@ internal sealed record CrudModel(
     public bool IsSoftDeletable => Metadata?.IsSoftDeletable == true;
 
     /// <summary>
+    /// Gets the property set to mark a row as deleted.
+    /// </summary>
+    public string SoftDeleteProperty => Metadata?.SoftDeleteProperty ?? "IsDeleted";
+
+    /// <summary>
+    /// Gets the property holding the deletion timestamp.
+    /// </summary>
+    public string DeletedAtProperty => Metadata?.DeletedAtProperty ?? "DeletedAt";
+
+    /// <summary>
     /// Gets the context type with an absolute namespace qualifier.
     /// </summary>
     public string DbContextReference => $"global::{DbContextType}";

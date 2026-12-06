@@ -35,12 +35,13 @@ internal static class AdminResourceRunner
             var policy = parseResult.GetValue(arguments.Policy);
 
             // Auto-detect existing entity
-            var metadata = EntityIntrospector.TryRead(outputDirectory, name);
+            var settings = CrudSettings.Load(outputDirectory);
+            var metadata = EntityIntrospector.TryRead(outputDirectory, name, settings);
             if (metadata is not null && string.IsNullOrWhiteSpace(parseResult.GetValue(arguments.Fields)))
             {
                 fields = metadata.ResponseFields
-                    .Where(field => field.Name is not ("Id" or "CreatedAt" or "UpdatedAt"
-                        or "IsDeleted" or "DeletedAt"))
+                    .Where(field => !settings.IsServerManaged(field.Name) &&
+                        !string.Equals(field.Name, metadata.KeyName, StringComparison.Ordinal))
                     .ToArray();
                 output.WriteLine(
                     $"info: detected existing entity '{name}'; generating Admin resource from its source.");

@@ -605,6 +605,36 @@ content. Empty template files are rejected with an error.
 Project templates created by `laranet new` are built in and are not customized
 through this mechanism yet.
 
+## Explicit convention settings
+
+Source introspection guesses conventions from the entity. When a name cannot be
+inferred safely, declare it in `.laranet/crud.json`. The file is discovered the
+same way templates are: the CLI walks up from the output directory to the nearest
+`.laranet` folder.
+
+```json
+{
+  "keyProperty": "BrandId",
+  "serverManagedProperties": ["CreatedOn", "ModifiedOn"],
+  "softDeleteProperty": "Deleted",
+  "deletedAtProperty": "DeletedOn"
+}
+```
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `keyProperty` | `[Key]` or `Id` | Route constraint and DTO key; excluded from request DTOs. |
+| `serverManagedProperties` | `CreatedAt`, `UpdatedAt` | Extra properties excluded from request DTOs. The built-ins are always excluded. |
+| `softDeleteProperty` | `IsDeleted` | Property set to `true` by the generated delete action. |
+| `deletedAtProperty` | `DeletedAt` | Timestamp property set by the generated delete action. |
+
+Settings apply only when an existing entity is detected; scaffold mode generates
+its own model. A configured soft-delete pair is validated against the entity, so
+the generated code cannot reference a property that does not exist.
+
+An unknown key, a malformed document, or a property the entity does not declare
+stops generation with an actionable error instead of producing guessed code.
+
 ## Interactive mode
 
 Add `--interactive` (`-i`) to `new` or any `make` command to be prompted for

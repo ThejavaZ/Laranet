@@ -505,6 +505,77 @@ public class CrudGenerationTests
     }
 
     [Fact]
+    public void MakeCrud_ShouldHonorExplicitConventionSettings()
+    {
+        using var directory = new TemporaryDirectory();
+        WriteConfigurableBrand(directory);
+        WriteCrudSettings(
+            directory,
+            """
+            {
+              "keyProperty": "BrandId",
+              "serverManagedProperties": ["CreatedOn"],
+              "softDeleteProperty": "Deleted",
+              "deletedAtProperty": "DeletedOn"
+            }
+            """);
+
+        var result = Run(
+            "make:crud",
+            "brand",
+            "--context",
+            "Test.App.AppDbContext",
+            "--namespace",
+            "Test.App",
+            "--output",
+            directory.Root);
+
+        Assert.Equal(0, result.ExitCode);
+
+        var request = File.ReadAllText(
+            directory.GetPath("Contracts", "BrandRequest.cs"));
+        var response = File.ReadAllText(
+            directory.GetPath("Contracts", "BrandResponse.cs"));
+        var controller = File.ReadAllText(
+            directory.GetPath("Controllers", "BrandController.cs"));
+
+        Assert.DoesNotContain("BrandId", request);
+        Assert.DoesNotContain("CreatedOn", request);
+        Assert.Contains("public string Name", request);
+        Assert.DoesNotContain("Deleted", response);
+        Assert.Contains(
+            "BrandResponse(Guid BrandId, string Name, string CreatedOn)",
+            response);
+        Assert.Contains("{id:guid}", controller);
+        Assert.Contains("brand.Deleted = true;", controller);
+        Assert.Contains("brand.DeletedOn = DateTimeOffset.UtcNow;", controller);
+    }
+
+    [Fact]
+    public void MakeCrud_ShouldReportConfiguredKeyThatTheEntityDoesNotDeclare()
+    {
+        using var directory = new TemporaryDirectory();
+        WriteConfigurableBrand(directory);
+        WriteCrudSettings(directory, """{ "keyProperty": "Nope" }""");
+
+        var result = Run(
+            "make:crud",
+            "brand",
+            "--context",
+            "Test.App.AppDbContext",
+            "--namespace",
+            "Test.App",
+            "--output",
+            directory.Root);
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains(
+            "does not declare a property named 'Nope'",
+            result.Error);
+        Assert.False(File.Exists(directory.GetPath("Contracts", "BrandRequest.cs")));
+    }
+
+    [Fact]
     public void MakeCrud_ShouldUseScaffoldMode_WhenExplicitlyRequested()
     {
         using var directory = new TemporaryDirectory();
@@ -566,6 +637,36 @@ public class CrudGenerationTests
                 public DateTimeOffset? DeletedAt { get; set; }
             }
             """);
+    }
+
+    private static void WriteConfigurableBrand(TemporaryDirectory directory)
+    {
+        Directory.CreateDirectory(directory.GetPath("Models"));
+        File.WriteAllText(
+            directory.GetPath("Models", "Brand.cs"),
+            """
+            namespace Test.App.Models;
+
+            public class Brand
+            {
+                public Guid BrandId { get; set; }
+
+                public string Name { get; set; } = string.Empty;
+
+                public string CreatedOn { get; set; } = string.Empty;
+
+                public bool Deleted { get; set; }
+
+                public DateTimeOffset? DeletedOn { get; set; }
+            }
+            """);
+    }
+
+    private static void WriteCrudSettings(TemporaryDirectory directory, string content)
+    {
+        var path = directory.GetPath(".laranet", "crud.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, content);
     }
 
     private static void WriteProject(TemporaryDirectory directory, string rootNamespace)

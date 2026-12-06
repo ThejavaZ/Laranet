@@ -40,7 +40,10 @@ internal static class CrudRunner
                 throw new CliException("Use either --from-model or --scaffold, not both.");
             }
 
-            var detectedMetadata = EntityIntrospector.TryRead(outputDirectory, name);
+            var detectedMetadata = EntityIntrospector.TryRead(
+                outputDirectory,
+                name,
+                CrudSettings.Load(outputDirectory));
 
             if (fromModel && detectedMetadata is null)
             {
