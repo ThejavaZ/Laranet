@@ -23,6 +23,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      attestations: write
 
     steps:
       - name: Checkout repository
@@ -136,6 +137,11 @@ jobs:
           name: sbom-${{ steps.version.outputs.version }}
           path: artifacts/sbom
           if-no-files-found: error
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: "artifacts/packages/*.nupkg"
 
       - name: NuGet login (OIDC)
         id: login

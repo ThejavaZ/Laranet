@@ -132,8 +132,9 @@ The workflow:
    version and valid metadata.
 6. Generates an SPDX 2.2 SBOM over the packed files and uploads it as a
    `sbom-<version>` artifact.
-7. Requests a short-lived NuGet API key through GitHub OIDC.
-8. Pushes the packages to NuGet.org with `--skip-duplicate`.
+7. Attests build provenance for every `.nupkg`.
+8. Requests a short-lived NuGet API key through GitHub OIDC.
+9. Pushes the packages to NuGet.org with `--skip-duplicate`.
 
 CI and the release workflow share `.github/scripts/verify-packages.sh`, so a package
 that fails metadata or dependency validation in CI cannot be published.
@@ -152,6 +153,26 @@ The output is an SPDX 2.2 document listing the packed packages together with the
 resolved dependency closure, uploaded as the `sbom-<version>` artifact. The tool
 targets `net8.0`, which is why the release sets `DOTNET_ROLL_FORWARD`. CI runs
 `dotnet tool restore` so a broken tool pin fails before a release is attempted.
+
+### Signing and attestations
+
+Two mechanisms were evaluated for `1.0`:
+
+| Mechanism | Decision | Reasoning |
+| --- | --- | --- |
+| GitHub artifact attestations | **Adopted** | The repository is public, so signing costs nothing and verification needs only `gh`. The workflow already had `id-token: write`; it adds `attestations: write` and attests every `.nupkg` before publication. |
+| NuGet package signing | **Deferred** | Needs a code-signing certificate plus key management (HSM or Azure Trusted Signing) and an annual cost that the project cannot currently justify. Revisit when there is funding for a certificate. |
+
+An attestation proves a package was produced by this workflow in this repository; it
+does not make the package tamper-proof on NuGet.org, which is what certificate
+signing would add. That gap is accepted for `1.0` and is the reason signing stays on
+the roadmap rather than being closed.
+
+Verify a downloaded package against the recorded attestations:
+
+```bash
+gh attestation verify Laranet.Data.0.4.6.nupkg -R TheJavaZ/Laranet
+```
 
 ### Trusted Publishing
 
