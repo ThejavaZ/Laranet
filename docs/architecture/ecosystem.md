@@ -229,7 +229,7 @@ A new module enters the ecosystem only when it satisfies all of these:
 | `0.3.1` | Version 3, Sprints 18.3–19 and 21.5 | Validation, CLI generators, `laranet doctor`, and CRUD introspection | Release candidate |
 | `0.4.0` | Version 4, Sprints 22–25 | Admin ADR, core, Razor UI, and pilot | Candidate |
 | `0.5.0` | Version 4, Sprints 26–28 | Web/Blazor templates, optional adapters, ecosystem hardening | Candidate |
-| `1.0.0` | Version 5 | API freeze, release integrity, data experience, diagnostics, enterprise template | Planned (gated by Version 4) |
+| `1.0.0` | Version 5 | API freeze, release integrity, data experience, diagnostics, enterprise template | Planned (admin excluded) |
 | `1.x` | Version 6 | Modules, API resources, events, jobs, permissions | Direction (not scheduled) |
 
 The exact version assigned to each milestone will be confirmed when the milestone

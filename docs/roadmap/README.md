@@ -13,8 +13,8 @@ The roadmap is organized by release so completed and future work stay separated.
 | [Version 1](v1.md) | Core, Data, EntityFrameworkCore, AspNetCore, and CLI; first public release | Released `0.1.1` |
 | [Version 2](v2.md) | Adoption, provider verification, feedback-gated depth, and 1.0 readiness | In progress |
 | [Version 3](v3.md) | Application experience: standards, templates, CRUD generation, EF conventions, validation, and doctor | In progress |
-| [Version 4](v4.md) | Application surface: optional admin panel, web/Blazor templates, and optional adapters | Candidate |
-| [Version 5](v5.md) | First stable release: `1.0.0`, release integrity, data experience, diagnostics, and enterprise template | Planned (gated by Version 4) |
+| [Version 4](v4.md) | Application surface: optional admin panel, web/Blazor templates, and optional adapters | Postponed; graduates in `1.x` |
+| [Version 5](v5.md) | First stable release: `1.0.0`, release integrity, data experience, diagnostics, and enterprise template | In progress (admin excluded) |
 | [Version 6](v6.md) | Post-`1.0` application capabilities in `1.x`: modules, resources, events, jobs, authentication, and permissions | Direction (not scheduled) |
 
 ## Project vision
@@ -119,37 +119,28 @@ Before marking it complete, verify:
 
 ## Current project state
 
-**Current focus:** Version 4 release `0.4.0` — admin pilot completed.
-Sprint 17 — EF Core conventions, Sprint 18.1 — `Laranet.Http` foundation,
-Sprint 18.2 — `Laranet.Http` resilience and release, and Sprint 18.3 — Validation are
-completed. Sprint 18.4 — CQRS generators, Sprint 18.5 — Database and configuration
-generators, Sprint 19 — `laranet doctor`, and Sprint 21 — 1.0 readiness are completed.
-Sprint 20 remains in progress pending real-application validation. Sprints
-25.1–25.4 plan Admin core functionality, relationships, performance, DX, polish,
-accessibility, and internationalization. Version 2 remains open pending real
-external feedback.
+**Current focus:** Version 5 — the `1.0.0` release.
 
-Seven production packages are prepared for the `0.4.4` release line. The previous
-published line was `0.2.1`; the new line adds the optional FluentValidation
-integration, CLI generators, `laranet doctor`, and CRUD introspection, while retaining `Laranet.Http`,
-optional EF Core conventions,
-project templates, and `make:crud`. `Laranet.Data` provides provider-neutral search,
-sorting, conditional filtering, and pagination, including multi-column search.
-`Laranet.EntityFrameworkCore` adds asynchronous pagination and optional conventions,
-`Laranet.AspNetCore` exposes pagination metadata through HTTP headers and Minimal API
-results, `Laranet.Cli` creates projects and generates code, and `Laranet.Http`
-provides typed calls with safe retries. Version 2 focuses on adoption and stability:
-collect real feedback and add depth only when a concrete use case justifies it. SQL
-Server, PostgreSQL, MySQL, and MariaDB are verified by the provider compatibility
-suite, which runs in CI with service containers. The `Laranet` core package remains
-intentionally empty until a shared abstraction is required by at least two modules. [Version 3](v3.md) is in progress as the application-experience
-milestone: standards, project templates, `make:crud`, EF Core conventions,
-`Laranet.Http`, validation, CLI generators for CQRS, `DbContext`, and configuration,
-and `laranet doctor`. The admin-panel proposal remains a candidate that requires an
-ADR and a validated use case.
-[Version 4](v4.md) is a
-candidate for the application surface: an optional admin panel, web and Blazor
-templates, and optional data adapters, all gated by the Version 3 exit criteria.
+Completed: Sprints 17 (EF Core conventions), 18.1–18.3 (`Laranet.Http`, Validation),
+18.4–18.5 (CQRS, database and configuration generators), 19 (`laranet doctor`), 21
+(1.0 readiness), and 21.5 (CRUD introspection hardening). The provider compatibility
+suite runs in CI against SQLite, SQL Server, PostgreSQL, MySQL, and MariaDB, and the
+template, CRUD profile, and generated-code checks build every CLI command with
+`--warnaserror`.
+
+Two gates remain before `1.0.0`, and both need external input rather than more code:
+Sprint 20 (validate against a real application) and the Version 2 feedback review.
+
+The `0.4.6` line carries ten packages: `Laranet` (intentionally empty),
+`Laranet.Data`, `Laranet.EntityFrameworkCore`, `Laranet.AspNetCore`,
+`Laranet.AspNetCore.Validation`, `Laranet.Cli`, `Laranet.Http`, and the experimental
+`Laranet.Admin`, `Laranet.Admin.AspNetCore`, and `Laranet.Admin.EntityFrameworkCore`.
+The previous published line was `0.2.1`.
+
+[Version 4](v4.md) — the admin panel — is **postponed**: it stays experimental on
+`0.x` and graduates in `1.x`, so it no longer gates `1.0.0`. Its sprints remain open
+in that roadmap.
+
 [Version 5](v5.md) is the first stable release, planned as `1.0.0`: a small, frozen
 runtime surface with release integrity, the Data Experience improvements, a bounded
 diagnostics catalog, and an enterprise template. [Version 6](v6.md) is a direction,
