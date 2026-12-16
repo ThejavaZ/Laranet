@@ -82,6 +82,67 @@ var sorted = db.Products.OrderBy("Name");
 
 Do not use the unvalidated overload with untrusted input.
 
+## Filtering
+
+`WhereFilter` compares a property against a value using a fixed operator set:
+
+```csharp
+using Laranet.Data.Filtering;
+
+var cheap = db.Products
+    .WhereFilter(product => product.Price, FilterOperator.LessThan, 100m)
+    .WhereFilter(product => product.Name, FilterOperator.Contains, "key");
+```
+
+The operators are `Equals`, `NotEquals`, `Contains`, `StartsWith`, `GreaterThan`,
+`GreaterThanOrEqual`, `LessThan`, `LessThanOrEqual`, `In`, `Between`, and `IsNull`.
+Three of them need a different shape, so they have their own overload:
+
+```csharp
+var inStock = db.Products
+    .WhereIn(product => product.Status, ["Active", "Draft"]);
+
+var midRange = db.Products
+    .WhereBetween(product => product.Price, 10m, 50m);
+
+var unnamed = db.Products
+    .WhereIsNull(product => product.Description);
+```
+
+### Filtering from external input
+
+When the property name comes from a query string, use the allowlisted overload. The
+allowlist is the security boundary: it decides which properties a caller may reach.
+
+```csharp
+private static readonly string[] Filterable = ["Name", "Price"];
+
+var query = db.Products.WhereFilter(
+    request.FilterBy,   // "Price"
+    request.Operator,   // FilterOperator.GreaterThan
+    [request.Value],    // "100"
+    Filterable);
+```
+
+The name is checked against the allowlist, resolved as a public property, and the raw
+values are converted to the property type before any expression is built. An unknown
+property, the wrong number of values, or an unconvertible value throws instead of
+silently matching nothing.
+
+Scalar operators take one value, `Between` takes two, `In` takes at least one, and
+`IsNull` takes none.
+
+### What filtering does not do
+
+- **No expression parser and no free-form DSL.** The operator set is a fixed enum.
+- **No in-memory fallback.** A filter the provider cannot translate fails at execution.
+- **Top-level property paths only.** Nested paths such as `Category.Name` are a
+  separate decision.
+- **Values are parameterized.** They are captured through a closure so the provider
+  binds them as query parameters instead of inlining SQL text.
+- **`Contains` and `StartsWith` delegate to the string methods**, so case sensitivity
+  and collation follow the provider. LINQ to Objects compares ordinally.
+
 ## Conditional filtering
 
 `WhereIf` applies a predicate only when a condition is true:
@@ -129,7 +190,8 @@ provider decides how the expressions are translated and executed.
 
 Behavior that depends on the provider includes:
 
-- String comparison, case sensitivity, and collation for `Search`.
+- String comparison, case sensitivity, and collation for `Search` and the string
+  filters.
 - Null ordering and collation for sorting.
 - Translation of computed or unmapped properties.
 - Stability of pagination without a deterministic order.

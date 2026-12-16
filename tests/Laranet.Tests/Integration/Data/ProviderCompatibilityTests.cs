@@ -1,4 +1,5 @@
 using Laranet.Data.Extensions;
+using Laranet.Data.Filtering;
 using Laranet.EntityFrameworkCore.Extensions;
 using Laranet.Tests.Integration.Data.TestSupport;
 using Microsoft.EntityFrameworkCore;
@@ -459,5 +460,135 @@ public class ProviderCompatibilityTests
             await context.FilteredSoftDeleteRecords
                 .IgnoreQueryFilters()
                 .CountAsync());
+    }
+
+    [Theory]
+    [MemberData(
+        nameof(ProviderTestData.Providers),
+        MemberType = typeof(ProviderTestData))]
+    public async Task WhereFilter_ShouldTranslateStringComparison(
+        DataTestProvider provider)
+    {
+        var interceptor = new CommandCaptureInterceptor();
+
+        await using var database = await ProviderTestContextFactory.CreateAsync(
+            provider,
+            interceptor,
+            SeedSearchProducts);
+
+        var results = await database.Context.Products
+            .WhereFilter(product => product.Name, FilterOperator.Contains, "Keyboard")
+            .OrderBy(product => product.Id)
+            .ToListAsync();
+
+        Assert.Equal(2, results.Count);
+
+        // The value must reach the provider as a parameter, never as SQL text.
+        Assert.Contains(
+            interceptor.Commands,
+            command => command.Parameters.Any(parameter =>
+                parameter.Value is string value &&
+                value.Contains("Keyboard", StringComparison.Ordinal)));
+
+        Assert.All(interceptor.Commands, command =>
+            Assert.DoesNotContain(
+                "'Keyboard'",
+                command.CommandText,
+                StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [MemberData(
+        nameof(ProviderTestData.Providers),
+        MemberType = typeof(ProviderTestData))]
+    public async Task WhereFilter_ShouldTranslateNumericComparison(
+        DataTestProvider provider)
+    {
+        await using var database = await ProviderTestContextFactory.CreateAsync(
+            provider,
+            seed: SeedSearchProducts);
+
+        var results = await database.Context.Products
+            .WhereFilter(product => product.Id, FilterOperator.GreaterThan, 2)
+            .OrderBy(product => product.Id)
+            .ToListAsync();
+
+        Assert.Equal([3, 4], results.Select(product => product.Id));
+    }
+
+    [Theory]
+    [MemberData(
+        nameof(ProviderTestData.Providers),
+        MemberType = typeof(ProviderTestData))]
+    public async Task WhereIn_ShouldTranslateToMembership(
+        DataTestProvider provider)
+    {
+        await using var database = await ProviderTestContextFactory.CreateAsync(
+            provider,
+            seed: SeedSearchProducts);
+
+        var results = await database.Context.Products
+            .WhereIn(
+                product => product.Name,
+                ["Mechanical Keyboard", "Gaming Mouse"])
+            .OrderBy(product => product.Id)
+            .ToListAsync();
+
+        Assert.Equal([1, 2], results.Select(product => product.Id));
+    }
+
+    [Theory]
+    [MemberData(
+        nameof(ProviderTestData.Providers),
+        MemberType = typeof(ProviderTestData))]
+    public async Task WhereFilter_ByName_ShouldTranslateAndParameterize(
+        DataTestProvider provider)
+    {
+        var interceptor = new CommandCaptureInterceptor();
+
+        await using var database = await ProviderTestContextFactory.CreateAsync(
+            provider,
+            interceptor,
+            SeedSearchProducts);
+
+        var results = await database.Context.Products
+            .WhereFilter(
+                "Name",
+                FilterOperator.Contains,
+                ["Keyboard"],
+                ["Name", "Description"])
+            .OrderBy(product => product.Id)
+            .ToListAsync();
+
+        Assert.Equal(2, results.Count);
+
+        // Query-string values must become parameters, not SQL text.
+        Assert.Contains(
+            interceptor.Commands,
+            command => command.Parameters.Any(parameter =>
+                parameter.Value is string value &&
+                value.Contains("Keyboard", StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [MemberData(
+        nameof(ProviderTestData.Providers),
+        MemberType = typeof(ProviderTestData))]
+    public async Task WhereFilter_ShouldComposeWithSearchAndSort(
+        DataTestProvider provider)
+    {
+        await using var database = await ProviderTestContextFactory.CreateAsync(
+            provider,
+            seed: SeedSearchProducts);
+
+        var results = await database.Context.Products
+            .Search(product => product.Name, "Keyboard")
+            .WhereFilter(product => product.Id, FilterOperator.GreaterThan, 0)
+            .OrderByDescending(product => product.Id)
+            .ToListAsync();
+
+        // One translated query: the search predicate, the filter, and the ordering.
+        Assert.Equal([3, 1], results.Select(product => product.Id));
+        Assert.Equal(2, results.Count);
     }
 }
