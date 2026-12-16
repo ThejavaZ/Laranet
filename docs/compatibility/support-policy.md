@@ -72,11 +72,12 @@ The current release line is `0.4.x`:
 | `0.1.1` | All five original production packages | Published |
 | `0.2.0` | All five original production packages | Published |
 | `0.2.1` | All six production packages | Published |
-| `0.3.0` | Seven production packages, including `Laranet.AspNetCore.Validation` | Previous release candidate |
+| `0.3.0` | Seven production packages, including `Laranet.AspNetCore.Validation` | Published |
 | `0.3.1` | Seven production packages, including CRUD introspection | Published |
 | `0.4.0` | Ten production packages, including Admin packages | Published |
-| `0.4.4` | Seven production packages, including CLI improvements | Release candidate |
+| `0.4.4` | Seven production packages, including CLI improvements | Published |
 | `0.4.5` | Seven production packages, including standalone Admin authentication | Published |
+| `0.4.6` | Ten production packages, including declarative Admin registration | Published (current) |
 
 `Laranet.Http` was introduced in `0.2.1`. Within a version line, patch releases are
 backward compatible and keep package versions synchronized.
@@ -98,9 +99,35 @@ Multi-targeting may be introduced when there is a concrete need and the project 
 
 Supporting a new .NET version should not require unnecessary rewrites of existing functionality.
 
-## 7. End of Support
+## 7. Support window and end of support
 
-A .NET target framework may be removed from the supported matrix when:
+A version line receives fixes only while it is inside its window.
+
+| Line | Bug fixes | Security fixes | Window |
+| --- | --- | --- | --- |
+| Latest minor of the latest major | Yes | Yes | Until the next minor ships |
+| Previous minor of the latest major | Yes | Yes | 6 months after the next minor ships |
+| Older minors and every older major | No | No | Ended |
+| Pre-1.0 (`0.x`) | No | No | Ends when `1.0.0` ships |
+
+Example, given `1.0.0` followed by `1.1.0`:
+
+- `1.1.x` receives fixes from the day `1.1.0` ships.
+- `1.0.x` receives fixes for six months after `1.1.0`, then stops.
+- `0.4.x` stops receiving fixes when `1.0.0` ships. The migration path from `0.x`
+  is documented in the [migration guide](migration-guide.md), and `1.x` is the
+  supported line from then on.
+
+A window ending is announced in the changelog at least 30 days before it takes
+effect, so an application has time to move.
+
+The `0.x` line is pre-`1.0`: SemVer does not promise API stability before `1.0.0`,
+and maintaining two lines at once is not something this project can do reliably.
+`1.0.0` exists precisely so that the supported line stops moving under its users.
+
+A .NET target framework stops being supported no earlier than Microsoft's own
+end-of-support date for it. Removal from the supported matrix follows the criteria
+below.
 
 - It reaches the end of its official support lifecycle.
 - Its dependencies are no longer maintained.
