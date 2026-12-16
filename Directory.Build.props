@@ -23,6 +23,12 @@
     <AnalysisLevel>latest</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
 
+    <!-- Dependency audit: fail on known vulnerable packages, direct or transitive.
+         NuGet reports NU1901-NU1904; TreatWarningsAsErrors turns them into errors. -->
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+
     <!-- Shared NuGet metadata -->
     <PackageProjectUrl>https://github.com/TheJavaZ/Laranet</PackageProjectUrl>
     <PackageReleaseNotes>https://github.com/TheJavaZ/Laranet/blob/main/CHANGELOG.md</PackageReleaseNotes>
