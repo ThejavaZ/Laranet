@@ -1,0 +1,23 @@
+<Project>
+
+  <!--
+    API compatibility gate (Version 5, Phase 1).
+
+    The seven packages in the 1.0 surface are validated against the published
+    baseline during `dotnet pack`, so a breaking change fails the build instead of
+    reaching users. CI and the release workflow both pack through this file, so the
+    gate cannot drift between them.
+
+    Laranet.Admin.* is experimental and outside the 1.0 surface (the Version 5 scope
+    decision), so it is exempt until it graduates in 1.x. Non-packable projects are
+    unaffected because they are never packed.
+
+    PackageValidationBaselineVersion is the last published version. Bump it only when
+    a new baseline is deliberately approved; see docs/development/release.md.
+  -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Laranet' or '$(MSBuildProjectName)' == 'Laranet.Data' or '$(MSBuildProjectName)' == 'Laranet.EntityFrameworkCore' or '$(MSBuildProjectName)' == 'Laranet.AspNetCore' or '$(MSBuildProjectName)' == 'Laranet.AspNetCore.Validation' or '$(MSBuildProjectName)' == 'Laranet.Cli' or '$(MSBuildProjectName)' == 'Laranet.Http'">
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion Condition="'$(PackageValidationBaselineVersion)' == ''">0.4.6</PackageValidationBaselineVersion>
+  </PropertyGroup>
+
+</Project>

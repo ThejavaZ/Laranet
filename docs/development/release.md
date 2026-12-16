@@ -27,6 +27,27 @@ The release workflow fails when the tag does not match every declared version.
 
 Before a release, review the public surface:
 
+### API compatibility gate
+
+`Directory.Build.targets` turns on `EnablePackageValidation` for the seven packages
+in the `1.0` surface and packs each of them against the published baseline
+(`PackageValidationBaselineVersion`). A breaking change fails `dotnet pack` with an
+ApiCompat error such as `CP0002`, and it fails in CI and in the release workflow
+alike because both pack through that file.
+
+- The baseline is the last published version. Bump it only when a new baseline has
+  been deliberately approved, as part of releasing.
+- `Laranet.Admin.*` is exempt: it is experimental and outside the `1.0` surface
+  (the Version 5 scope decision) until it graduates in `1.x`.
+- Approving an intentional breaking change means updating the baseline in
+  `Directory.Build.targets` in the same pull request, so the approval is visible in
+  review.
+
+The gate is only useful if it is observed to fail: temporarily removing a public
+member must make `dotnet pack` fail with `CP0002`.
+
+### Surface checklist
+
 - Public types exist only in the package that needs them. `Laranet` remains empty
   until it has a justified shared abstraction.
 - Extension methods live in their documented namespaces:
@@ -58,9 +79,10 @@ CI validates the generated `.nuspec` files for every release package:
   ASP.NET Core.
 - `Laranet.Cli` is a `DotnetTool` package with the `laranet` command.
 
-`Laranet.Admin` is an experimental prototype and is intentionally excluded from the
-release train, CI package count, and NuGet publication until its real-application
-validation and API review are complete.
+`Laranet.Admin` is experimental. It is published on NuGet alongside the other
+packages but is excluded from the `1.0` compatibility gate and from the Version 5
+surface until its real-application validation and API review are complete (see the
+[Version 5 scope decision](../roadmap/v5.md)).
 
 ## Preparing a release
 
