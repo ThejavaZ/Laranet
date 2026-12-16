@@ -165,6 +165,8 @@ fi
 
 core_version="$(grep -oP '(?<=<version>)[^<]+' <<< "$core_nuspec" | head -n 1)"
 admin_version="$(grep -oP '(?<=<version>)[^<]+' <<< "$admin_nuspec" | head -n 1)"
+admin_aspnet_version="$(grep -oP '(?<=<version>)[^<]+' <<< "$admin_aspnet_nuspec" | head -n 1)"
+admin_ef_version="$(grep -oP '(?<=<version>)[^<]+' <<< "$admin_ef_nuspec" | head -n 1)"
 data_version="$(grep -oP '(?<=<version>)[^<]+' <<< "$data_nuspec" | head -n 1)"
 ef_version="$(grep -oP '(?<=<version>)[^<]+' <<< "$ef_nuspec" | head -n 1)"
 aspnet_version="$(grep -oP '(?<=<version>)[^<]+' <<< "$aspnet_nuspec" | head -n 1)"
@@ -197,19 +199,39 @@ if [ "$core_version" != "$data_version" ] \
   || [ "$core_version" != "$validation_version" ] \
   || [ "$core_version" != "$cli_version" ] \
   || [ "$core_version" != "$http_version" ] \
-  || [ "$core_version" != "$admin_version" ]; then
-  echo "::error::Package versions are not synchronized: Laranet=$core_version, Laranet.Data=$data_version, Laranet.EntityFrameworkCore=$ef_version, Laranet.AspNetCore=$aspnet_version, Laranet.AspNetCore.Validation=$validation_version, Laranet.Cli=$cli_version, Laranet.Http=$http_version."
+  || [ "$core_version" != "$admin_version" ] \
+  || [ "$core_version" != "$admin_aspnet_version" ] \
+  || [ "$core_version" != "$admin_ef_version" ]; then
+  echo "::error::Package versions are not synchronized: Laranet=$core_version, Laranet.Data=$data_version, Laranet.EntityFrameworkCore=$ef_version, Laranet.AspNetCore=$aspnet_version, Laranet.AspNetCore.Validation=$validation_version, Laranet.Cli=$cli_version, Laranet.Http=$http_version, Laranet.Admin=$admin_version, Laranet.Admin.AspNetCore=$admin_aspnet_version, Laranet.Admin.EntityFrameworkCore=$admin_ef_version."
   exit 1
 fi
 
+# Every package must carry the shared metadata. A bare `grep -q` would abort
+# without saying what is missing, so each check names the field and the package.
+require_nuspec_field() {
+  local nuspec="$1"
+  local package_id="$2"
+  local pattern="$3"
+  local label="$4"
+
+  if ! grep -q "$pattern" <<< "$nuspec"; then
+    echo "::error::$package_id is missing $label in its nuspec."
+    exit 1
+  fi
+}
+
 for nuspec in "$core_nuspec" "$data_nuspec" "$ef_nuspec" "$aspnet_nuspec" "$validation_nuspec" "$cli_nuspec" "$http_nuspec" "$admin_nuspec" "$admin_aspnet_nuspec" "$admin_ef_nuspec"; do
-  grep -q '<readme>README.md</readme>' <<< "$nuspec"
-  grep -q '<license type="expression">MIT</license>' <<< "$nuspec"
-  grep -q '<authors>TheJavaZ</authors>' <<< "$nuspec"
-  grep -q '<repository ' <<< "$nuspec"
-  grep -q '<projectUrl>https://github.com/TheJavaZ/Laranet</projectUrl>' <<< "$nuspec"
-  grep -q '<releaseNotes>https://github.com/TheJavaZ/Laranet/blob/main/CHANGELOG.md</releaseNotes>' <<< "$nuspec"
-  grep -q '<icon>laranet_icon_out_wallpaper.png</icon>' <<< "$nuspec"
+  package_id="$(grep -oP '(?<=<id>)[^<]+' <<< "$nuspec" | head -n 1)"
+
+  require_nuspec_field "$nuspec" "$package_id" '<readme>README.md</readme>' 'the README'
+  require_nuspec_field "$nuspec" "$package_id" '<license type="expression">MIT</license>' 'the MIT license expression'
+  require_nuspec_field "$nuspec" "$package_id" '<authors>TheJavaZ</authors>' 'the author'
+  require_nuspec_field "$nuspec" "$package_id" '<repository ' 'the repository URL'
+  require_nuspec_field "$nuspec" "$package_id" '<projectUrl>https://github.com/TheJavaZ/Laranet</projectUrl>' 'the project URL'
+  require_nuspec_field "$nuspec" "$package_id" '<releaseNotes>https://github.com/TheJavaZ/Laranet/blob/main/CHANGELOG.md</releaseNotes>' 'the release-notes URL'
+  require_nuspec_field "$nuspec" "$package_id" '<icon>laranet_icon_out_wallpaper.png</icon>' 'the package icon'
+  require_nuspec_field "$nuspec" "$package_id" '<description>' 'a description'
+  require_nuspec_field "$nuspec" "$package_id" '<tags>' 'tags'
 done
 
 for package in "$core_package" "$data_package" "$ef_package" "$aspnet_package" "$validation_package" "$cli_package" "$http_package" "$admin_package" "$admin_aspnet_package" "$admin_ef_package"; do
