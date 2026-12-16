@@ -33,6 +33,9 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Restore local tools
+        run: dotnet tool restore
+
       - name: Resolve version
         id: version
         shell: bash
@@ -109,6 +112,30 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: bash .github/scripts/verify-packages.sh artifacts/packages "$VERSION"
+
+      # The tool targets net8.0 while the release runs on the .NET 10 runtime.
+      - name: Generate SBOM
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/sbom
+          DOTNET_ROLL_FORWARD=LatestMajor dotnet sbom-tool Generate \
+            -b artifacts/packages \
+            -bc . \
+            -pn Laranet \
+            -pv "$VERSION" \
+            -ps TheJavaZ \
+            -m artifacts/sbom
+          test -s artifacts/sbom/_manifest/spdx_2.2/manifest.spdx.json
+
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-${{ steps.version.outputs.version }}
+          path: artifacts/sbom
+          if-no-files-found: error
 
       - name: NuGet login (OIDC)
         id: login

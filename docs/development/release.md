@@ -130,11 +130,28 @@ The workflow:
 4. Packs the ten packages.
 5. Verifies that exactly ten `.nupkg` files were produced with the expected
    version and valid metadata.
-6. Requests a short-lived NuGet API key through GitHub OIDC.
-7. Pushes the packages to NuGet.org with `--skip-duplicate`.
+6. Generates an SPDX 2.2 SBOM over the packed files and uploads it as a
+   `sbom-<version>` artifact.
+7. Requests a short-lived NuGet API key through GitHub OIDC.
+8. Pushes the packages to NuGet.org with `--skip-duplicate`.
 
 CI and the release workflow share `.github/scripts/verify-packages.sh`, so a package
 that fails metadata or dependency validation in CI cannot be published.
+
+### SBOM
+
+The workflow restores the tool pinned in `.config/dotnet-tools.json` and generates a
+manifest over the packed files:
+
+```bash
+DOTNET_ROLL_FORWARD=LatestMajor dotnet sbom-tool Generate \
+  -b artifacts/packages -bc . -pn Laranet -pv "$VERSION" -ps TheJavaZ -m artifacts/sbom
+```
+
+The output is an SPDX 2.2 document listing the packed packages together with their
+resolved dependency closure, uploaded as the `sbom-<version>` artifact. The tool
+targets `net8.0`, which is why the release sets `DOTNET_ROLL_FORWARD`. CI runs
+`dotnet tool restore` so a broken tool pin fails before a release is attempted.
 
 ### Trusted Publishing
 

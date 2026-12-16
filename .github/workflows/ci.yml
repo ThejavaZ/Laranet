@@ -78,6 +78,9 @@ jobs:
       - name: Display .NET version
         run: dotnet --version
 
+      - name: Restore local tools
+        run: dotnet tool restore
+
       - name: Restore dependencies
         run: dotnet restore Laranet.slnx
 
