@@ -146,6 +146,39 @@ context that mixed anonymous and named filters would be rejected by EF Core.
 `IgnoreQueryFilters()` disables every filter on the query, including tenant filters.
 Use it deliberately, for example in administrative or restoration code.
 
+## Bulk updates and deletes
+
+Laranet does not wrap bulk operations. EF Core already ships them, and a wrapper
+would only add a second vocabulary for the same statements:
+
+```csharp
+await dbContext.Products
+    .Where(product => product.IsActive && product.Price < 10m)
+    .ExecuteDeleteAsync(cancellationToken);
+
+await dbContext.Products
+    .Where(product => product.CategoryId == categoryId)
+    .ExecuteUpdateAsync(
+        setters => setters
+            .SetProperty(product => product.UpdatedAt, now)
+            .SetProperty(product => product.Price, product => product.Price * 0.9m),
+        cancellationToken);
+```
+
+Both translate to a single SQL statement and never load rows into memory. They follow
+the same rules as any other query:
+
+- **Global query filters apply.** Soft-deleted rows are invisible to
+  `ExecuteDeleteAsync` unless the query calls `IgnoreQueryFilters()`.
+- **`SaveChangesAsync` is bypassed**, so the auditing and soft-delete interceptors do
+  not run. Set `UpdatedAt` explicitly when the update should be audited.
+- **The expression tree must translate on every provider you support.** These calls
+  are provider-translated, not LINQ-to-Objects.
+
+Use them for set-based work over many rows. When the operation needs change tracking,
+concurrency checks, or the interceptors above, load the entities and call
+`SaveChangesAsync` instead.
+
 ## What Laranet does not abstract
 
 - **Entity and primary-key conventions.** EF Core already discovers entities, `Id`,
