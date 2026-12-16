@@ -1,3 +1,4 @@
+using Laranet.EntityFrameworkCore.Extensions;
 using Laranet.Tests.Integration.Data.TestSupport;
 using Microsoft.EntityFrameworkCore;
 
@@ -271,5 +272,71 @@ public class ConventionsIntegrationTests
             await context.Products
                 .Select(product => product.Name)
                 .SingleAsync());
+    }
+
+    [Fact]
+    public async Task Query_ShouldComposeSoftDeleteFilterWithProjectionAndPagination()
+    {
+        await using var database = await SqliteTestContextFactory.CreateAsync();
+        var context = database.Context;
+
+        for (var index = 1; index <= 6; index++)
+        {
+            context.AuditedSoftDeleteRecords.Add(
+                new AuditedSoftDeleteTestRecord { Name = $"Alpha-{index}" });
+        }
+
+        context.AuditedSoftDeleteRecords.Add(
+            new AuditedSoftDeleteTestRecord { Name = "Alpha-hidden-1" });
+        context.AuditedSoftDeleteRecords.Add(
+            new AuditedSoftDeleteTestRecord { Name = "Alpha-hidden-2" });
+        await context.SaveChangesAsync();
+
+        var hidden = await context.AuditedSoftDeleteRecords
+            .Where(record => record.Name!.StartsWith("Alpha-hidden"))
+            .ToListAsync();
+        context.AuditedSoftDeleteRecords.RemoveRange(hidden);
+        await context.SaveChangesAsync();
+
+        // One composed query: global soft-delete filter, predicate, projection,
+        // ordering, and paging. The count must see the same rows the page does.
+        var firstPage = await context.AuditedSoftDeleteRecords
+            .Where(record => record.Name!.StartsWith("Alpha-"))
+            .OrderBy(record => record.Id)
+            .Select(record => new { record.Id, record.Name })
+            .PaginateAsync(page: 1, pageSize: 4);
+
+        Assert.Equal(6, firstPage.TotalCount);
+        Assert.Equal(4, firstPage.Items.Count);
+        Assert.Equal(
+            new[] { "Alpha-1", "Alpha-2", "Alpha-3", "Alpha-4" },
+            firstPage.Items.Select(item => item.Name ?? string.Empty).ToArray());
+
+        var secondPage = await context.AuditedSoftDeleteRecords
+            .Where(record => record.Name!.StartsWith("Alpha-"))
+            .OrderBy(record => record.Id)
+            .Select(record => new { record.Id, record.Name })
+            .PaginateAsync(page: 2, pageSize: 4);
+
+        Assert.Equal(6, secondPage.TotalCount);
+        Assert.Equal(
+            new[] { "Alpha-5", "Alpha-6" },
+            secondPage.Items.Select(item => item.Name ?? string.Empty).ToArray());
+
+        var beyondLastPage = await context.AuditedSoftDeleteRecords
+            .Where(record => record.Name!.StartsWith("Alpha-"))
+            .OrderBy(record => record.Id)
+            .Select(record => new { record.Id, record.Name })
+            .PaginateAsync(page: 3, pageSize: 4);
+
+        Assert.Empty(beyondLastPage.Items);
+        Assert.Equal(6, beyondLastPage.TotalCount);
+
+        // The two soft-deleted rows still exist; only the filter hides them.
+        Assert.Equal(
+            8,
+            await context.AuditedSoftDeleteRecords
+                .IgnoreQueryFilters()
+                .CountAsync());
     }
 }
