@@ -96,18 +96,21 @@ surface until its real-application validation and API review are complete (see t
    dotnet test Laranet.slnx --configuration Release --no-build
    ```
 
-5. Pack and inspect the packages locally:
+5. Pack and inspect the packages locally. `dotnet pack` also runs the API
+   compatibility gate, so a breaking change fails here rather than in CI:
 
    ```bash
    mkdir -p artifacts/packages
-   dotnet pack src/Laranet/Laranet.csproj --configuration Release --no-build --output artifacts/packages
-   dotnet pack src/Laranet.Data/Laranet.Data.csproj --configuration Release --no-build --output artifacts/packages
-   dotnet pack src/Laranet.EntityFrameworkCore/Laranet.EntityFrameworkCore.csproj --configuration Release --no-build --output artifacts/packages
-   dotnet pack src/Laranet.AspNetCore/Laranet.AspNetCore.csproj --configuration Release --no-build --output artifacts/packages
-   dotnet pack src/Laranet.AspNetCore.Validation/Laranet.AspNetCore.Validation.csproj --configuration Release --no-build --output artifacts/packages
-   dotnet pack src/Laranet.Http/Laranet.Http.csproj --configuration Release --no-build --output artifacts/packages
-   dotnet pack src/Laranet.Cli/Laranet.Cli.csproj --configuration Release --no-build --output artifacts/packages
+   for project in src/*/Laranet*.csproj; do
+     dotnet pack "$project" --configuration Release --no-build --output artifacts/packages
+   done
+
+   version="$(grep -oP '(?<=<Version>)[^<]+' src/Laranet/Laranet.csproj | head -n 1)"
+   bash .github/scripts/verify-packages.sh artifacts/packages "$version"
    ```
+
+   The loop picks up all ten packages, including the three `Laranet.Admin.*` ones;
+   `verify-packages.sh` fails if any is missing.
 
 6. Commit the version and changelog changes.
 7. Tag the commit and push the tag:
@@ -116,6 +119,9 @@ surface until its real-application validation and API review are complete (see t
    git tag v0.4.4
    git push origin v0.4.4
    ```
+
+The tag triggers `.github/workflows/release.yml`, which repeats the build, tests,
+package verification, SBOM generation, and provenance attestation before publishing.
 
 ## Automated publication
 
@@ -232,12 +238,69 @@ dotnet nuget push artifacts/packages/Laranet.0.4.4.nupkg \
 4. Update the changelog with the release date and link to the tag.
 5. Close the corresponding roadmap items.
 
-## Failed or incorrect releases
+## Rollback
 
-- Do not delete a published package version that users may already depend on.
-- Unlist the version on NuGet.org when it should not be installed.
-- Fix the issue and publish a new patch version.
-- Document the problem and the replacement version in the changelog.
+NuGet.org does not allow deleting a published version, and users may already depend
+on it. A rollback is therefore a forward fix:
+
+1. Unlist the bad version on NuGet.org so new installs resolve to the previous good
+   version. Lock files that already resolved are unaffected.
+2. Fix the defect on `main` and add a regression test that reproduces it.
+3. Bump `<Version>` in every production project and update `CHANGELOG.md`, naming
+   both the bad version and its replacement.
+4. Publish the patch through the normal release workflow.
+5. If the bad version was a security problem, follow the CVE response policy below
+   and publish a GitHub Security Advisory.
+
+Do not delete packages, move a published tag, or rewrite history: the release
+workflow, the attestations, and the SBOM all reference the original commit.
+
+## Security vulnerability response
+
+### Reporting
+
+Report vulnerabilities through GitHub private vulnerability reporting:
+
+```text
+https://github.com/TheJavaZ/Laranet/security/advisories/new
+```
+
+Do not open a public issue for an unpatched vulnerability.
+
+### Response targets
+
+| Severity (CVSS) | Fix target | Shipping |
+| --- | --- | --- |
+| Critical (9.0–10.0) | 7 days | Patch release as soon as the fix exists |
+| High (7.0–8.9) | 30 days | Patch release |
+| Moderate (4.0–6.9) | 90 days | Next release, sooner if known to be exploited |
+| Low (0.1–3.9) | Next scheduled release | Normal cadence |
+
+When a target cannot be met, publish the advisory with the workaround and the
+expected fix date rather than staying silent.
+
+### What ships when
+
+- A vulnerability in a direct dependency of a shipped package: bump it in
+  `Directory.Packages.props` and release a patch.
+- A vulnerability only in tests, samples, or build tooling: fix it on `main` without
+  a package release, unless it changes how published artifacts are reproduced.
+
+### Verification
+
+NuGet audit covers direct and transitive dependencies (`Directory.Build.props`), and
+`TreatWarningsAsErrors` turns `NU1901`–`NU1904` into build failures. An unfixed
+advisory therefore blocks CI instead of being noticed late.
+
+If a dependency has no fix on its supported line, waive it explicitly in
+`Directory.Build.props` with `<NoWarn>`, a comment naming the advisory, and the date
+it will be re-evaluated. A waiver without both is not allowed.
+
+### Communication
+
+- Publish a GitHub Security Advisory for anything affecting a shipped package.
+- Reference the CVE identifier in the changelog entry.
+- Credit the reporter unless they ask not to be named.
 
 ## Related
 
