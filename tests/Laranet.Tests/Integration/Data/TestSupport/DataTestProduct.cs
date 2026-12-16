@@ -7,4 +7,10 @@ internal sealed class DataTestProduct
     public string? Name { get; set; }
 
     public string? Description { get; set; }
+
+    /// <summary>
+    /// A nullable column used to verify how providers treat a nullable keyset
+    /// comparison. It is null for most seeds.
+    /// </summary>
+    public int? Rank { get; set; }
 }

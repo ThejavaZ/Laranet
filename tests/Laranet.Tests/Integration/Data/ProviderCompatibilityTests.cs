@@ -65,6 +65,21 @@ public class ProviderCompatibilityTests
         );
     }
 
+    private static void SeedKeysetProducts(DataTestDbContext context)
+    {
+        context.Products.AddRange(
+            Enumerable.Range(1, 6)
+                .Select(index => new DataTestProduct
+                {
+                    Name = $"Product {index}",
+                    Description = index <= 4 ? $"Group {index}" : null,
+                    // The last two rows have a null key: exactly the case a nullable
+                    // keyset column would have to handle.
+                    Rank = index <= 4 ? index : null,
+                })
+        );
+    }
+
     [Theory]
     [MemberData(
         nameof(ProviderTestData.Providers),
@@ -590,5 +605,61 @@ public class ProviderCompatibilityTests
         // One translated query: the search predicate, the filter, and the ordering.
         Assert.Equal([3, 1], results.Select(product => product.Id));
         Assert.Equal(2, results.Count);
+    }
+
+    [Theory]
+    [MemberData(
+        nameof(ProviderTestData.Providers),
+        MemberType = typeof(ProviderTestData))]
+    public async Task KeysetSeek_ShouldTranslateForNonNullableKey(
+        DataTestProvider provider)
+    {
+        await using var database = await ProviderTestContextFactory.CreateAsync(
+            provider,
+            seed: SeedKeysetProducts);
+
+        var firstPage = await database.Context.Products
+            .Where(product => product.Id > 0)
+            .OrderBy(product => product.Id)
+            .Take(2)
+            .ToListAsync();
+
+        Assert.Equal([1, 2], firstPage.Select(product => product.Id));
+
+        // The seek predicate: one comparison plus ORDER BY and TAKE, with no OFFSET.
+        // This is the expression tree keyset pagination needs. The index operator must
+        // be hoisted out: expression trees cannot contain System.Index.
+        var lastId = firstPage[^1].Id;
+
+        var secondPage = await database.Context.Products
+            .Where(product => product.Id > lastId)
+            .OrderBy(product => product.Id)
+            .Take(2)
+            .ToListAsync();
+
+        Assert.Equal([3, 4], secondPage.Select(product => product.Id));
+    }
+
+    [Theory]
+    [MemberData(
+        nameof(ProviderTestData.Providers),
+        MemberType = typeof(ProviderTestData))]
+    public async Task KeysetSeek_ShouldExcludeNullsFromComparison(
+        DataTestProvider provider)
+    {
+        await using var database = await ProviderTestContextFactory.CreateAsync(
+            provider,
+            seed: SeedKeysetProducts);
+
+        // `> value` is UNKNOWN when the column is null, so the two rows with a null
+        // Rank are never returned. A nullable keyset column therefore silently drops
+        // rows: the non-nullable requirement is a semantic constraint, not a
+        // translation gap.
+        var results = await database.Context.Products
+            .Where(product => product.Rank > 2)
+            .OrderBy(product => product.Rank)
+            .ToListAsync();
+
+        Assert.Equal([3, 4], results.Select(product => product.Rank));
     }
 }
