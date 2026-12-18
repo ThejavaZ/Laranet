@@ -14,7 +14,7 @@ The roadmap is organized by release so completed and future work stay separated.
 | [Version 2](v2.md) | Adoption, provider verification, feedback-gated depth, and 1.0 readiness | In progress |
 | [Version 3](v3.md) | Application experience: standards, templates, CRUD generation, EF conventions, validation, and doctor | In progress |
 | [Version 4](v4.md) | Application surface: optional admin panel, web/Blazor templates, and optional adapters | Postponed; graduates in `1.x` |
-| [Version 5](v5.md) | First stable release: `1.0.0`, release integrity, data experience, diagnostics, and enterprise template | In progress (admin excluded) |
+| [Version 5](v5.md) | First stable release: `1.0.0`, release integrity, data experience, and enterprise template | In progress; analyzers and enterprise template deferred to `1.1` |
 | [Version 6](v6.md) | Post-`1.0` application capabilities in `1.x`: modules, resources, events, jobs, authentication, and permissions | Direction (not scheduled) |
 
 ## Project vision
