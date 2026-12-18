@@ -121,6 +121,38 @@ await dbContext.SaveChangesAsync();
 Laranet does not cascade soft deletes. If related rows must be deleted together, do it
 explicitly in the same unit of work.
 
+## Optimistic concurrency
+
+EF Core already provides optimistic concurrency, so Laranet does not wrap it. Mark a
+property as a concurrency token with the Fluent API:
+
+```csharp
+modelBuilder.Entity<Product>()
+    .Property(product => product.RowVersion)
+    .IsConcurrencyToken();
+```
+
+When another process changed the row first, `SaveChangesAsync` throws
+`DbUpdateConcurrencyException` instead of overwriting the newer value:
+
+```csharp
+try
+{
+    await dbContext.SaveChangesAsync(cancellationToken);
+}
+catch (DbUpdateConcurrencyException)
+{
+    // Reload, re-apply the change against the current values, or report a conflict.
+}
+```
+
+Choose the token type for the providers you support. A SQL Server `rowversion` column
+is provider-specific; a `Guid` or `long` token works across the verified matrix but has
+to be advanced by the application when the row changes.
+
+There is no Laranet helper for this: EF Core already has one, and a wrapper would only
+add a second name for the same behavior.
+
 ## Combining with other query filters
 
 Call `ApplySoftDeleteQueryFilters()` after configuring your own filters. EF Core 10
