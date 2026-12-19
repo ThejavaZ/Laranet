@@ -60,6 +60,23 @@ public class ProjectTemplateTests
     }
 
     [Fact]
+    public void Catalog_ShouldDefineEveryTemplateExactlyOnce()
+    {
+        var templates = Enum.GetValues<ProjectTemplate>();
+
+        foreach (var template in templates)
+        {
+            var definition = ProjectTemplateCatalog.Resolve(template);
+
+            Assert.Equal(template, definition.Kind);
+            Assert.False(string.IsNullOrWhiteSpace(definition.Name));
+            Assert.Contains(definition.Name, ProjectTemplates.Names, StringComparer.Ordinal);
+        }
+
+        Assert.Equal(templates.Length, ProjectTemplates.Names.Count);
+    }
+
+    [Fact]
     public void Layers_ShouldReferenceOnlyEarlierProjects()
     {
         var layers = ProjectTemplates.Layers(

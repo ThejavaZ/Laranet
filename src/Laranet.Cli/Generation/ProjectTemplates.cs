@@ -5,10 +5,10 @@ namespace Laranet.Cli.Generation;
 /// </summary>
 internal static class ProjectTemplates
 {
-    private const string WebSdk = "Microsoft.NET.Sdk.Web";
-    private const string LibrarySdk = "Microsoft.NET.Sdk";
+    internal const string WebSdk = "Microsoft.NET.Sdk.Web";
+    internal const string LibrarySdk = "Microsoft.NET.Sdk";
 
-    private const string MinimalApiProgram = """
+    internal const string MinimalApiProgram = """
         var builder = WebApplication.CreateBuilder(args);
 
         var app = builder.Build();
@@ -20,12 +20,12 @@ internal static class ProjectTemplates
 
         """;
 
-    private const string ConsoleProgram = """
+    internal const string ConsoleProgram = """
         Console.WriteLine("{{Namespace}} is ready.");
 
         """;
 
-    private const string MvcProgram = """
+    internal const string MvcProgram = """
         var builder = WebApplication.CreateBuilder(args);
 
         builder.Services.AddControllersWithViews();
@@ -52,7 +52,7 @@ internal static class ProjectTemplates
 
         """;
 
-    private const string MvcHomeController = """
+    internal const string MvcHomeController = """
         using Microsoft.AspNetCore.Mvc;
 
         namespace {{Namespace}};
@@ -67,7 +67,7 @@ internal static class ProjectTemplates
 
         """;
 
-    private const string MvcLayoutView = """
+    internal const string MvcLayoutView = """
         <!DOCTYPE html>
         <html lang="en">
         <head>
@@ -84,7 +84,7 @@ internal static class ProjectTemplates
 
         """;
 
-    private const string MvcIndexView = """
+    internal const string MvcIndexView = """
         @{
             ViewData["Title"] = "Home";
         }
@@ -94,19 +94,19 @@ internal static class ProjectTemplates
 
         """;
 
-    private const string MvcViewImports = """
+    internal const string MvcViewImports = """
         @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 
         """;
 
-    private const string MvcViewStart = """
+    internal const string MvcViewStart = """
         @{
             Layout = "_Layout";
         }
 
         """;
 
-    private const string ModularProgram = """
+    internal const string ModularProgram = """
         using {{FeaturesNamespace}};
 
         var builder = WebApplication.CreateBuilder(args);
@@ -123,14 +123,14 @@ internal static class ProjectTemplates
 
         """;
 
-    private const string ModularProduct = """
+    internal const string ModularProduct = """
         namespace {{Namespace}};
 
         public sealed record Product(Guid Id, string Name);
 
         """;
 
-    private const string ModularCatalogService = """
+    internal const string ModularCatalogService = """
         namespace {{Namespace}};
 
         public sealed class CatalogService
@@ -149,7 +149,7 @@ internal static class ProjectTemplates
 
         """;
 
-    private const string ModularCatalogEndpoints = """
+    internal const string ModularCatalogEndpoints = """
         namespace {{Namespace}};
 
         public static class CatalogEndpoints
@@ -173,14 +173,14 @@ internal static class ProjectTemplates
 
         """;
 
-    private const string ProductEntity = """
+    internal const string ProductEntity = """
         namespace {{Namespace}};
 
         public sealed record Product(Guid Id, string Name);
 
         """;
 
-    private const string ProductStoreInterface = """
+    internal const string ProductStoreInterface = """
         using {{DomainNamespace}};
 
         namespace {{Namespace}};
@@ -194,7 +194,7 @@ internal static class ProjectTemplates
 
         """;
 
-    private const string ProductCatalog = """
+    internal const string ProductCatalog = """
         using {{StoreNamespace}};
         using {{DomainNamespace}};
 
@@ -214,7 +214,7 @@ internal static class ProjectTemplates
 
         """;
 
-    private const string InMemoryProductStore = """
+    internal const string InMemoryProductStore = """
         using {{StoreNamespace}};
         using {{DomainNamespace}};
 
@@ -231,7 +231,7 @@ internal static class ProjectTemplates
 
         """;
 
-    private const string HostProgram = """
+    internal const string HostProgram = """
         using {{StoreNamespace}};
         using {{CatalogNamespace}};
         using {{AdapterNamespace}};
@@ -258,7 +258,7 @@ internal static class ProjectTemplates
 
         """;
 
-    private const string AppSettingsTemplate = """
+    internal const string AppSettingsTemplate = """
         {
           "Logging": {
             "LogLevel": {
@@ -271,7 +271,7 @@ internal static class ProjectTemplates
 
         """;
 
-    private const string AppSettingsDevelopmentTemplate = """
+    internal const string AppSettingsDevelopmentTemplate = """
         {
           "Logging": {
             "LogLevel": {
@@ -283,7 +283,7 @@ internal static class ProjectTemplates
 
         """;
 
-    private const string LaunchSettingsTemplate = """
+    internal const string LaunchSettingsTemplate = """
         {
           "$schema": "https://json.schemastore.org/launchsettings.json",
           "profiles": {
@@ -301,7 +301,7 @@ internal static class ProjectTemplates
 
         """;
 
-    private const string GitIgnoreTemplate = """
+    internal const string GitIgnoreTemplate = """
         bin/
         obj/
         .vs/
@@ -309,7 +309,7 @@ internal static class ProjectTemplates
 
         """;
 
-    private const string ReadmeTemplate = """
+    internal const string ReadmeTemplate = """
         # {{ProjectName}}
 
         Project generated with [Laranet](https://github.com/TheJavaZ/Laranet).
@@ -322,7 +322,7 @@ internal static class ProjectTemplates
         {{Projects}}
         """;
 
-    private const string ProjectsSectionTemplate = """
+    internal const string ProjectsSectionTemplate = """
 
         ## Projects
 
@@ -332,15 +332,7 @@ internal static class ProjectTemplates
     /// <summary>
     /// Gets the template names accepted on the command line.
     /// </summary>
-    public static IReadOnlyList<string> Names { get; } =
-    [
-        "minimal-api",
-        "mvc",
-        "layered",
-        "hexagonal",
-        "modular",
-        "console",
-    ];
+    public static IReadOnlyList<string> Names => ProjectTemplateCatalog.Names;
 
     /// <summary>
     /// Parses a template name supplied on the command line.
@@ -348,52 +340,23 @@ internal static class ProjectTemplates
     /// <param name="value">The template name, or <see langword="null"/> for the default.</param>
     /// <returns>The parsed template.</returns>
     /// <exception cref="CliException">The template name is not known.</exception>
-    public static ProjectTemplate Parse(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return ProjectTemplate.MinimalApi;
-        }
-
-        return value.Trim().ToLowerInvariant() switch
-        {
-            "minimal-api" or "minimal" or "webapi" or "web-api" => ProjectTemplate.MinimalApi,
-            "mvc" => ProjectTemplate.Mvc,
-            "layered" => ProjectTemplate.Layered,
-            "hexagonal" => ProjectTemplate.Hexagonal,
-            "modular" => ProjectTemplate.Modular,
-            "console" => ProjectTemplate.Console,
-            _ => throw new CliException(
-                $"'{value}' is not a known template. Use {string.Join(", ", Names)}."),
-        };
-    }
+    public static ProjectTemplate Parse(string? value) => ProjectTemplateCatalog.Parse(value);
 
     /// <summary>
     /// Determines whether a template generates more than one project.
     /// </summary>
     /// <param name="template">The project template.</param>
-    /// <returns><see langword="true"/> for layered and hexagonal templates.</returns>
-    public static bool IsMultiProject(ProjectTemplate template)
-    {
-        return template is ProjectTemplate.Layered or ProjectTemplate.Hexagonal;
-    }
+    /// <returns><see langword="true"/> for multi-project templates.</returns>
+    public static bool IsMultiProject(ProjectTemplate template) =>
+        ProjectTemplateCatalog.Resolve(template).IsMultiProject;
 
     /// <summary>
     /// Gets the SDK used by a single-project template.
     /// </summary>
     /// <param name="template">The project template.</param>
     /// <returns>The SDK name.</returns>
-    public static string Sdk(ProjectTemplate template)
-    {
-        return template switch
-        {
-            ProjectTemplate.MinimalApi
-                or ProjectTemplate.Mvc
-                or ProjectTemplate.Modular => WebSdk,
-            ProjectTemplate.Console => LibrarySdk,
-            _ => throw new ArgumentOutOfRangeException(nameof(template), template, null),
-        };
-    }
+    public static string Sdk(ProjectTemplate template) =>
+        ProjectTemplateCatalog.Resolve(template).Sdk;
 
     /// <summary>
     /// Builds the projects that compose a multi-project template.
@@ -408,7 +371,9 @@ internal static class ProjectTemplates
         string projectName,
         string rootNamespace)
     {
-        if (!IsMultiProject(template))
+        var definition = ProjectTemplateCatalog.Resolve(template);
+
+        if (!definition.IsMultiProject)
         {
             throw new ArgumentOutOfRangeException(
                 nameof(template),
@@ -416,38 +381,7 @@ internal static class ProjectTemplates
                 "The template does not generate multiple projects.");
         }
 
-        var domain = $"{projectName}.Domain";
-        var application = $"{projectName}.Application";
-        var infrastructure = $"{projectName}.Infrastructure";
-        var host = $"{projectName}.Web";
-
-        return
-        [
-            new ProjectLayer(
-                domain,
-                $"{rootNamespace}.Domain",
-                LibrarySdk,
-                ProjectLayerRole.Domain,
-                []),
-            new ProjectLayer(
-                application,
-                $"{rootNamespace}.Application",
-                LibrarySdk,
-                ProjectLayerRole.Application,
-                [domain]),
-            new ProjectLayer(
-                infrastructure,
-                $"{rootNamespace}.Infrastructure",
-                LibrarySdk,
-                ProjectLayerRole.Infrastructure,
-                [application, domain]),
-            new ProjectLayer(
-                host,
-                $"{rootNamespace}.Web",
-                WebSdk,
-                ProjectLayerRole.Host,
-                [application, infrastructure]),
-        ];
+        return [.. definition.Layers.Select(layer => layer.Build(projectName, rootNamespace))];
     }
 
     /// <summary>
@@ -458,9 +392,11 @@ internal static class ProjectTemplates
     /// <returns>The host project path, or <see langword="null"/> for single-project templates.</returns>
     public static string? HostProjectPath(ProjectTemplate template, string projectName)
     {
-        return IsMultiProject(template)
-            ? $"src/{projectName}.Web/{projectName}.Web.csproj"
-            : null;
+        var hostSuffix = ProjectTemplateCatalog.Resolve(template).HostFolderSuffix;
+
+        return hostSuffix is null
+            ? null
+            : $"src/{projectName}.{hostSuffix}/{projectName}.{hostSuffix}.csproj";
     }
 
     /// <summary>
@@ -475,11 +411,13 @@ internal static class ProjectTemplates
         string rootNamespace,
         IReadOnlyList<string> packages)
     {
+        var definition = ProjectTemplateCatalog.Resolve(template);
+
         return BuildProjectFile(
-            Sdk(template),
+            definition.Sdk,
             rootNamespace,
-            isExecutable: template == ProjectTemplate.Console,
-            projectReferences: [],
+            definition.IsExecutable,
+            [],
             packages);
     }
 
@@ -506,63 +444,20 @@ internal static class ProjectTemplates
     /// </summary>
     /// <param name="template">The project template.</param>
     /// <param name="projectName">The project folder name.</param>
-    /// <param name="rootNamespace">The root namespace.</param>
+    /// <param name="rootNamespace">The root namespace of the application.</param>
     /// <returns>The relative paths and contents.</returns>
     public static IReadOnlyList<(string Path, string Content)> SingleProjectContents(
         ProjectTemplate template,
         string projectName,
         string rootNamespace)
     {
-        return template switch
-        {
-            ProjectTemplate.MinimalApi =>
-            [
-                ("Program.cs", MinimalApiProgram),
-            ],
-            ProjectTemplate.Console =>
-            [
-                ("Program.cs", TemplateRenderer.Render(ConsoleProgram, ("{{Namespace}}", rootNamespace))),
-            ],
-            ProjectTemplate.Mvc =>
-            [
-                ("Program.cs", MvcProgram),
-                (
-                    "Controllers/HomeController.cs",
-                    TemplateRenderer.Render(MvcHomeController, ("{{Namespace}}", $"{rootNamespace}.Controllers"))),
-                (
-                    "Views/Home/Index.cshtml",
-                    TemplateRenderer.Render(MvcIndexView, ("{{ProjectName}}", projectName))),
-                (
-                    "Views/Shared/_Layout.cshtml",
-                    TemplateRenderer.Render(MvcLayoutView, ("{{ProjectName}}", projectName))),
-                ("Views/_ViewImports.cshtml", MvcViewImports),
-                ("Views/_ViewStart.cshtml", MvcViewStart),
-            ],
-            ProjectTemplate.Modular =>
-            [
-                (
-                    "Program.cs",
-                    TemplateRenderer.Render(
-                        ModularProgram,
-                        ("{{FeaturesNamespace}}", $"{rootNamespace}.Features.Catalog"))),
-                (
-                    "Features/Catalog/Product.cs",
-                    TemplateRenderer.Render(
-                        ModularProduct,
-                        ("{{Namespace}}", $"{rootNamespace}.Features.Catalog"))),
-                (
-                    "Features/Catalog/CatalogService.cs",
-                    TemplateRenderer.Render(
-                        ModularCatalogService,
-                        ("{{Namespace}}", $"{rootNamespace}.Features.Catalog"))),
-                (
-                    "Features/Catalog/CatalogEndpoints.cs",
-                    TemplateRenderer.Render(
-                        ModularCatalogEndpoints,
-                        ("{{Namespace}}", $"{rootNamespace}.Features.Catalog"))),
-            ],
-            _ => throw new ArgumentOutOfRangeException(nameof(template), template, null),
-        };
+        var values = new ProjectGenerationValues(projectName, rootNamespace);
+
+        return
+        [
+            .. ProjectTemplateCatalog.Resolve(template).Files.Select(file =>
+                (file.Path, file.Content(values))),
+        ];
     }
 
     /// <summary>
@@ -577,32 +472,16 @@ internal static class ProjectTemplates
         string rootNamespace,
         ProjectLayer layer)
     {
-        if (!IsMultiProject(template))
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(template),
-                template,
-                "The template does not generate multiple projects.");
-        }
+        var definition = ProjectTemplateCatalog.Resolve(template);
+        var layerDefinition = definition.Layers
+            .FirstOrDefault(candidate => candidate.Role == layer.Role)
+            ?? throw new ArgumentOutOfRangeException(nameof(layer), layer, null);
+        var values = new ProjectGenerationValues(layer.FolderName, rootNamespace, layer);
 
-        return layer.Role switch
-        {
-            ProjectLayerRole.Domain =>
-            [
-                (
-                    "Entities/Product.cs",
-                    TemplateRenderer.Render(ProductEntity, ("{{Namespace}}", $"{layer.RootNamespace}.Entities"))),
-            ],
-            ProjectLayerRole.Application =>
-                ApplicationContents(template, rootNamespace, layer),
-            ProjectLayerRole.Infrastructure =>
-                InfrastructureContents(template, rootNamespace, layer),
-            ProjectLayerRole.Host =>
-            [
-                ("Program.cs", HostProgramContent(template, rootNamespace)),
-            ],
-            _ => throw new ArgumentOutOfRangeException(nameof(layer), layer, null),
-        };
+        return
+        [
+            .. layerDefinition.Files.Select(file => (file.Path, file.Content(values))),
+        ];
     }
 
     /// <summary>
@@ -686,75 +565,6 @@ internal static class ProjectTemplates
         lines.Add("</Solution>");
 
         return string.Join('\n', lines) + "\n";
-    }
-
-    private static IReadOnlyList<(string Path, string Content)> ApplicationContents(
-        ProjectTemplate template,
-        string rootNamespace,
-        ProjectLayer layer)
-    {
-        var isHexagonal = template == ProjectTemplate.Hexagonal;
-        var storeFolder = isHexagonal ? "Ports" : "Abstractions";
-        var storeNamespace = $"{layer.RootNamespace}.{storeFolder}";
-        var domainNamespace = $"{rootNamespace}.Domain.Entities";
-        var catalogNamespace = $"{layer.RootNamespace}.Products";
-
-        return
-        [
-            (
-                $"{storeFolder}/IProductStore.cs",
-                TemplateRenderer.Render(
-                    ProductStoreInterface,
-                    ("{{Namespace}}", storeNamespace),
-                    ("{{DomainNamespace}}", domainNamespace))),
-            (
-                "Products/ProductCatalog.cs",
-                TemplateRenderer.Render(
-                    ProductCatalog,
-                    ("{{Namespace}}", catalogNamespace),
-                    ("{{StoreNamespace}}", storeNamespace),
-                    ("{{DomainNamespace}}", domainNamespace))),
-        ];
-    }
-
-    private static IReadOnlyList<(string Path, string Content)> InfrastructureContents(
-        ProjectTemplate template,
-        string rootNamespace,
-        ProjectLayer layer)
-    {
-        var isHexagonal = template == ProjectTemplate.Hexagonal;
-        var storeFolder = isHexagonal ? "Ports" : "Abstractions";
-        var adapterFolder = isHexagonal ? "Adapters" : "Persistence";
-        var storeNamespace = $"{rootNamespace}.Application.{storeFolder}";
-        var domainNamespace = $"{rootNamespace}.Domain.Entities";
-        var adapterNamespace = $"{layer.RootNamespace}.{adapterFolder}";
-
-        return
-        [
-            (
-                $"{adapterFolder}/InMemoryProductStore.cs",
-                TemplateRenderer.Render(
-                    InMemoryProductStore,
-                    ("{{Namespace}}", adapterNamespace),
-                    ("{{StoreNamespace}}", storeNamespace),
-                    ("{{DomainNamespace}}", domainNamespace))),
-        ];
-    }
-
-    private static string HostProgramContent(
-        ProjectTemplate template,
-        string rootNamespace)
-    {
-        var isHexagonal = template == ProjectTemplate.Hexagonal;
-        var storeFolder = isHexagonal ? "Ports" : "Abstractions";
-        var adapterFolder = isHexagonal ? "Adapters" : "Persistence";
-        var applicationNamespace = $"{rootNamespace}.Application";
-
-        return TemplateRenderer.Render(
-            HostProgram,
-            ("{{StoreNamespace}}", $"{applicationNamespace}.{storeFolder}"),
-            ("{{CatalogNamespace}}", $"{applicationNamespace}.Products"),
-            ("{{AdapterNamespace}}", $"{rootNamespace}.Infrastructure.{adapterFolder}"));
     }
 
     private static string BuildProjectFile(
