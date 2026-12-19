@@ -402,7 +402,7 @@ internal static class CrudTemplates
     /// <returns>The source content.</returns>
     public static string Entity(CrudModel model)
     {
-        return Render(
+        return TemplateRenderer.Render(
             EntityTemplate,
             ("{{Namespace}}", model.EntityNamespace),
             ("{{Entity}}", model.Entity),
@@ -416,7 +416,7 @@ internal static class CrudTemplates
     /// <returns>The source content.</returns>
     public static string Request(CrudModel model)
     {
-        return Render(
+        return TemplateRenderer.Render(
             RequestTemplate,
             ("{{Usings}}", RequestUsings(model)),
             ("{{Namespace}}", model.ContractsNamespace),
@@ -431,7 +431,7 @@ internal static class CrudTemplates
     /// <returns>The source content.</returns>
     public static string Response(CrudModel model)
     {
-        return Render(
+        return TemplateRenderer.Render(
             ResponseTemplate,
             ("{{Namespace}}", model.ContractsNamespace),
             ("{{Entity}}", model.Entity),
@@ -445,7 +445,7 @@ internal static class CrudTemplates
     /// <returns>The source content.</returns>
     public static string SimpleController(CrudModel model)
     {
-        return Render(
+        return TemplateRenderer.Render(
             SimpleControllerTemplate,
             ("{{Usings}}", Usings(
                 model.ControllerNamespace,
@@ -477,7 +477,7 @@ internal static class CrudTemplates
     /// <returns>The source content.</returns>
     public static string Service(CrudModel model)
     {
-        return Render(
+        return TemplateRenderer.Render(
             ServiceTemplate,
             ("{{Usings}}", Usings(
                 model.ServiceNamespace,
@@ -507,7 +507,7 @@ internal static class CrudTemplates
     /// <returns>The source content.</returns>
     public static string ServiceController(CrudModel model)
     {
-        return Render(
+        return TemplateRenderer.Render(
             ServiceControllerTemplate,
             ("{{Usings}}", Usings(
                 model.ControllerNamespace,
@@ -533,7 +533,7 @@ internal static class CrudTemplates
     /// <returns>The source content.</returns>
     public static string RepositoryInterface(CrudModel model)
     {
-        return Render(
+        return TemplateRenderer.Render(
             RepositoryInterfaceTemplate,
             ("{{Usings}}", Usings(
                 model.RepositoryInterfaceNamespace,
@@ -553,7 +553,7 @@ internal static class CrudTemplates
     /// <returns>The source content.</returns>
     public static string Repository(CrudModel model)
     {
-        return Render(
+        return TemplateRenderer.Render(
             RepositoryTemplate,
             ("{{Usings}}", Usings(
                 model.RepositoryNamespace,
@@ -578,7 +578,7 @@ internal static class CrudTemplates
     /// <returns>The source content.</returns>
     public static string CleanService(CrudModel model)
     {
-        return Render(
+        return TemplateRenderer.Render(
             CleanServiceTemplate,
             ("{{Usings}}", Usings(
                 model.ServiceNamespace,
@@ -610,7 +610,7 @@ internal static class CrudTemplates
         CrudModel model,
         IReadOnlyList<string> registrations)
     {
-        return Render(
+        return TemplateRenderer.Render(
             RegistrationTemplate,
             ("{{Usings}}", Usings(
                 model.ExtensionsNamespace,
@@ -750,17 +750,4 @@ internal static class CrudTemplates
             : $"db.Set<{model.Entity}>().Remove({model.EntityVariable});";
     }
 
-    private static string Render(
-        string template,
-        params (string Token, string Value)[] replacements)
-    {
-        var content = template;
-
-        foreach (var (token, value) in replacements)
-        {
-            content = content.Replace(token, value, StringComparison.Ordinal);
-        }
-
-        return content;
-    }
 }

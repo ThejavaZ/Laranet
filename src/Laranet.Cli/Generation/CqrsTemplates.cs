@@ -16,7 +16,13 @@ internal static class CqrsTemplates
 
         if (template is not null)
         {
-            return Render(template, @namespace, names.RequestType, names, settings);
+            return TemplateRenderer.Render(
+                template,
+                ("{{Namespace}}", @namespace),
+                ("{{Name}}", names.RequestType),
+                ("{{Request}}", names.RequestType),
+                ("{{Handler}}", names.HandlerType),
+                ("{{Mediator}}", settings.Mediator.ToString()));
         }
 
         var usingDirective = RequestUsing(settings.Mediator);
@@ -41,7 +47,13 @@ internal static class CqrsTemplates
 
         if (template is not null)
         {
-            return Render(template, @namespace, names.HandlerType, names, settings);
+            return TemplateRenderer.Render(
+                template,
+                ("{{Namespace}}", @namespace),
+                ("{{Name}}", names.HandlerType),
+                ("{{Request}}", names.RequestType),
+                ("{{Handler}}", names.HandlerType),
+                ("{{Mediator}}", settings.Mediator.ToString()));
         }
 
         var requestNamespace = RequestNamespace(context, settings.Profile, names);
@@ -195,16 +207,4 @@ internal static class CqrsTemplates
         return GeneratorSupport.ResolveTarget(context, folders).Namespace;
     }
 
-    private static string Render(
-        string template,
-        string @namespace,
-        string name,
-        CqrsNames names,
-        GenerationSettings settings)
-    {
-        return CodeTemplates.Render(template, @namespace, name)
-            .Replace("{{Request}}", names.RequestType, StringComparison.Ordinal)
-            .Replace("{{Handler}}", names.HandlerType, StringComparison.Ordinal)
-            .Replace("{{Mediator}}", settings.Mediator.ToString(), StringComparison.Ordinal);
-    }
 }

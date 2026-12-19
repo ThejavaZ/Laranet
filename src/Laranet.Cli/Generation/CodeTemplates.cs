@@ -73,40 +73,27 @@ internal static class CodeTemplates
 
     public static string Model(string @namespace, string name)
     {
-        return Render(ModelTemplate, @namespace, name);
+        return TemplateRenderer.Render(ModelTemplate, @namespace, name);
     }
 
     public static string Service(string @namespace, string name)
     {
-        return Render(ServiceTemplate, @namespace, name);
+        return TemplateRenderer.Render(ServiceTemplate, @namespace, name);
     }
 
     public static string Controller(string @namespace, string name)
     {
-        return Render(ControllerTemplate, @namespace, name);
+        return TemplateRenderer.Render(ControllerTemplate, @namespace, name);
     }
 
     public static string Middleware(string @namespace, string name)
     {
-        return Render(MiddlewareTemplate, @namespace, name);
+        return TemplateRenderer.Render(MiddlewareTemplate, @namespace, name);
     }
 
     public static string Repository(string @namespace, string name)
     {
-        return Render(RepositoryTemplate, @namespace, name);
+        return TemplateRenderer.Render(RepositoryTemplate, @namespace, name);
     }
 
-    /// <summary>
-    /// Replaces the well-known placeholders in a template.
-    /// </summary>
-    /// <param name="template">The template content.</param>
-    /// <param name="namespace">The namespace for the generated file.</param>
-    /// <param name="name">The normalized type name.</param>
-    /// <returns>The rendered content.</returns>
-    public static string Render(string template, string @namespace, string name)
-    {
-        return template
-            .Replace("{{Namespace}}", @namespace, StringComparison.Ordinal)
-            .Replace("{{Name}}", name, StringComparison.Ordinal);
-    }
 }

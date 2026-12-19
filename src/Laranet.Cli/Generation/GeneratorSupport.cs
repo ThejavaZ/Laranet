@@ -39,7 +39,7 @@ internal static class GeneratorSupport
         Func<string, string, string> builtIn)
     {
         return context.Templates.Find(kind) is { } template
-            ? CodeTemplates.Render(template, @namespace, typeName)
+            ? TemplateRenderer.Render(template, @namespace, typeName)
             : builtIn(@namespace, typeName);
     }
 }

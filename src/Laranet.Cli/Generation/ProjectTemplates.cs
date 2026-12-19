@@ -521,20 +521,20 @@ internal static class ProjectTemplates
             ],
             ProjectTemplate.Console =>
             [
-                ("Program.cs", Render(ConsoleProgram, ("{{Namespace}}", rootNamespace))),
+                ("Program.cs", TemplateRenderer.Render(ConsoleProgram, ("{{Namespace}}", rootNamespace))),
             ],
             ProjectTemplate.Mvc =>
             [
                 ("Program.cs", MvcProgram),
                 (
                     "Controllers/HomeController.cs",
-                    Render(MvcHomeController, ("{{Namespace}}", $"{rootNamespace}.Controllers"))),
+                    TemplateRenderer.Render(MvcHomeController, ("{{Namespace}}", $"{rootNamespace}.Controllers"))),
                 (
                     "Views/Home/Index.cshtml",
-                    Render(MvcIndexView, ("{{ProjectName}}", projectName))),
+                    TemplateRenderer.Render(MvcIndexView, ("{{ProjectName}}", projectName))),
                 (
                     "Views/Shared/_Layout.cshtml",
-                    Render(MvcLayoutView, ("{{ProjectName}}", projectName))),
+                    TemplateRenderer.Render(MvcLayoutView, ("{{ProjectName}}", projectName))),
                 ("Views/_ViewImports.cshtml", MvcViewImports),
                 ("Views/_ViewStart.cshtml", MvcViewStart),
             ],
@@ -542,22 +542,22 @@ internal static class ProjectTemplates
             [
                 (
                     "Program.cs",
-                    Render(
+                    TemplateRenderer.Render(
                         ModularProgram,
                         ("{{FeaturesNamespace}}", $"{rootNamespace}.Features.Catalog"))),
                 (
                     "Features/Catalog/Product.cs",
-                    Render(
+                    TemplateRenderer.Render(
                         ModularProduct,
                         ("{{Namespace}}", $"{rootNamespace}.Features.Catalog"))),
                 (
                     "Features/Catalog/CatalogService.cs",
-                    Render(
+                    TemplateRenderer.Render(
                         ModularCatalogService,
                         ("{{Namespace}}", $"{rootNamespace}.Features.Catalog"))),
                 (
                     "Features/Catalog/CatalogEndpoints.cs",
-                    Render(
+                    TemplateRenderer.Render(
                         ModularCatalogEndpoints,
                         ("{{Namespace}}", $"{rootNamespace}.Features.Catalog"))),
             ],
@@ -591,7 +591,7 @@ internal static class ProjectTemplates
             [
                 (
                     "Entities/Product.cs",
-                    Render(ProductEntity, ("{{Namespace}}", $"{layer.RootNamespace}.Entities"))),
+                    TemplateRenderer.Render(ProductEntity, ("{{Namespace}}", $"{layer.RootNamespace}.Entities"))),
             ],
             ProjectLayerRole.Application =>
                 ApplicationContents(template, rootNamespace, layer),
@@ -703,13 +703,13 @@ internal static class ProjectTemplates
         [
             (
                 $"{storeFolder}/IProductStore.cs",
-                Render(
+                TemplateRenderer.Render(
                     ProductStoreInterface,
                     ("{{Namespace}}", storeNamespace),
                     ("{{DomainNamespace}}", domainNamespace))),
             (
                 "Products/ProductCatalog.cs",
-                Render(
+                TemplateRenderer.Render(
                     ProductCatalog,
                     ("{{Namespace}}", catalogNamespace),
                     ("{{StoreNamespace}}", storeNamespace),
@@ -733,7 +733,7 @@ internal static class ProjectTemplates
         [
             (
                 $"{adapterFolder}/InMemoryProductStore.cs",
-                Render(
+                TemplateRenderer.Render(
                     InMemoryProductStore,
                     ("{{Namespace}}", adapterNamespace),
                     ("{{StoreNamespace}}", storeNamespace),
@@ -750,7 +750,7 @@ internal static class ProjectTemplates
         var adapterFolder = isHexagonal ? "Adapters" : "Persistence";
         var applicationNamespace = $"{rootNamespace}.Application";
 
-        return Render(
+        return TemplateRenderer.Render(
             HostProgram,
             ("{{StoreNamespace}}", $"{applicationNamespace}.{storeFolder}"),
             ("{{CatalogNamespace}}", $"{applicationNamespace}.Products"),
@@ -816,17 +816,4 @@ internal static class ProjectTemplates
         return string.Join('\n', lines) + "\n";
     }
 
-    private static string Render(
-        string template,
-        params (string Token, string Value)[] replacements)
-    {
-        var content = template;
-
-        foreach (var (token, value) in replacements)
-        {
-            content = content.Replace(token, value, StringComparison.Ordinal);
-        }
-
-        return content;
-    }
 }
