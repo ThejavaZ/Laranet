@@ -27,7 +27,7 @@ Their purpose is to preserve architectural knowledge and provide transparency in
 | [0015](0015-field-inference-from-model-metadata.md) | Infer Admin Fields from Model Metadata | Accepted |
 | [0016](0016-synthesized-operation-policies.md) | Synthesize Per-Operation Policies On Demand | Accepted |
 | [0017](0017-optional-standalone-admin-authentication.md) | Allow an Optional Standalone Admin Authentication Flow | Accepted |
-| [0018](0018-generate-architecture-as-default-template.md) | Generate the Application Architecture as the Default Project Template | Proposed |
+| [0018](0018-generate-architecture-as-default-template.md) | Generate the Application Architecture as the Default Project Template | Accepted |
 
 ## ADR Status
 

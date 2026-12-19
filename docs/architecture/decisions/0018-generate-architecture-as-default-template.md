@@ -1,6 +1,6 @@
 # ADR-0018: Generate the Application Architecture as the Default Project Template
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Amends:** [ADR-0007](0007-simple-generation-profile.md) — scopes it to code
   generation, so it no longer constrains project scaffolding.
@@ -80,6 +80,11 @@ before it became a rule.
 | Scoped lifetime for anything touching `DbContext` | The prototype crashed at startup because a repository was registered as a singleton. |
 | A local `dotnet-ef` tool | The global tool was a major version ahead of EF Core. |
 | EF commands use `--output-dir Database/Migrations` | EF defaults to `Migrations/`, which contradicts the structure. |
+| The template is named `laranet` and is the default | `laranet new <name>` scaffolds the full architecture; `minimal-api` remains an explicit `--template` choice. |
+| Domain code ships as `STUB — replace` examples | The template owns the framework layer; the example user surface and base types are marked for replacement instead of pretending to be a domain. |
+| `--with` resolves packages through a catalog | A fixed set of boolean flags does not scale past the original three packages; names or full Laranet package identifiers are accepted. |
+| SQL Server is the default provider | The first shipped version targets SQL Server; MySQL, PostgreSQL, and MariaDB are added as provider options afterwards. |
+| Dockerfile and CI workflow included | A generated project is runnable and checked in the same step it is created. |
 
 ### Not part of this decision
 
@@ -111,8 +116,10 @@ before it became a rule.
 
 The direction was executed by hand in a real project before this ADR was written.
 Eleven findings are recorded in that project's validation notes, and each one became a
-rule in the table above rather than a silent fix. Reproducing the template in CI and
-running it in a second application are the remaining gates.
+rule in the table above rather than a silent fix. The `laranet` template implements the
+decision; `verify-templates.sh` packs the packages under test into a temporary feed and
+builds every template with warnings as errors, so CI reproduces it. Running it in a
+second application remains the open gate.
 
 ## Related Decisions
 
