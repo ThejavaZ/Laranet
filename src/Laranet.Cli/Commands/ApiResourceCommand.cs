@@ -14,53 +14,24 @@ internal static class ApiResourceCommand
         TextReader input)
     {
         var arguments = new ApiResourceArguments(
-            new Argument<string?>("name")
-            {
-                Description = "The resource or entity name.",
-                Arity = ArgumentArity.ZeroOrOne,
-            },
-            new Option<string>("--output", "-o")
-            {
-                Description = "The output directory. Defaults to the current directory.",
-                DefaultValueFactory = _ => ".",
-            },
-            new Option<string?>("--namespace", "-n")
-            {
-                Description = "The namespace for generated code. Inferred from the nearest project by default.",
-            },
+            CommandSymbols.Name("The resource or entity name."),
+            CommandSymbols.Output(),
+            CommandSymbols.Namespace(),
             new Option<string?>("--fields")
             {
                 Description = "The resource properties as Name:type pairs separated by commas.",
             },
-            new Option<bool>("--force", "-f")
-            {
-                Description = "Overwrites existing files.",
-            },
-            new Option<bool>("--dry-run")
-            {
-                Description = "Shows the files that would be generated without writing them.",
-            },
-            new Option<bool>("--flat")
-            {
-                Description = "Places files directly in the output directory.",
-            },
-            new Option<bool>("--interactive", "-i")
-            {
-                Description = "Prompts for missing values and overwrite confirmation.",
-            });
+            CommandSymbols.Force(),
+            CommandSymbols.DryRun(),
+            CommandSymbols.Flat("Places files directly in the output directory."),
+            CommandSymbols.Interactive());
 
-        var command = new Command(
+        var command = CommandSymbols.CreateGeneratorCommand(
             "make:resource",
-            "Generates an API resource view model for a response.");
+            "Generates an API resource view model for a response.",
+            arguments);
 
-        command.Arguments.Add(arguments.Name);
-        command.Options.Add(arguments.Output);
-        command.Options.Add(arguments.Namespace);
         command.Options.Add(arguments.Fields);
-        command.Options.Add(arguments.Force);
-        command.Options.Add(arguments.DryRun);
-        command.Options.Add(arguments.Flat);
-        command.Options.Add(arguments.Interactive);
 
         command.SetAction(
             parseResult => ApiResourceRunner.Run(

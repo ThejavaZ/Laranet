@@ -68,22 +68,11 @@ internal static class CqrsCommands
     private static CqrsArguments CreateArguments(bool includeHandler)
     {
         return new CqrsArguments(
-            new Argument<string?>("name")
-            {
-                Description = includeHandler
-                    ? "The command or query name."
-                    : "The command or query type name, including Command or Query.",
-                Arity = ArgumentArity.ZeroOrOne,
-            },
-            new Option<string>("--output", "-o")
-            {
-                Description = "The output directory. Defaults to the current directory.",
-                DefaultValueFactory = _ => ".",
-            },
-            new Option<string?>("--namespace", "-n")
-            {
-                Description = "The namespace for generated code. Inferred from the nearest project by default.",
-            },
+            CommandSymbols.Name(includeHandler
+                ? "The command or query name."
+                : "The command or query type name, including Command or Query."),
+            CommandSymbols.Output(),
+            CommandSymbols.Namespace(),
             new Option<string>("--mediator")
             {
                 Description = "The contract style: none (default), mediatr, or wolverine.",
@@ -104,22 +93,10 @@ internal static class CqrsCommands
             {
                 Description = "Generates an xUnit test scaffold for the request.",
             },
-            new Option<bool>("--force", "-f")
-            {
-                Description = "Overwrites existing files.",
-            },
-            new Option<bool>("--dry-run")
-            {
-                Description = "Shows the files that would be generated without writing them.",
-            },
-            new Option<bool>("--flat")
-            {
-                Description = "Places files directly in the output directory.",
-            },
-            new Option<bool>("--interactive", "-i")
-            {
-                Description = "Prompts for missing values and overwrite confirmation.",
-            });
+            CommandSymbols.Force(),
+            CommandSymbols.DryRun(),
+            CommandSymbols.Flat("Places files directly in the output directory."),
+            CommandSymbols.Interactive());
     }
 
     private static Command CreateCommand(
@@ -127,18 +104,11 @@ internal static class CqrsCommands
         string description,
         CqrsArguments arguments)
     {
-        var command = new Command(name, description);
+        var command = CommandSymbols.CreateGeneratorCommand(name, description, arguments);
 
-        command.Arguments.Add(arguments.Name);
-        command.Options.Add(arguments.Output);
-        command.Options.Add(arguments.Namespace);
         command.Options.Add(arguments.Mediator);
         command.Options.Add(arguments.Profile);
         command.Options.Add(arguments.WithTests);
-        command.Options.Add(arguments.Force);
-        command.Options.Add(arguments.DryRun);
-        command.Options.Add(arguments.Flat);
-        command.Options.Add(arguments.Interactive);
 
         return command;
     }

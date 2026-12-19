@@ -13,20 +13,10 @@ internal static class CrudCommand
         TextReader input)
     {
         var arguments = new CrudArguments(
-            new Argument<string?>("name")
-            {
-                Description = "The entity type to generate.",
-                Arity = ArgumentArity.ZeroOrOne,
-            },
-            new Option<string>("--output", "-o")
-            {
-                Description = "The output directory. Defaults to the current directory.",
-                DefaultValueFactory = _ => ".",
-            },
-            new Option<string?>("--namespace", "-n")
-            {
-                Description = "The base namespace for generated code. Inferred from the nearest project by default.",
-            },
+            CommandSymbols.Name("The entity type to generate."),
+            CommandSymbols.Output(),
+            CommandSymbols.Namespace(
+                "The base namespace for generated code. Inferred from the nearest project by default."),
             new Option<string?>("--profile", "-p")
             {
                 Description = "The CRUD profile: simple (default), standard, clean, or modular.",
@@ -47,22 +37,10 @@ internal static class CrudCommand
             {
                 Description = "Generates a new entity even when a model with this name already exists.",
             },
-            new Option<bool>("--force", "-f")
-            {
-                Description = "Overwrites existing files.",
-            },
-            new Option<bool>("--dry-run")
-            {
-                Description = "Shows the files that would be generated without writing them.",
-            },
-            new Option<bool>("--flat")
-            {
-                Description = "Places files directly in the output directory instead of convention folders.",
-            },
-            new Option<bool>("--interactive", "-i")
-            {
-                Description = "Prompts for missing values and overwrite confirmation.",
-            });
+            CommandSymbols.Force(),
+            CommandSymbols.DryRun(),
+            CommandSymbols.Flat(),
+            CommandSymbols.Interactive());
 
         var command = new Command(
             "make:crud",

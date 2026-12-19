@@ -90,46 +90,15 @@ internal static class MakeCommands
         TextReader input)
     {
         var arguments = new GeneratorArguments(
-            new Argument<string?>("name")
-            {
-                Description = "The name of the type to generate.",
-                Arity = ArgumentArity.ZeroOrOne,
-            },
-            new Option<string>("--output", "-o")
-            {
-                Description = "The output directory. Defaults to the current directory.",
-                DefaultValueFactory = _ => ".",
-            },
-            new Option<string?>("--namespace", "-n")
-            {
-                Description = "The namespace for generated code. Inferred from the nearest project by default.",
-            },
-            new Option<bool>("--force", "-f")
-            {
-                Description = "Overwrites existing files.",
-            },
-            new Option<bool>("--dry-run")
-            {
-                Description = "Shows the files that would be generated without writing them.",
-            },
-            new Option<bool>("--flat")
-            {
-                Description = "Places files directly in the output directory instead of convention folders.",
-            },
-            new Option<bool>("--interactive", "-i")
-            {
-                Description = "Prompts for missing values and overwrite confirmation.",
-            });
+            CommandSymbols.Name("The name of the type to generate."),
+            CommandSymbols.Output(),
+            CommandSymbols.Namespace(),
+            CommandSymbols.Force(),
+            CommandSymbols.DryRun(),
+            CommandSymbols.Flat(),
+            CommandSymbols.Interactive());
 
-        var command = new Command(name, description);
-
-        command.Arguments.Add(arguments.Name);
-        command.Options.Add(arguments.Output);
-        command.Options.Add(arguments.Namespace);
-        command.Options.Add(arguments.Force);
-        command.Options.Add(arguments.DryRun);
-        command.Options.Add(arguments.Flat);
-        command.Options.Add(arguments.Interactive);
+        var command = CommandSymbols.CreateGeneratorCommand(name, description, arguments);
 
         command.SetAction(
             parseResult => GeneratorRunner.Run(

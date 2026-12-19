@@ -23,9 +23,9 @@ internal static class DatabaseCommands
         TextReader input)
     {
         var arguments = new DbContextArguments(
-            CreateNameArgument("The DbContext name."),
-            CreateOutputOption(),
-            CreateNamespaceOption(),
+            CommandSymbols.Name("The DbContext name."),
+            CommandSymbols.Output(),
+            CommandSymbols.Namespace(),
             new Option<string>("--provider")
             {
                 Description = "The provider: sqlserver (default), postgres, mysql, or sqlite.",
@@ -35,10 +35,10 @@ internal static class DatabaseCommands
             {
                 Description = "Comma-separated entity type names.",
             },
-            CreateForceOption(),
-            CreateDryRunOption(),
-            CreateFlatOption(),
-            CreateInteractiveOption());
+            CommandSymbols.Force(),
+            CommandSymbols.DryRun(),
+            CommandSymbols.Flat("Places files directly in the output directory."),
+            CommandSymbols.Interactive());
         var command = CreateCommand(
             "make:dbcontext",
             "Generates an EF Core DbContext, configurations, and design-time factory.",
@@ -65,18 +65,18 @@ internal static class DatabaseCommands
         TextReader input)
     {
         var arguments = new ConfigArguments(
-            CreateNameArgument("The options name."),
-            CreateOutputOption(),
-            CreateNamespaceOption(),
+            CommandSymbols.Name("The options name."),
+            CommandSymbols.Output(),
+            CommandSymbols.Namespace(),
             new Option<string[]>("--section")
             {
                 Description = "A configuration section key. Repeat for named option registrations.",
                 Arity = ArgumentArity.ZeroOrMore,
             },
-            CreateForceOption(),
-            CreateDryRunOption(),
-            CreateFlatOption(),
-            CreateInteractiveOption());
+            CommandSymbols.Force(),
+            CommandSymbols.DryRun(),
+            CommandSymbols.Flat("Places files directly in the output directory."),
+            CommandSymbols.Interactive());
         var command = CreateCommand(
             "make:config",
             "Generates native options and configuration registration code.",
@@ -101,15 +101,7 @@ internal static class DatabaseCommands
         string description,
         GeneratorArguments arguments)
     {
-        var command = new Command(name, description);
-
-        command.Arguments.Add(arguments.Name);
-        command.Options.Add(arguments.Output);
-        command.Options.Add(arguments.Namespace);
-        command.Options.Add(arguments.Force);
-        command.Options.Add(arguments.DryRun);
-        command.Options.Add(arguments.Flat);
-        command.Options.Add(arguments.Interactive);
+        var command = CommandSymbols.CreateGeneratorCommand(name, description, arguments);
 
         if (arguments is DbContextArguments dbContext)
         {
@@ -151,45 +143,6 @@ internal static class DatabaseCommands
             .ToArray();
     }
 
-    private static Argument<string?> CreateNameArgument(string description)
-    {
-        return new Argument<string?>("name")
-        {
-            Description = description,
-            Arity = ArgumentArity.ZeroOrOne,
-        };
-    }
-
-    private static Option<string> CreateOutputOption() => new("--output", "-o")
-    {
-        Description = "The output directory. Defaults to the current directory.",
-        DefaultValueFactory = _ => ".",
-    };
-
-    private static Option<string?> CreateNamespaceOption() => new("--namespace", "-n")
-    {
-        Description = "The namespace for generated code. Inferred from the nearest project by default.",
-    };
-
-    private static Option<bool> CreateForceOption() => new("--force", "-f")
-    {
-        Description = "Overwrites existing files.",
-    };
-
-    private static Option<bool> CreateDryRunOption() => new("--dry-run")
-    {
-        Description = "Shows the files that would be generated without writing them.",
-    };
-
-    private static Option<bool> CreateFlatOption() => new("--flat")
-    {
-        Description = "Places files directly in the output directory.",
-    };
-
-    private static Option<bool> CreateInteractiveOption() => new("--interactive", "-i")
-    {
-        Description = "Prompts for missing values and overwrite confirmation.",
-    };
 }
 
 internal sealed record DbContextArguments(

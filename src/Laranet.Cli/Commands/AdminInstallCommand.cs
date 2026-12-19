@@ -13,23 +13,10 @@ internal static class AdminInstallCommand
         TextWriter error,
         TextReader input)
     {
-        var outputOption = new Option<string>("--output", "-o")
-        {
-            Description = "The output directory. Defaults to the current directory.",
-            DefaultValueFactory = _ => ".",
-        };
-        var namespaceOption = new Option<string?>("--namespace", "-n")
-        {
-            Description = "The namespace for generated code. Inferred from the nearest project by default.",
-        };
-        var forceOption = new Option<bool>("--force", "-f")
-        {
-            Description = "Overwrites existing files.",
-        };
-        var dryRunOption = new Option<bool>("--dry-run")
-        {
-            Description = "Shows the files that would be generated without writing them.",
-        };
+        var outputOption = CommandSymbols.Output();
+        var namespaceOption = CommandSymbols.Namespace();
+        var forceOption = CommandSymbols.Force();
+        var dryRunOption = CommandSymbols.DryRun();
 
         var command = new Command(
             "admin:install",

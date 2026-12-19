@@ -13,20 +13,10 @@ internal static class NewCommand
         TextReader input)
     {
         var arguments = new NewProjectArguments(
-            new Argument<string?>("name")
-            {
-                Description = "The project name, also used as the folder name.",
-                Arity = ArgumentArity.ZeroOrOne,
-            },
-            new Option<string>("--output", "-o")
-            {
-                Description = "The directory where the project folder is created. Defaults to the current directory.",
-                DefaultValueFactory = _ => ".",
-            },
-            new Option<string?>("--namespace", "-n")
-            {
-                Description = "The root namespace. Derived from the project name by default.",
-            },
+            CommandSymbols.Name("The project name, also used as the folder name."),
+            CommandSymbols.Output(
+                "The directory where the project folder is created. Defaults to the current directory."),
+            CommandSymbols.Namespace("The root namespace. Derived from the project name by default."),
             new Option<string?>("--template", "-t")
             {
                 Description = "The project template: minimal-api (default), mvc, layered, hexagonal, modular, or console.",
@@ -51,18 +41,10 @@ internal static class NewCommand
             {
                 Description = "References the Laranet.AspNetCore package.",
             },
-            new Option<bool>("--force", "-f")
-            {
-                Description = "Writes into an existing non-empty directory and overwrites generated files.",
-            },
-            new Option<bool>("--dry-run")
-            {
-                Description = "Shows the files that would be generated without writing them.",
-            },
-            new Option<bool>("--interactive", "-i")
-            {
-                Description = "Prompts for missing values and overwrite confirmation.",
-            });
+            CommandSymbols.Force(
+                "Writes into an existing non-empty directory and overwrites generated files."),
+            CommandSymbols.DryRun(),
+            CommandSymbols.Interactive());
 
         var command = new Command("new", "Creates a new Laranet project.");
 
