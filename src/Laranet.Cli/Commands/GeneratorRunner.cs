@@ -23,13 +23,13 @@ internal static class GeneratorRunner
                 ? new ConsoleInteraction(input, output)
                 : null;
 
-            var name = ResolveName(parseResult, arguments, interaction);
+            var name = InputResolver.ResolveName(parseResult, arguments.Name, interaction);
             var outputDirectory = Path.GetFullPath(
                 parseResult.GetValue(arguments.Output) ?? ".");
 
-            var baseNamespace = ResolveNamespace(
+            var baseNamespace = InputResolver.ResolveNamespace(
                 parseResult,
-                arguments,
+                arguments.Namespace,
                 interaction,
                 outputDirectory);
 
@@ -64,40 +64,6 @@ internal static class GeneratorRunner
         }
     }
 
-    private static string ResolveName(
-        ParseResult parseResult,
-        GeneratorArguments arguments,
-        ConsoleInteraction? interaction)
-    {
-        var rawName = parseResult.GetValue(arguments.Name);
-
-        return interaction is not null && string.IsNullOrWhiteSpace(rawName)
-            ? interaction.AskUntil("Name: ", NameNormalizer.Normalize)
-            : NameNormalizer.Normalize(rawName ?? string.Empty);
-    }
-
-    private static string ResolveNamespace(
-        ParseResult parseResult,
-        GeneratorArguments arguments,
-        ConsoleInteraction? interaction,
-        string outputDirectory)
-    {
-        try
-        {
-            return NamespaceResolver.Resolve(
-                outputDirectory,
-                parseResult.GetValue(arguments.Namespace));
-        }
-        catch (CliException) when (interaction is not null)
-        {
-            return interaction.AskUntil("Namespace: ", value =>
-            {
-                NamespaceResolver.Validate(value);
-
-                return value;
-            });
-        }
-    }
 }
 
 /// <summary>

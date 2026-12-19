@@ -21,13 +21,13 @@ internal static class CrudRunner
                 ? new ConsoleInteraction(input, output)
                 : null;
 
-            var name = ResolveName(parseResult, arguments, interaction);
+            var name = InputResolver.ResolveName(parseResult, arguments.Name, interaction);
             var outputDirectory = Path.GetFullPath(
                 parseResult.GetValue(arguments.Output) ?? ".");
 
-            var baseNamespace = ResolveNamespace(
+            var baseNamespace = InputResolver.ResolveNamespace(
                 parseResult,
-                arguments,
+                arguments.Namespace,
                 interaction,
                 outputDirectory);
 
@@ -63,9 +63,9 @@ internal static class CrudRunner
             var fields = metadata is null
                 ? CrudFieldParser.Parse(parseResult.GetValue(arguments.Fields))
                 : metadata.RequestFields;
-            var dbContextType = ResolveContext(
+            var dbContextType = InputResolver.ResolveContext(
                 parseResult,
-                arguments,
+                arguments.Context,
                 interaction,
                 outputDirectory);
 
@@ -99,41 +99,6 @@ internal static class CrudRunner
         }
     }
 
-    private static string ResolveName(
-        ParseResult parseResult,
-        CrudArguments arguments,
-        ConsoleInteraction? interaction)
-    {
-        var rawName = parseResult.GetValue(arguments.Name);
-
-        return interaction is not null && string.IsNullOrWhiteSpace(rawName)
-            ? interaction.AskUntil("Name: ", NameNormalizer.Normalize)
-            : NameNormalizer.Normalize(rawName ?? string.Empty);
-    }
-
-    private static string ResolveNamespace(
-        ParseResult parseResult,
-        CrudArguments arguments,
-        ConsoleInteraction? interaction,
-        string outputDirectory)
-    {
-        try
-        {
-            return NamespaceResolver.Resolve(
-                outputDirectory,
-                parseResult.GetValue(arguments.Namespace));
-        }
-        catch (CliException) when (interaction is not null)
-        {
-            return interaction.AskUntil("Namespace: ", value =>
-            {
-                NamespaceResolver.Validate(value);
-
-                return value;
-            });
-        }
-    }
-
     private static CrudProfile ResolveProfile(
         ParseResult parseResult,
         CrudArguments arguments,
@@ -146,27 +111,4 @@ internal static class CrudRunner
             : CrudProfileParser.Parse(value);
     }
 
-    private static string ResolveContext(
-        ParseResult parseResult,
-        CrudArguments arguments,
-        ConsoleInteraction? interaction,
-        string outputDirectory)
-    {
-        var explicitContext = parseResult.GetValue(arguments.Context);
-
-        try
-        {
-            return DbContextResolver.Resolve(outputDirectory, explicitContext);
-        }
-        catch (CliException) when (
-            interaction is not null && string.IsNullOrWhiteSpace(explicitContext))
-        {
-            return interaction.AskUntil("DbContext: ", value =>
-            {
-                DbContextResolver.Validate(value);
-
-                return value.Trim();
-            });
-        }
-    }
 }
