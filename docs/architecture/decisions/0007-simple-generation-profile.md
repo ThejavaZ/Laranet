@@ -2,6 +2,9 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-08
+- **Amended by:** [ADR-0018](0018-generate-architecture-as-default-template.md),
+  which scopes this decision to code generation (`make:crud` profiles) and lets
+  `laranet new` scaffold a full architecture by default.
 
 ## Context and Problem Statement
 

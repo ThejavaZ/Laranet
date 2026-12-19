@@ -2,6 +2,9 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-08
+- **Updated by:** [ADR-0018](0018-generate-architecture-as-default-template.md),
+  which keeps this positioning and changes only the default experience of
+  `laranet new`.
 
 ## Context and Problem Statement
 
