@@ -208,6 +208,9 @@ internal static class ProjectTemplateCatalog
                     LaranetFile("Properties/launchSettings.json", "launchSettings"),
                     LaranetFile("global.json", "global"),
                     LaranetFile(".config/dotnet-tools.json", "dotnet-tools"),
+                    LaranetFile("Dockerfile", "Dockerfile"),
+                    LaranetFile(".dockerignore", "dockerignore"),
+                    LaranetFile(".github/workflows/ci.yml", "github-ci"),
                     LaranetFile("README.md", "README"),
                 ],
                 [])

@@ -24,6 +24,10 @@ dotnet tool restore
 dotnet ef database update
 ```
 
+The repository includes a `Dockerfile` and a `.github/workflows/ci.yml` build
+workflow. Set the connection string and secrets as environment variables in the
+runtime you deploy to.
+
 `InitialCreate` lives in `Database/Migrations`. Treat an applied migration as
 immutable: create a new one instead of removing it. Whenever you add a migration,
 pass the output directory or EF writes to `Migrations/`:

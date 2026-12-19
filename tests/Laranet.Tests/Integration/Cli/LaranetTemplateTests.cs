@@ -49,6 +49,9 @@ public class LaranetTemplateTests
             "Properties/launchSettings.json",
             "global.json",
             ".config/dotnet-tools.json",
+            "Dockerfile",
+            ".dockerignore",
+            ".github/workflows/ci.yml",
             "README.md",
         })
         {
@@ -61,6 +64,9 @@ public class LaranetTemplateTests
         Assert.Contains(
             "namespace Contoso.Shop.DbContexts;",
             File.ReadAllText(Path.Combine(project, "Database", "DbContexts", "AppDbContext.cs")));
+        Assert.Contains(
+            "ENTRYPOINT [\"dotnet\", \"shop-api.dll\"]",
+            File.ReadAllText(Path.Combine(project, "Dockerfile")));
     }
 
     [Fact]
