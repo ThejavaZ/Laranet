@@ -58,7 +58,7 @@ Run the tool project directly:
 
 ```bash
 dotnet run --project src/Laranet.Cli -- --help
-dotnet run --project src/Laranet.Cli -- new demo-api --with-data
+dotnet run --project src/Laranet.Cli -- new demo-api --with data
 ```
 
 Install it as a local tool to test the packaged experience:

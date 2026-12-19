@@ -7,7 +7,7 @@ This page gets a minimal, paginated Web API running with Laranet. It assumes the
 ## 1. Create a project
 
 ```bash
-laranet new shop-api --with-data --with-efcore --with-aspnetcore
+laranet new shop-api --with data,efcore,aspnetcore
 cd shop-api
 ```
 

@@ -7,7 +7,7 @@ flags, and the overlaps that were resolved during the CLI audit.
 
 | Command | Generates | Main flags |
 | --- | --- | --- |
-| `new` | A project from a template. | `--template`, `--layout`, `--sln`, `--with-*`, `--output`, `--namespace` |
+| `new` | A project from a template. | `--template`, `--layout`, `--sln`, `--with`, `--output`, `--namespace` |
 | `make:model` | `Models/<Name>.cs` | `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `make:service` | `Services/<Name>Service.cs` | `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `make:controller` | `Controllers/<Name>Controller.cs` | `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |

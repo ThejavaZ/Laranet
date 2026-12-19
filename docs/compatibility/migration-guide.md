@@ -107,7 +107,7 @@ Then remove the local package source if it is no longer needed:
 dotnet nuget remove source laranet-local
 ```
 
-Generated projects from `laranet new --with-*` already use package references.
+Generated projects from `laranet new --with` already use package references.
 
 ## Breaking changes
 

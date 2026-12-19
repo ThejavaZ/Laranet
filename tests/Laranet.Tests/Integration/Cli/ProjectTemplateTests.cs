@@ -231,7 +231,8 @@ public class ProjectTemplateTests
             "my-api",
             "--template",
             "layered",
-            "--with-data",
+            "--with",
+            "data",
             "--output",
             directory.Root);
 

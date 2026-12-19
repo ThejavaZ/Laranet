@@ -50,6 +50,17 @@ internal sealed class ConsoleInteraction(TextReader input, TextWriter output)
     }
 
     /// <summary>
+    /// Prompts for the packages to reference, accepting an empty answer for none.
+    /// </summary>
+    /// <returns>The selected package identifiers.</returns>
+    public IReadOnlyList<string> AskPackages()
+    {
+        return AskUntil(
+            $"Packages [{string.Join(',', PackageCatalog.Names)}] (none): ",
+            value => PackageCatalog.Parse([value]));
+    }
+
+    /// <summary>
     /// Prompts for a project layout, using <c>project</c> when the user accepts the default.
     /// </summary>
     /// <returns>The selected layout.</returns>

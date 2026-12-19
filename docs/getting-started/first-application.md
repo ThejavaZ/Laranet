@@ -7,7 +7,7 @@ paginates, and creates products. The complete, runnable version is the
 ## 1. Create the project
 
 ```bash
-laranet new catalog-api --layout repository --with-data --with-efcore --with-aspnetcore
+laranet new catalog-api --layout repository --with data,efcore,aspnetcore
 cd catalog-api
 dotnet add package Microsoft.EntityFrameworkCore.Sqlite
 ```

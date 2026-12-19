@@ -93,7 +93,7 @@ my-service/
 
 The `Web` project is the runnable host. In multi-project templates, `--layout` and
 `--sln` do not change the structure because the solution is always required, and
-the `--with-*` flags add package references to the host project.
+the `--with` option adds package references to the host project.
 
 Each template keeps only what it promises:
 
@@ -117,9 +117,7 @@ Each template keeps only what it promises:
 | `-t`, `--template <name>` | `minimal-api` (default), `mvc`, `layered`, `hexagonal`, `modular`, or `console`. |
 | `-l`, `--layout <name>` | `project` (default) or `repository`. Applies to single-project templates. |
 | `--sln` | Creates a `<name>.slnx` solution in the `project` layout. Multi-project templates always create one. |
-| `--with-data` | References the `Laranet.Data` package. |
-| `--with-efcore` | References the `Laranet.EntityFrameworkCore` package. |
-| `--with-aspnetcore` | References the `Laranet.AspNetCore` package. |
+| `--with <packages>` | Laranet packages to reference, comma-separated or repeated: `data`, `efcore`, `aspnetcore`, `validation`, `http`, `admin`, `admin-aspnetcore`, `admin-efcore`. A full package identifier is also accepted. |
 | `-f`, `--force` | Writes into an existing non-empty directory and overwrites generated files. |
 | `--dry-run` | Shows the files that would be generated without writing them. |
 | `-i`, `--interactive` | Prompts for missing values and overwrite confirmation. |
@@ -659,7 +657,7 @@ Namespace: Shop.Api
 Behavior:
 
 - Values provided on the command line are never asked again.
-- Supplying any `--with-*` flag skips the package questions and uses exactly the
+- Supplying any `--with` value skips the package question and uses exactly the
   requested packages.
 - In `make` commands, the namespace is only requested when it cannot be inferred
   from a project file.

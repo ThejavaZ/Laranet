@@ -1,4 +1,5 @@
 using System.CommandLine;
+using Laranet.Cli.Generation;
 
 namespace Laranet.Cli.Commands;
 
@@ -29,17 +30,12 @@ internal static class NewCommand
             {
                 Description = "Creates a solution file in the project layout.",
             },
-            new Option<bool>("--with-data")
+            new Option<string[]>("--with")
             {
-                Description = "References the Laranet.Data package.",
-            },
-            new Option<bool>("--with-efcore")
-            {
-                Description = "References the Laranet.EntityFrameworkCore package.",
-            },
-            new Option<bool>("--with-aspnetcore")
-            {
-                Description = "References the Laranet.AspNetCore package.",
+                Description =
+                    "Laranet packages to reference, comma-separated or repeated: " +
+                    $"{string.Join(", ", PackageCatalog.Names)}, or a Laranet package identifier.",
+                Arity = ArgumentArity.ZeroOrMore,
             },
             CommandSymbols.Force(
                 "Writes into an existing non-empty directory and overwrites generated files."),
@@ -54,9 +50,7 @@ internal static class NewCommand
         command.Options.Add(arguments.Template);
         command.Options.Add(arguments.Layout);
         command.Options.Add(arguments.Sln);
-        command.Options.Add(arguments.WithData);
-        command.Options.Add(arguments.WithEfCore);
-        command.Options.Add(arguments.WithAspNetCore);
+        command.Options.Add(arguments.With);
         command.Options.Add(arguments.Force);
         command.Options.Add(arguments.DryRun);
         command.Options.Add(arguments.Interactive);

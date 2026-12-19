@@ -46,15 +46,12 @@ internal static class NewProjectRunner
             ? interaction.AskLayout()
             : ProjectLayoutParser.Parse(layoutValue);
 
-        var withData = parseResult.GetValue(arguments.WithData);
-        var withEfCore = parseResult.GetValue(arguments.WithEfCore);
-        var withAspNetCore = parseResult.GetValue(arguments.WithAspNetCore);
+        IReadOnlyList<string> packages = PackageCatalog.Parse(
+            parseResult.GetValue(arguments.With));
 
-        if (interaction is not null && !withData && !withEfCore && !withAspNetCore)
+        if (interaction is not null && packages.Count == 0)
         {
-            withData = interaction.Confirm("Reference Laranet.Data? [y/N] ");
-            withEfCore = interaction.Confirm("Reference Laranet.EntityFrameworkCore? [y/N] ");
-            withAspNetCore = interaction.Confirm("Reference Laranet.AspNetCore? [y/N] ");
+            packages = interaction.AskPackages();
         }
 
         var outputRoot = Path.GetFullPath(
@@ -92,23 +89,6 @@ internal static class NewProjectRunner
             : explicitNamespace.Trim();
 
         NamespaceResolver.Validate(rootNamespace);
-
-        var packages = new List<string>();
-
-        if (withData)
-        {
-            packages.Add("Laranet.Data");
-        }
-
-        if (withEfCore)
-        {
-            packages.Add("Laranet.EntityFrameworkCore");
-        }
-
-        if (withAspNetCore)
-        {
-            packages.Add("Laranet.AspNetCore");
-        }
 
         var context = new GenerationContext(
             projectName,
@@ -168,9 +148,7 @@ internal sealed record NewProjectArguments(
     Option<string?> Template,
     Option<string?> Layout,
     Option<bool> Sln,
-    Option<bool> WithData,
-    Option<bool> WithEfCore,
-    Option<bool> WithAspNetCore,
+    Option<string[]> With,
     Option<bool> Force,
     Option<bool> DryRun,
     Option<bool> Interactive);

@@ -54,7 +54,7 @@ because they need a solution to build their projects together.
 Reference optional packages during creation:
 
 ```bash
-laranet new shop-api --with-data --with-efcore --with-aspnetcore
+laranet new shop-api --with data,efcore,aspnetcore
 ```
 
 ## Generate code

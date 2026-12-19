@@ -11,7 +11,7 @@ public class InteractiveCommandTests
         using var directory = new TemporaryDirectory();
 
         var result = Run(
-            "my-api\nconsole\nproject\nn\nn\nn\n",
+            "my-api\nconsole\nproject\n\n",
             "new",
             "--interactive",
             "--output",
@@ -20,6 +20,7 @@ public class InteractiveCommandTests
         Assert.Equal(0, result.ExitCode);
         Assert.Contains("Project name:", result.Output);
         Assert.Contains("Template [minimal-api/mvc/layered/hexagonal/modular/console]", result.Output);
+        Assert.Contains("Packages [", result.Output);
 
         var projectDirectory = directory.GetPath("my-api");
         var project = File.ReadAllText(Path.Combine(projectDirectory, "my-api.csproj"));
@@ -35,7 +36,7 @@ public class InteractiveCommandTests
         using var directory = new TemporaryDirectory();
 
         var result = Run(
-            "n\nn\nn\n",
+            "\n",
             "new",
             "my-api",
             "--template",
@@ -58,7 +59,7 @@ public class InteractiveCommandTests
         using var directory = new TemporaryDirectory();
 
         var result = Run(
-            "my-api\nconsole\nrepository\nn\nn\nn\n",
+            "my-api\nconsole\nrepository\n\n",
             "new",
             "--interactive",
             "--output",
@@ -83,13 +84,14 @@ public class InteractiveCommandTests
             "console",
             "--layout",
             "project",
-            "--with-data",
+            "--with",
+            "data",
             "--interactive",
             "--output",
             directory.Root);
 
         Assert.Equal(0, result.ExitCode);
-        Assert.DoesNotContain("Reference Laranet.Data?", result.Output);
+        Assert.DoesNotContain("Packages [", result.Output);
 
         var project = File.ReadAllText(directory.GetPath("my-api", "my-api.csproj"));
 
@@ -107,7 +109,7 @@ public class InteractiveCommandTests
         File.WriteAllText(existingFile, "keep me");
 
         var result = Run(
-            "n\nn\nn\ny\n",
+            "\ny\n",
             "new",
             "my-api",
             "--template",
@@ -131,7 +133,7 @@ public class InteractiveCommandTests
         File.WriteAllText(Path.Combine(projectDirectory, "notes.txt"), "keep me");
 
         var result = Run(
-            "n\nn\nn\nn\n",
+            "\nn\n",
             "new",
             "my-api",
             "--template",
@@ -159,7 +161,8 @@ public class InteractiveCommandTests
             "console",
             "--layout",
             "project",
-            "--with-data",
+            "--with",
+            "data",
             "--interactive",
             "--output",
             directory.Root);

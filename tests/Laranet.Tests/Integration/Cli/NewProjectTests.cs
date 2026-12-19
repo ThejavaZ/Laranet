@@ -91,9 +91,8 @@ public class NewProjectTests
         var result = Run(
             "new",
             "my-api",
-            "--with-data",
-            "--with-efcore",
-            "--with-aspnetcore",
+            "--with",
+            "data,efcore,aspnetcore",
             "--output",
             directory.Root);
 
