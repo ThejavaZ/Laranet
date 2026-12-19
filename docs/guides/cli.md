@@ -35,12 +35,19 @@ laranet new my-tool --template console --layout project
 
 | Template | Structure |
 | --- | --- |
-| `minimal-api` (default) | One Web SDK project with endpoints in `Program.cs`. |
+| `laranet` (default) | One Web SDK project with `Config/`, Identity + JWT, EF Core with an initial migration, error handling, and stub domain classes marked `STUB — replace`. |
+| `minimal-api` | One Web SDK project with endpoints in `Program.cs`. |
 | `mvc` | One Web SDK project with controllers and Razor views. |
 | `layered` | Domain, application, infrastructure, and web projects. |
 | `hexagonal` | The same projects, with ports and adapters. |
 | `modular` | One Web SDK project with feature folders. |
 | `console` | One executable project without ASP.NET Core. |
+
+The default `laranet` template stores secrets in user-secrets (`UserSecretsId` is
+already set in the project file) and ships a pinned local `dotnet-ef` tool plus
+`InitialCreate` under `Database/Migrations`. Its README lists the configuration,
+migration, and run commands. Files marked `STUB — replace` are examples for your
+domain.
 
 | Layout | Structure |
 | --- | --- |

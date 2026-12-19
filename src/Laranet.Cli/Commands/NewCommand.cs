@@ -20,7 +20,7 @@ internal static class NewCommand
             CommandSymbols.Namespace("The root namespace. Derived from the project name by default."),
             new Option<string?>("--template", "-t")
             {
-                Description = "The project template: minimal-api (default), mvc, layered, hexagonal, modular, or console.",
+                Description = "The project template: laranet (default), minimal-api, mvc, layered, hexagonal, modular, or console.",
             },
             new Option<string?>("--layout", "-l")
             {

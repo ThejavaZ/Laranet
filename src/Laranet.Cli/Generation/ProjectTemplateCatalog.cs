@@ -10,6 +10,21 @@ internal sealed record ProjectFileDefinition(
     Func<ProjectGenerationValues, string> Content);
 
 /// <summary>
+/// A package reference emitted in a generated project file.
+/// </summary>
+/// <param name="Id">The NuGet package identifier.</param>
+/// <param name="Version">
+/// The explicit version, or <see langword="null"/> to use the CLI's own version.
+/// </param>
+/// <param name="IncludeAssets">Optional include-assets metadata.</param>
+/// <param name="PrivateAssets">Optional private-assets metadata.</param>
+internal sealed record ProjectPackage(
+    string Id,
+    string? Version = null,
+    string? IncludeAssets = null,
+    string? PrivateAssets = null);
+
+/// <summary>
 /// The values available to a project file factory.
 /// </summary>
 /// <param name="ProjectName">The project folder name.</param>
@@ -80,6 +95,23 @@ internal sealed record ProjectTemplateDefinition(
     public bool IsMultiProject => Layers.Count > 0;
 
     /// <summary>
+    /// Gets the packages the generated project always references.
+    /// </summary>
+    public IReadOnlyList<ProjectPackage> FrameworkPackages { get; init; } = [];
+
+    /// <summary>
+    /// Gets a value indicating whether the generated project declares a user-secrets
+    /// identifier so secrets can be stored outside the repository.
+    /// </summary>
+    public bool UsesUserSecrets { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the template's files already include the
+    /// README and web settings, so the planner must not add the generic ones.
+    /// </summary>
+    public bool OwnsProjectShell { get; init; }
+
+    /// <summary>
     /// Gets the folder suffix of the runnable host, when there is one.
     /// </summary>
     public string? HostFolderSuffix => Layers
@@ -95,6 +127,114 @@ internal static class ProjectTemplateCatalog
     private static readonly IReadOnlyDictionary<ProjectTemplate, ProjectTemplateDefinition> Definitions =
         new Dictionary<ProjectTemplate, ProjectTemplateDefinition>
         {
+            [ProjectTemplate.Laranet] = new(
+                ProjectTemplate.Laranet,
+                "laranet",
+                [],
+                ProjectTemplates.WebSdk,
+                IsExecutable: false,
+                [
+                    LaranetFile("Program.cs", "Program"),
+                    LaranetFile("Config/DatabaseConfig.cs", "Config/DatabaseConfig"),
+                    LaranetFile("Config/AuthenticationConfig.cs", "Config/AuthenticationConfig"),
+                    LaranetFile("Config/JwtTokenService.cs", "Config/JwtTokenService"),
+                    LaranetFile("Config/CorsConfig.cs", "Config/CorsConfig"),
+                    LaranetFile("Config/RateLimitConfig.cs", "Config/RateLimitConfig"),
+                    LaranetFile("Config/OpenApiConfig.cs", "Config/OpenApiConfig"),
+                    LaranetFile("Config/UploadConfig.cs", "Config/UploadConfig"),
+                    LaranetFile("Config/ServicesConfig.cs", "Config/ServicesConfig"),
+                    LaranetFile("Config/MiddlewareConfig.cs", "Config/MiddlewareConfig"),
+                    LaranetFile("Config/ValidationConfig.cs", "Config/ValidationConfig"),
+                    LaranetFile("Common/Entity.cs", "Common/Entity"),
+                    LaranetFile("Common/BaseViewModel.cs", "Common/BaseViewModel"),
+                    LaranetFile("Common/Indexable.cs", "Common/Indexable"),
+                    LaranetFile("Common/PagedQuery.cs", "Common/PagedQuery"),
+                    LaranetFile("Routes/Api.cs", "Routes/Api"),
+                    LaranetFile("Routes/Web.cs", "Routes/Web"),
+                    LaranetFile(
+                        "App/Middleware/ErrorHandlingMiddleware.cs",
+                        "App/Middleware/ErrorHandlingMiddleware"),
+                    LaranetFile("App/Models/User.cs", "App/Models/User"),
+                    LaranetFile(
+                        "App/Http/Controllers/AuthController.cs",
+                        "App/Http/Controllers/AuthController"),
+                    LaranetFile(
+                        "App/Http/Controllers/UserController.cs",
+                        "App/Http/Controllers/UserController"),
+                    LaranetFile(
+                        "App/Http/Requests/StoreUserRequest.cs",
+                        "App/Http/Requests/StoreUserRequest"),
+                    LaranetFile(
+                        "App/Http/Requests/UpdateUserRequest.cs",
+                        "App/Http/Requests/UpdateUserRequest"),
+                    LaranetFile(
+                        "App/Http/Validations/StoreUserRequestValidator.cs",
+                        "App/Http/Validations/StoreUserRequestValidator"),
+                    LaranetFile(
+                        "App/Http/Validations/UpdateUserRequestValidator.cs",
+                        "App/Http/Validations/UpdateUserRequestValidator"),
+                    LaranetFile(
+                        "App/Http/Contracts/UserResource.cs",
+                        "App/Http/Contracts/UserResource"),
+                    LaranetFile(
+                        "App/Http/Repository/IUserRepository.cs",
+                        "App/Http/Repository/IUserRepository"),
+                    LaranetFile(
+                        "App/Http/Repository/UserRepository.cs",
+                        "App/Http/Repository/UserRepository"),
+                    LaranetFile(
+                        "App/Services/Interfaces/IUserService.cs",
+                        "App/Services/Interfaces/IUserService"),
+                    LaranetFile("App/Services/UserService.cs", "App/Services/UserService"),
+                    LaranetFile("Database/DbContexts/AppDbContext.cs", "Database/DbContexts/AppDbContext"),
+                    LaranetFile(
+                        "Database/Configurations/UserConfiguration.cs",
+                        "Database/Configurations/UserConfiguration"),
+                    LaranetFile(
+                        "Database/Factories/AppDbContextFactory.cs",
+                        "Database/Factories/AppDbContextFactory"),
+                    LaranetFile("Database/Seeders/AdminSeeder.cs", "Database/Seeders/AdminSeeder"),
+                    LaranetFile(
+                        "Database/Migrations/20261219215945_InitialCreate.cs",
+                        "Database/Migrations/InitialCreate"),
+                    LaranetFile(
+                        "Database/Migrations/20261219215945_InitialCreate.Designer.cs",
+                        "Database/Migrations/InitialCreate.Designer"),
+                    LaranetFile(
+                        "Database/Migrations/AppDbContextModelSnapshot.cs",
+                        "Database/Migrations/AppDbContextModelSnapshot"),
+                    LaranetFile("appsettings.json", "appsettings"),
+                    LaranetFile("appsettings.Development.json", "appsettings.Development"),
+                    LaranetFile("Properties/launchSettings.json", "launchSettings"),
+                    LaranetFile("global.json", "global"),
+                    LaranetFile(".config/dotnet-tools.json", "dotnet-tools"),
+                    LaranetFile("README.md", "README"),
+                ],
+                [])
+            {
+                FrameworkPackages =
+                [
+                    new ProjectPackage("Laranet.EntityFrameworkCore"),
+                    new ProjectPackage("Laranet.AspNetCore.Validation"),
+                    new ProjectPackage("FluentValidation.DependencyInjectionExtensions", "12.2.0"),
+                    new ProjectPackage("Microsoft.AspNetCore.Authentication.JwtBearer", "10.0.16"),
+                    new ProjectPackage("Microsoft.AspNetCore.Identity.EntityFrameworkCore", "10.0.16"),
+                    new ProjectPackage("Microsoft.AspNetCore.OpenApi", "10.0.16"),
+                    new ProjectPackage("Microsoft.EntityFrameworkCore", "10.0.16"),
+                    new ProjectPackage(
+                        "Microsoft.EntityFrameworkCore.Design",
+                        "10.0.16",
+                        IncludeAssets: "runtime; build; native; contentfiles; analyzers; buildtransitive",
+                        PrivateAssets: "all"),
+                    new ProjectPackage("Microsoft.EntityFrameworkCore.SqlServer", "10.0.16"),
+                    new ProjectPackage("Microsoft.OpenApi", "2.13.1"),
+                    new ProjectPackage("Scalar.AspNetCore", "3.5.2"),
+                    new ProjectPackage("Microsoft.Bcl.Cryptography", "10.0.16"),
+                    new ProjectPackage("System.Security.Cryptography.Pkcs", "10.0.16"),
+                ],
+                UsesUserSecrets = true,
+                OwnsProjectShell = true,
+            },
             [ProjectTemplate.MinimalApi] = new(
                 ProjectTemplate.MinimalApi,
                 "minimal-api",
@@ -228,7 +368,7 @@ internal static class ProjectTemplateCatalog
     {
         if (string.IsNullOrWhiteSpace(value))
         {
-            return ProjectTemplate.MinimalApi;
+            return ProjectTemplate.Laranet;
         }
 
         var requested = value.Trim().ToLowerInvariant();
@@ -244,6 +384,21 @@ internal static class ProjectTemplateCatalog
 
         throw new CliException(
             $"'{value}' is not a known template. Use {string.Join(", ", Names)}.");
+    }
+
+    private static ProjectFileDefinition LaranetFile(string path, string template)
+    {
+        var content = TemplateResources.Laranet(template);
+
+        return new ProjectFileDefinition(
+            path,
+            values => TemplateRenderer.Render(
+                content,
+                new Dictionary<string, string>
+                {
+                    ["RootNamespace"] = values.RootNamespace,
+                    ["ProjectName"] = values.ProjectName,
+                }));
     }
 
     private static IReadOnlyList<ProjectLayerDefinition> BuildLayers(bool hexagonal)

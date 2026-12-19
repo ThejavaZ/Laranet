@@ -403,22 +403,39 @@ internal static class ProjectTemplates
     /// Generates a project file for a single-project template.
     /// </summary>
     /// <param name="template">The project template.</param>
+    /// <param name="projectName">The project folder name.</param>
     /// <param name="rootNamespace">The root namespace.</param>
-    /// <param name="packages">The Laranet packages to reference.</param>
+    /// <param name="packages">The Laranet packages selected on the command line.</param>
     /// <returns>The project file content.</returns>
     public static string ProjectFile(
         ProjectTemplate template,
+        string projectName,
         string rootNamespace,
         IReadOnlyList<string> packages)
     {
         var definition = ProjectTemplateCatalog.Resolve(template);
+        var merged = new List<ProjectPackage>(definition.FrameworkPackages);
+        var seen = new HashSet<string>(
+            merged.Select(package => package.Id),
+            StringComparer.OrdinalIgnoreCase);
+
+        foreach (var package in packages)
+        {
+            if (seen.Add(package))
+            {
+                merged.Add(new ProjectPackage(package));
+            }
+        }
 
         return BuildProjectFile(
             definition.Sdk,
             rootNamespace,
             definition.IsExecutable,
             [],
-            packages);
+            merged,
+            definition.UsesUserSecrets
+                ? CreateUserSecretsId(projectName, rootNamespace)
+                : null);
     }
 
     /// <summary>
@@ -436,7 +453,7 @@ internal static class ProjectTemplates
             layer.RootNamespace,
             isExecutable: false,
             layer.ProjectReferences,
-            packages);
+            [.. packages.Select(package => new ProjectPackage(package))]);
     }
 
     /// <summary>
@@ -572,7 +589,8 @@ internal static class ProjectTemplates
         string rootNamespace,
         bool isExecutable,
         IReadOnlyList<string> projectReferences,
-        IReadOnlyList<string> packages)
+        IReadOnlyList<ProjectPackage> packages,
+        string? userSecretsId = null)
     {
         var lines = new List<string>
         {
@@ -590,6 +608,12 @@ internal static class ProjectTemplates
         lines.Add("    <Nullable>enable</Nullable>");
         lines.Add("    <ImplicitUsings>enable</ImplicitUsings>");
         lines.Add($"    <RootNamespace>{rootNamespace}</RootNamespace>");
+
+        if (userSecretsId is not null)
+        {
+            lines.Add($"    <UserSecretsId>{userSecretsId}</UserSecretsId>");
+        }
+
         lines.Add("  </PropertyGroup>");
 
         if (projectReferences.Count > 0)
@@ -613,8 +637,29 @@ internal static class ProjectTemplates
 
             foreach (var package in packages)
             {
+                var version = package.Version ?? LaranetVersion.Current;
+
+                if (package.IncludeAssets is null && package.PrivateAssets is null)
+                {
+                    lines.Add(
+                        $"    <PackageReference Include=\"{package.Id}\" Version=\"{version}\" />");
+                    continue;
+                }
+
                 lines.Add(
-                    $"    <PackageReference Include=\"{package}\" Version=\"{LaranetVersion.Current}\" />");
+                    $"    <PackageReference Include=\"{package.Id}\" Version=\"{version}\">");
+
+                if (package.IncludeAssets is not null)
+                {
+                    lines.Add($"      <IncludeAssets>{package.IncludeAssets}</IncludeAssets>");
+                }
+
+                if (package.PrivateAssets is not null)
+                {
+                    lines.Add($"      <PrivateAssets>{package.PrivateAssets}</PrivateAssets>");
+                }
+
+                lines.Add("    </PackageReference>");
             }
 
             lines.Add("  </ItemGroup>");
@@ -624,6 +669,16 @@ internal static class ProjectTemplates
         lines.Add("</Project>");
 
         return string.Join('\n', lines) + "\n";
+    }
+
+    private static string CreateUserSecretsId(string projectName, string rootNamespace)
+    {
+        // Derived from the project identity so regenerating the project keeps the same
+        // identifier and does not orphan the secrets already stored under it.
+        var hash = System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes($"{projectName}:{rootNamespace}"));
+
+        return new Guid(hash.AsSpan(0, 16)).ToString();
     }
 
 }

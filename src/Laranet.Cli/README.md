@@ -50,7 +50,8 @@ dotnet run
 
 | Template | Structure | Use it for |
 | --- | --- | --- |
-| `minimal-api` (default) | One Web SDK project; endpoints in `Program.cs`. | Small HTTP services and APIs. |
+| `laranet` (default) | One Web SDK project with `Config/`, Identity + JWT, EF Core with an initial migration, policies, and stub domain classes marked `STUB — replace`. | The full application architecture. |
+| `minimal-api` | One Web SDK project; endpoints in `Program.cs`. | Small HTTP services and APIs. |
 | `mvc` | One Web SDK project with `Controllers/` and Razor views in `Views/`. | Server-rendered pages and traditional web applications. |
 | `layered` | `Domain`, `Application`, `Infrastructure`, and `Web` projects with real project references. | Business applications that benefit from explicit layer boundaries. |
 | `hexagonal` | The same four projects, with `Ports/` in the application layer and `Adapters/` in the infrastructure layer. | Systems where ports and adapters represent a real boundary. |
@@ -97,6 +98,8 @@ the `--with` option adds package references to the host project.
 
 Each template keeps only what it promises:
 
+- `laranet` is the full architecture. `laranet new my-api --template minimal-api`
+  opts into the bare project; nothing is replaced implicitly.
 - `minimal-api` adds no controllers, views, or layer projects.
 - `mvc` uses controllers and Razor views; it is not an API-first template.
 - `layered` separates the domain, application, infrastructure, and host projects,
@@ -114,7 +117,7 @@ Each template keeps only what it promises:
 | --- | --- |
 | `-o`, `--output <dir>` | Directory where the project folder is created. Defaults to the current directory. |
 | `-n`, `--namespace <ns>` | Root namespace. Derived from the project name by default. |
-| `-t`, `--template <name>` | `minimal-api` (default), `mvc`, `layered`, `hexagonal`, `modular`, or `console`. |
+| `-t`, `--template <name>` | `laranet` (default), `minimal-api`, `mvc`, `layered`, `hexagonal`, `modular`, or `console`. |
 | `-l`, `--layout <name>` | `project` (default) or `repository`. Applies to single-project templates. |
 | `--sln` | Creates a `<name>.slnx` solution in the `project` layout. Multi-project templates always create one. |
 | `--with <packages>` | Laranet packages to reference, comma-separated or repeated: `data`, `efcore`, `aspnetcore`, `validation`, `http`, `admin`, `admin-aspnetcore`, `admin-efcore`. A full package identifier is also accepted. |
@@ -641,11 +644,9 @@ missing values and overwrite confirmations:
 ```text
 $ laranet new --interactive
 Project name: shop-api
-Template [minimal-api/mvc/layered/hexagonal/modular/console] (minimal-api): minimal-api
+Template [laranet/minimal-api/mvc/layered/hexagonal/modular/console] (laranet): minimal-api
 Layout [project/repository] (project): repository
-Reference Laranet.Data? [y/N] n
-Reference Laranet.EntityFrameworkCore? [y/N] y
-Reference Laranet.AspNetCore? [y/N] n
+Packages [data,efcore,aspnetcore,validation,http,admin,admin-aspnetcore,admin-efcore] (none): data,efcore
 ```
 
 ```text

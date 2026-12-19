@@ -5,6 +5,7 @@ namespace Laranet.Cli.Generation;
 /// </summary>
 internal enum ProjectTemplate
 {
+    Laranet,
     MinimalApi,
     Mvc,
     Layered,

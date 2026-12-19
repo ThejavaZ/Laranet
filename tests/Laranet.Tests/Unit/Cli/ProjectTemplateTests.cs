@@ -6,13 +6,14 @@ namespace Laranet.Tests.Unit.Cli;
 public class ProjectTemplateTests
 {
     [Fact]
-    public void Parse_ShouldDefaultToMinimalApi()
+    public void Parse_ShouldDefaultToLaranet()
     {
-        Assert.Equal(ProjectTemplate.MinimalApi, ProjectTemplates.Parse(null));
-        Assert.Equal(ProjectTemplate.MinimalApi, ProjectTemplates.Parse("   "));
+        Assert.Equal(ProjectTemplate.Laranet, ProjectTemplates.Parse(null));
+        Assert.Equal(ProjectTemplate.Laranet, ProjectTemplates.Parse("   "));
     }
 
     [Theory]
+    [InlineData("laranet", "Laranet")]
     [InlineData("minimal-api", "MinimalApi")]
     [InlineData("minimal", "MinimalApi")]
     [InlineData("webapi", "MinimalApi")]

@@ -11,7 +11,42 @@ dotnet build "$repository_root/src/Laranet.Cli/Laranet.Cli.csproj" \
 
 cli="$repository_root/src/Laranet.Cli/bin/Release/net10.0/Laranet.Cli.dll"
 
+# The laranet template references the Laranet packages. Pack the current source
+# into a temporary feed and restore the generated project into a fresh packages
+# folder so this verifies the code in the repository, not whatever version is
+# already cached or published.
+feed_directory="$work_directory/feed"
+packages_directory="$work_directory/packages"
+mkdir -p "$feed_directory"
+
+for project in \
+  Laranet \
+  Laranet.Data \
+  Laranet.EntityFrameworkCore \
+  Laranet.AspNetCore \
+  Laranet.AspNetCore.Validation \
+  Laranet.Admin \
+  Laranet.Admin.AspNetCore \
+  Laranet.Admin.EntityFrameworkCore \
+  Laranet.Http; do
+  dotnet pack "$repository_root/src/$project/$project.csproj" \
+    --configuration Release \
+    --output "$feed_directory" \
+    --nologo >/dev/null
+done
+
+cat > "$work_directory/NuGet.config" <<EOF
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+    <add key="laranet-local" value="$feed_directory" />
+  </packageSources>
+</configuration>
+EOF
+
 templates=(
+  laranet
   minimal-api
   mvc
   layered
@@ -30,9 +65,10 @@ for template in "${templates[@]}"; do
     --layout repository \
     --output "$work_directory"
 
-  dotnet build "$work_directory/$name/$name.slnx" \
-    --configuration Release \
-    --nologo
+  NUGET_PACKAGES="$packages_directory" \
+    dotnet build "$work_directory/$name/$name.slnx" \
+      --configuration Release \
+      --nologo
 
   echo "::endgroup::"
 done

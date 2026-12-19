@@ -19,7 +19,7 @@ public class InteractiveCommandTests
 
         Assert.Equal(0, result.ExitCode);
         Assert.Contains("Project name:", result.Output);
-        Assert.Contains("Template [minimal-api/mvc/layered/hexagonal/modular/console]", result.Output);
+        Assert.Contains("Template [laranet/minimal-api/mvc/layered/hexagonal/modular/console]", result.Output);
         Assert.Contains("Packages [", result.Output);
 
         var projectDirectory = directory.GetPath("my-api");
@@ -49,7 +49,7 @@ public class InteractiveCommandTests
 
         Assert.Equal(0, result.ExitCode);
         Assert.DoesNotContain("Project name:", result.Output);
-        Assert.DoesNotContain("Template [minimal-api/mvc/layered/hexagonal/modular/console]", result.Output);
+        Assert.DoesNotContain("Template [laranet/minimal-api/mvc/layered/hexagonal/modular/console]", result.Output);
         Assert.True(File.Exists(directory.GetPath("my-api", "my-api.csproj")));
     }
 

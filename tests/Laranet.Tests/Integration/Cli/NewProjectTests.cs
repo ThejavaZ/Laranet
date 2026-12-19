@@ -6,7 +6,7 @@ namespace Laranet.Tests.Integration.Cli;
 public class NewProjectTests
 {
     [Fact]
-    public void New_ShouldCreateMinimalApiProjectByDefault()
+    public void New_ShouldCreateLaranetProjectByDefault()
     {
         using var directory = new TemporaryDirectory();
 
@@ -23,15 +23,44 @@ public class NewProjectTests
         Assert.True(File.Exists(Path.Combine(projectDirectory, "Properties", "launchSettings.json")));
         Assert.True(File.Exists(Path.Combine(projectDirectory, ".gitignore")));
         Assert.True(File.Exists(Path.Combine(projectDirectory, "README.md")));
+        Assert.True(File.Exists(Path.Combine(projectDirectory, "Config", "DatabaseConfig.cs")));
+        Assert.True(File.Exists(Path.Combine(projectDirectory, "App", "Models", "User.cs")));
+        Assert.True(File.Exists(Path.Combine(projectDirectory, "Database", "DbContexts", "AppDbContext.cs")));
 
         var project = File.ReadAllText(projectFile);
         Assert.Contains("<Project Sdk=\"Microsoft.NET.Sdk.Web\">", project);
         Assert.Contains("<TargetFramework>net10.0</TargetFramework>", project);
         Assert.Contains("<RootNamespace>MyApi</RootNamespace>", project);
+        Assert.Contains("<UserSecretsId>", project);
+        Assert.Contains("Include=\"Laranet.EntityFrameworkCore\"", project);
+        Assert.Contains("Include=\"Laranet.AspNetCore.Validation\"", project);
 
         Assert.Contains(
             "WebApplication.CreateBuilder",
             File.ReadAllText(Path.Combine(projectDirectory, "Program.cs")));
+    }
+
+    [Fact]
+    public void New_ShouldCreateMinimalApiProject_WhenTemplateIsMinimalApi()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            "new",
+            "my-api",
+            "--template",
+            "minimal-api",
+            "--output",
+            directory.Root);
+
+        Assert.Equal(0, result.ExitCode);
+
+        var projectDirectory = directory.GetPath("my-api");
+
+        Assert.Contains(
+            "app.MapGet(\"/health\"",
+            File.ReadAllText(Path.Combine(projectDirectory, "Program.cs")));
+        Assert.False(File.Exists(Path.Combine(projectDirectory, "Config", "DatabaseConfig.cs")));
     }
 
     [Fact]
@@ -116,7 +145,7 @@ public class NewProjectTests
     {
         using var directory = new TemporaryDirectory();
 
-        Run("new", "my-api", "--output", directory.Root);
+        Run("new", "my-api", "--template", "minimal-api", "--output", directory.Root);
 
         var project = File.ReadAllText(directory.GetPath("my-api", "my-api.csproj"));
 

@@ -77,11 +77,12 @@ internal sealed class ProjectPlanner : IGenerator
             ? $"dotnet run --project src/{projectName}/{projectName}.csproj"
             : "dotnet run";
 
+        var definition = ProjectTemplateCatalog.Resolve(template);
         var files = new List<GeneratedFile>
         {
             new(
                 Path.Combine(sourceDirectory, $"{projectName}.csproj"),
-                ProjectTemplates.ProjectFile(template, rootNamespace, packages)),
+                ProjectTemplates.ProjectFile(template, projectName, rootNamespace, packages)),
         };
 
         foreach (var (relativePath, content) in ProjectTemplates.SingleProjectContents(
@@ -94,14 +95,18 @@ internal sealed class ProjectPlanner : IGenerator
                 content));
         }
 
-        files.Add(new GeneratedFile(
-            Path.Combine(projectDirectory, "README.md"),
-            ProjectTemplates.Readme(projectName, runCommand)));
+        if (!definition.OwnsProjectShell)
+        {
+            files.Add(new GeneratedFile(
+                Path.Combine(projectDirectory, "README.md"),
+                ProjectTemplates.Readme(projectName, runCommand)));
+        }
+
         files.Add(new GeneratedFile(
             Path.Combine(projectDirectory, ".gitignore"),
             ProjectTemplates.GitIgnore()));
 
-        if (template != ProjectTemplate.Console)
+        if (template != ProjectTemplate.Console && !definition.OwnsProjectShell)
         {
             AddWebSettings(files, sourceDirectory);
         }

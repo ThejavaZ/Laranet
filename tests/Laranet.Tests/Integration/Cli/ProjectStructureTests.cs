@@ -46,6 +46,8 @@ public class ProjectStructureTests
         var result = Run(
             "new",
             "my-api",
+            "--template",
+            "minimal-api",
             "--layout",
             "repository",
             "--output",

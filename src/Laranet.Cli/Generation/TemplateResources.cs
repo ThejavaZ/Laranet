@@ -17,7 +17,25 @@ internal static class TemplateResources
     /// <exception cref="InvalidOperationException">The template is not embedded.</exception>
     public static string Crud(string name)
     {
-        var resourceName = $"Laranet.Cli.Templates.Crud.{name}.tpl";
+        return Read($"Laranet.Cli.Templates.Crud.{name}.tpl");
+    }
+
+    /// <summary>
+    /// Reads one of the template files of the <c>laranet</c> project template.
+    /// </summary>
+    /// <param name="path">
+    /// The template path without the extension, using '/' as the separator.
+    /// </param>
+    /// <returns>The template content, with normalized line endings.</returns>
+    /// <exception cref="InvalidOperationException">The template is not embedded.</exception>
+    public static string Laranet(string path)
+    {
+        return Read(
+            $"Laranet.Cli.Templates.Laranet.{path.Replace('/', '.')}.tpl");
+    }
+
+    private static string Read(string resourceName)
+    {
         using var stream = Assembly.GetManifestResourceStream(resourceName)
             ?? throw new InvalidOperationException(
                 $"The embedded template '{resourceName}' is missing from the CLI assembly.");
