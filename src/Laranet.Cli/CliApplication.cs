@@ -42,31 +42,8 @@ internal static class CliApplication
         error ??= Console.Error;
         input ??= Console.In;
 
-        var knownCommands = new HashSet<string>(StringComparer.Ordinal)
-        {
-            "new",
-            "doctor",
-            "list",
-            "make:model",
-            "make:service",
-            "make:controller",
-            "make:middleware",
-            "make:all",
-            "make:resource",
-            "make:crud",
-            "make:all",
-            "make:repository",
-            "make:command",
-            "make:query",
-            "make:handler",
-            "make:dbcontext",
-            "make:config",
-            "admin:resource",
-            "admin:install",
-            "admin:user",
-            "admin:check",
-            "make:admin-resource",
-        };
+        var rootCommand = CreateRootCommand(output, error, input);
+        var knownCommands = CollectCommandNames(rootCommand);
 
         if (args.Length > 0 && !args[0].StartsWith("-", StringComparison.Ordinal)
             && !knownCommands.Contains(args[0]))
@@ -89,8 +66,23 @@ internal static class CliApplication
             Error = error,
         };
 
-        return CreateRootCommand(output, error, input)
-            .Parse(args)
-            .Invoke(configuration);
+        return rootCommand.Parse(args).Invoke(configuration);
+    }
+
+    private static HashSet<string> CollectCommandNames(RootCommand rootCommand)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var command in rootCommand.Subcommands)
+        {
+            names.Add(command.Name);
+
+            foreach (var alias in command.Aliases)
+            {
+                names.Add(alias);
+            }
+        }
+
+        return names;
     }
 }
