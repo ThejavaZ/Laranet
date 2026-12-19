@@ -109,6 +109,9 @@ Behavior:
 - `IgnoreQueryFilters()` includes them again.
 - When the entity also implements `IAuditable`, `UpdatedAt` records the deletion.
 - Entities that do not implement `ISoftDeletable` keep native delete behavior.
+- Forgetting `ApplySoftDeleteQueryFilters()` fails at the first delete with an error
+  naming the missing call, instead of silently returning deleted rows on every read
+  afterwards.
 
 Restore an entity by clearing both flags and saving:
 

@@ -1,5 +1,6 @@
 using Laranet.EntityFrameworkCore.Extensions;
 using Laranet.Tests.Integration.Data.TestSupport;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace Laranet.Tests.Integration.EntityFrameworkCore;
@@ -258,6 +259,38 @@ public class ConventionsIntegrationTests
     }
 
     [Fact]
+    public async Task Remove_ShouldThrow_WhenSoftDeleteQueryFilterIsMissing()
+    {
+        // Only the interceptor is registered: no ApplySoftDeleteQueryFilters. The row
+        // would be updated but still returned by every read, so the interceptor refuses
+        // to perform a delete it cannot hide.
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+
+        var options = new DbContextOptionsBuilder<UnfilteredContext>()
+            .UseSqlite(connection)
+            .AddLaranetSoftDelete()
+            .Options;
+
+        await using var context = new UnfilteredContext(options);
+        await context.Database.EnsureCreatedAsync();
+
+        context.Records.Add(new SoftDeleteTestRecord { Name = "Doomed" });
+        await context.SaveChangesAsync();
+
+        var record = await context.Records.SingleAsync();
+        context.Records.Remove(record);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => context.SaveChangesAsync());
+
+        Assert.Contains("ApplySoftDeleteQueryFilters", exception.Message, StringComparison.Ordinal);
+
+        // Nothing was written: the row is untouched.
+        Assert.False((await context.Records.IgnoreQueryFilters().SingleAsync()).IsDeleted);
+    }
+
+    [Fact]
     public async Task SaveChanges_ShouldNotAffectEntities_WithoutConventionInterfaces()
     {
         await using var database = await SqliteTestContextFactory.CreateAsync();
@@ -338,5 +371,16 @@ public class ConventionsIntegrationTests
             await context.AuditedSoftDeleteRecords
                 .IgnoreQueryFilters()
                 .CountAsync());
+    }
+
+    /// <summary>
+    /// Registers the soft-delete interceptor but deliberately omits
+    /// <c>ApplySoftDeleteQueryFilters</c>, which is the misconfiguration the
+    /// interceptor now reports.
+    /// </summary>
+    private sealed class UnfilteredContext(DbContextOptions<UnfilteredContext> options)
+        : DbContext(options)
+    {
+        public DbSet<SoftDeleteTestRecord> Records => Set<SoftDeleteTestRecord>();
     }
 }
