@@ -3,8 +3,26 @@ namespace Laranet.Cli.Generation;
 /// <summary>
 /// Builds the file plan for a new project.
 /// </summary>
-internal static class ProjectPlanner
+internal sealed class ProjectPlanner : IGenerator
 {
+    /// <inheritdoc />
+    public GenerationPlan Create(GenerationContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        var settings = context.Settings?.Project
+            ?? throw new CliException("Project generation settings are required.");
+
+        return Create(
+            context.Name,
+            context.BaseNamespace,
+            Path.Combine(context.OutputDirectory, context.Name),
+            settings.Template,
+            settings.Layout,
+            settings.IncludeSolution,
+            settings.Packages);
+    }
+
     /// <summary>
     /// Creates the plan for a new project.
     /// </summary>
@@ -16,7 +34,7 @@ internal static class ProjectPlanner
     /// <param name="includeSolution">Whether to create a solution in the project layout.</param>
     /// <param name="packages">The Laranet packages to reference.</param>
     /// <returns>The generation plan.</returns>
-    public static GenerationPlan Create(
+    private static GenerationPlan Create(
         string projectName,
         string rootNamespace,
         string projectDirectory,

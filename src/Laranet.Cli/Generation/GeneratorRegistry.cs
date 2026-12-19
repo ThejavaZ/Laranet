@@ -21,6 +21,7 @@ internal static class GeneratorRegistry
             [GeneratorKind.Config] = new ConfigurationGenerator(),
             [GeneratorKind.ApiResource] = new ApiResourceGenerator(),
             [GeneratorKind.AdminResource] = new AdminResourceGenerator(string.Empty),
+            [GeneratorKind.Project] = new ProjectPlanner(),
         };
 
     /// <summary>

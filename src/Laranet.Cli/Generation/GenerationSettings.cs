@@ -11,7 +11,21 @@ internal sealed record GenerationSettings(
     IReadOnlyList<CrudField>? Fields = null,
     DatabaseProvider Provider = DatabaseProvider.SqlServer,
     IReadOnlyList<string>? Entities = null,
-    IReadOnlyList<string>? Sections = null);
+    IReadOnlyList<string>? Sections = null,
+    ProjectGenerationSettings? Project = null);
+
+/// <summary>
+/// Settings used when generating a new project.
+/// </summary>
+/// <param name="Template">The project template.</param>
+/// <param name="Layout">The project or repository layout.</param>
+/// <param name="IncludeSolution">Whether to create a solution file.</param>
+/// <param name="Packages">The Laranet packages to reference.</param>
+internal sealed record ProjectGenerationSettings(
+    ProjectTemplate Template,
+    ProjectLayout Layout,
+    bool IncludeSolution,
+    IReadOnlyList<string> Packages);
 
 /// <summary>
 /// Identifies the external mediator contract emitted by a generator.

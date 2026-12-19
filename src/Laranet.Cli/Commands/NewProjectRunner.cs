@@ -110,14 +110,20 @@ internal static class NewProjectRunner
             packages.Add("Laranet.AspNetCore");
         }
 
-        var plan = ProjectPlanner.Create(
+        var context = new GenerationContext(
             projectName,
             rootNamespace,
-            projectDirectory,
-            template,
-            layout,
-            parseResult.GetValue(arguments.Sln),
-            packages);
+            outputRoot,
+            Flat: false,
+            TemplateCatalog.Discover(outputRoot),
+            new GenerationSettings(
+                Project: new ProjectGenerationSettings(
+                    template,
+                    layout,
+                    parseResult.GetValue(arguments.Sln),
+                    packages)));
+
+        var plan = GeneratorRegistry.Create(GeneratorKind.Project, context);
 
         var exitCode = new GenerationWriter(output, error, outputRoot, interaction).Write(
             plan,

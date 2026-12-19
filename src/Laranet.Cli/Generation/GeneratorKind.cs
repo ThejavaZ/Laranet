@@ -18,4 +18,5 @@ internal enum GeneratorKind
     Config,
     ApiResource,
     AdminResource,
+    Project,
 }

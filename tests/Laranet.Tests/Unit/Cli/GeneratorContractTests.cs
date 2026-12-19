@@ -1,3 +1,4 @@
+using Laranet.Cli;
 using Laranet.Cli.Generation;
 using Laranet.Tests.TestSupport;
 
@@ -102,6 +103,41 @@ public class GeneratorContractTests
         Assert.Equal(
             "namespace Test.App.Models;\n\npublic sealed record Product(int Id);\n",
             file.Content);
+    }
+
+    [Fact]
+    public void ProjectPlanner_ShouldProduceAPlanThroughTheRegistry()
+    {
+        using var directory = new TemporaryDirectory();
+        var context = new GenerationContext(
+            "sample",
+            "Sample",
+            directory.Root,
+            Flat: false,
+            TemplateCatalog.Discover(directory.Root),
+            new GenerationSettings(
+                Project: new ProjectGenerationSettings(
+                    ProjectTemplate.MinimalApi,
+                    ProjectLayout.Project,
+                    IncludeSolution: false,
+                    Packages: [])));
+
+        var plan = GeneratorRegistry.Create(GeneratorKind.Project, context);
+
+        Assert.Contains(plan.Files, file => file.Path.EndsWith("sample.csproj", StringComparison.Ordinal));
+        Assert.Contains(plan.Files, file => file.Path.EndsWith("Program.cs", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ProjectPlanner_ShouldThrow_WhenProjectSettingsAreMissing()
+    {
+        using var directory = new TemporaryDirectory();
+        var context = CreateContext(directory);
+
+        var exception = Assert.Throws<CliException>(
+            () => GeneratorRegistry.Create(GeneratorKind.Project, context));
+
+        Assert.Contains("Project generation settings", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]
