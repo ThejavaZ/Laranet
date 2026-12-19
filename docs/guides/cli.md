@@ -307,6 +307,11 @@ Templates support `{{Name}}` and `{{Namespace}}`. The nearest `.laranet/template
 directory wins. CQRS templates also support `{{Request}}`, `{{Handler}}`, and
 `{{Mediator}}`. Folder, file name, and namespace remain convention-based.
 
+The built-in CRUD templates are ordinary `.tpl` files in
+`src/Laranet.Cli/Templates/Crud/` and are embedded into the tool assembly at build
+time. They are not part of the override catalog yet; edit them there and rebuild the
+CLI to change the generated CRUD shape.
+
 Example `.laranet/templates/model.tpl`:
 
 ```csharp
