@@ -9,13 +9,13 @@
     <PackageId>Laranet.AspNetCore.Validation</PackageId>
     <Version>0.4.6</Version>
     <Description>
-      Optional FluentValidation endpoint filter integration for ASP.NET Core Minimal APIs.
+      Optional FluentValidation integration for ASP.NET Core Minimal API endpoints and MVC controllers.
     </Description>
     <Authors>TheJavaZ</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/TheJavaZ/Laranet</RepositoryUrl>
-    <PackageTags>dotnet;toolkit;aspnetcore;validation;fluentvalidation;minimal-api</PackageTags>
+    <PackageTags>dotnet;toolkit;aspnetcore;validation;fluentvalidation;minimal-api;mvc</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
@@ -25,6 +25,9 @@
 
   <ItemGroup>
     <PackageReference Include="FluentValidation" />
+    <!-- Gives AddValidatorsFromAssemblies so AddLaranetValidation can scan for
+         validators instead of requiring one registration per validator. -->
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,6 +1,7 @@
 # Laranet.AspNetCore.Validation
 
-Optional FluentValidation integration for ASP.NET Core Minimal APIs.
+Optional FluentValidation integration for ASP.NET Core Minimal APIs and MVC
+controllers.
 
 This package is a thin adapter. It does not define a validation engine, a request
 base class, or a custom error type. Validators remain ordinary FluentValidation
@@ -14,12 +15,9 @@ you add the filter.
 dotnet add package Laranet.AspNetCore.Validation
 ```
 
-The package references `FluentValidation`. If you want assembly scanning, add
-FluentValidation's dependency injection package as well:
-
-```bash
-dotnet add package FluentValidation.DependencyInjectionExtensions
-```
+The package references `FluentValidation` and
+`FluentValidation.DependencyInjectionExtensions`, so assembly scanning works without
+an extra install.
 
 ## When to use it
 
@@ -125,10 +123,36 @@ The response has status `400` and content type `application/problem+json`.
 
 ## MVC controllers
 
-MVC is not included in this package. Controllers keep the native `[ApiController]`
-behavior and DataAnnotations validation. For FluentValidation in MVC, use
-FluentValidation's own MVC integration or a custom `IAsyncActionFilter`; Laranet does
-not ship an MVC filter.
+Controllers get the same behavior through an action filter instead of an endpoint
+filter:
+
+```csharp
+using Laranet.AspNetCore.Validation;
+
+builder.Services.AddLaranetValidation(typeof(Program).Assembly);
+```
+
+That scans the assembly for validators, registers them, and validates every action
+argument that has one before the action runs. An invalid argument returns the same
+`ValidationProblemDetails` body as the Minimal API filter and the action never
+executes.
+
+```csharp
+[HttpPost]
+public IActionResult Create([FromBody] CreateProductRequest request)
+{
+    // Reaching this line means the request is valid.
+    return CreatedAtAction(nameof(Show), new { id = 1 });
+}
+```
+
+Notes specific to controllers:
+
+- Arguments without a registered validator are passed through untouched.
+- Validators must be public: FluentValidation's assembly scan skips non-public
+  types. Register a private validator explicitly if you need one.
+- `AddLaranetValidation` calls `AddControllers` to attach the filter. Calling
+  `AddControllers()` elsewhere is harmless; the filter is attached once.
 
 ## Opting out
 
