@@ -15,144 +15,140 @@ internal static class NewProjectRunner
         TextWriter output,
         TextWriter error)
     {
-        try
-        {
-            var interaction = parseResult.GetValue(arguments.Interactive)
+        return CliGuard.Run(
+            () => Execute(parseResult, arguments, input, output, error),
+            error);
+    }
+
+    private static int Execute(
+        ParseResult parseResult,
+        NewProjectArguments arguments,
+        TextReader input,
+        TextWriter output,
+        TextWriter error)
+    {
+        var interaction = parseResult.GetValue(arguments.Interactive)
                 ? new ConsoleInteraction(input, output)
                 : null;
 
-            var rawName = parseResult.GetValue(arguments.Name);
-            var projectName = interaction is not null && string.IsNullOrWhiteSpace(rawName)
-                ? interaction.AskUntil("Project name: ", ProjectName.Folder)
-                : ProjectName.Folder(rawName ?? string.Empty);
+        var rawName = parseResult.GetValue(arguments.Name);
+        var projectName = interaction is not null && string.IsNullOrWhiteSpace(rawName)
+            ? interaction.AskUntil("Project name: ", ProjectName.Folder)
+            : ProjectName.Folder(rawName ?? string.Empty);
 
-            var templateValue = parseResult.GetValue(arguments.Template);
-            var template = interaction is not null && string.IsNullOrWhiteSpace(templateValue)
-                ? interaction.AskTemplate()
-                : ProjectTemplates.Parse(templateValue);
+        var templateValue = parseResult.GetValue(arguments.Template);
+        var template = interaction is not null && string.IsNullOrWhiteSpace(templateValue)
+            ? interaction.AskTemplate()
+            : ProjectTemplates.Parse(templateValue);
 
-            var layoutValue = parseResult.GetValue(arguments.Layout);
-            var layout = interaction is not null && string.IsNullOrWhiteSpace(layoutValue)
-                ? interaction.AskLayout()
-                : ProjectLayoutParser.Parse(layoutValue);
+        var layoutValue = parseResult.GetValue(arguments.Layout);
+        var layout = interaction is not null && string.IsNullOrWhiteSpace(layoutValue)
+            ? interaction.AskLayout()
+            : ProjectLayoutParser.Parse(layoutValue);
 
-            var withData = parseResult.GetValue(arguments.WithData);
-            var withEfCore = parseResult.GetValue(arguments.WithEfCore);
-            var withAspNetCore = parseResult.GetValue(arguments.WithAspNetCore);
+        var withData = parseResult.GetValue(arguments.WithData);
+        var withEfCore = parseResult.GetValue(arguments.WithEfCore);
+        var withAspNetCore = parseResult.GetValue(arguments.WithAspNetCore);
 
-            if (interaction is not null && !withData && !withEfCore && !withAspNetCore)
+        if (interaction is not null && !withData && !withEfCore && !withAspNetCore)
+        {
+            withData = interaction.Confirm("Reference Laranet.Data? [y/N] ");
+            withEfCore = interaction.Confirm("Reference Laranet.EntityFrameworkCore? [y/N] ");
+            withAspNetCore = interaction.Confirm("Reference Laranet.AspNetCore? [y/N] ");
+        }
+
+        var outputRoot = Path.GetFullPath(
+            parseResult.GetValue(arguments.Output) ?? ".");
+        var projectDirectory = Path.Combine(outputRoot, projectName);
+        var force = parseResult.GetValue(arguments.Force);
+        var dryRun = parseResult.GetValue(arguments.DryRun);
+
+        if (!force
+            && Directory.Exists(projectDirectory)
+            && Directory.EnumerateFileSystemEntries(projectDirectory).Any())
+        {
+            if (interaction is null)
             {
-                withData = interaction.Confirm("Reference Laranet.Data? [y/N] ");
-                withEfCore = interaction.Confirm("Reference Laranet.EntityFrameworkCore? [y/N] ");
-                withAspNetCore = interaction.Confirm("Reference Laranet.AspNetCore? [y/N] ");
+                error.WriteLine(
+                    $"error: {projectName} already exists and is not empty. Use --force to write into it anyway.");
+
+                return 1;
             }
 
-            var outputRoot = Path.GetFullPath(
-                parseResult.GetValue(arguments.Output) ?? ".");
-            var projectDirectory = Path.Combine(outputRoot, projectName);
-            var force = parseResult.GetValue(arguments.Force);
-            var dryRun = parseResult.GetValue(arguments.DryRun);
-
-            if (!force
-                && Directory.Exists(projectDirectory)
-                && Directory.EnumerateFileSystemEntries(projectDirectory).Any())
+            if (!interaction.Confirm(
+                $"{projectName} already exists and is not empty. Write into it anyway? [y/N] "))
             {
-                if (interaction is null)
-                {
-                    error.WriteLine(
-                        $"error: {projectName} already exists and is not empty. Use --force to write into it anyway.");
+                error.WriteLine("error: cancelled.");
 
-                    return 1;
-                }
-
-                if (!interaction.Confirm(
-                    $"{projectName} already exists and is not empty. Write into it anyway? [y/N] "))
-                {
-                    error.WriteLine("error: cancelled.");
-
-                    return 1;
-                }
-
-                force = true;
+                return 1;
             }
 
-            var explicitNamespace = parseResult.GetValue(arguments.Namespace);
-            var rootNamespace = string.IsNullOrWhiteSpace(explicitNamespace)
-                ? ProjectName.Namespace(projectName)
-                : explicitNamespace.Trim();
+            force = true;
+        }
 
-            NamespaceResolver.Validate(rootNamespace);
+        var explicitNamespace = parseResult.GetValue(arguments.Namespace);
+        var rootNamespace = string.IsNullOrWhiteSpace(explicitNamespace)
+            ? ProjectName.Namespace(projectName)
+            : explicitNamespace.Trim();
 
-            var packages = new List<string>();
+        NamespaceResolver.Validate(rootNamespace);
 
-            if (withData)
-            {
-                packages.Add("Laranet.Data");
-            }
+        var packages = new List<string>();
 
-            if (withEfCore)
-            {
-                packages.Add("Laranet.EntityFrameworkCore");
-            }
+        if (withData)
+        {
+            packages.Add("Laranet.Data");
+        }
 
-            if (withAspNetCore)
-            {
-                packages.Add("Laranet.AspNetCore");
-            }
+        if (withEfCore)
+        {
+            packages.Add("Laranet.EntityFrameworkCore");
+        }
 
-            var plan = ProjectPlanner.Create(
-                projectName,
-                rootNamespace,
-                projectDirectory,
+        if (withAspNetCore)
+        {
+            packages.Add("Laranet.AspNetCore");
+        }
+
+        var plan = ProjectPlanner.Create(
+            projectName,
+            rootNamespace,
+            projectDirectory,
+            template,
+            layout,
+            parseResult.GetValue(arguments.Sln),
+            packages);
+
+        var exitCode = new GenerationWriter(output, error, outputRoot, interaction).Write(
+            plan,
+            new GenerationOptions(force, dryRun));
+
+        if (exitCode == 0 && !dryRun)
+        {
+            output.WriteLine();
+            output.WriteLine("Next steps:");
+            output.WriteLine($"  cd \"{projectDirectory}\"");
+
+            var hostProjectPath = ProjectTemplates.HostProjectPath(
                 template,
-                layout,
-                parseResult.GetValue(arguments.Sln),
-                packages);
+                projectName);
 
-            var exitCode = new GenerationWriter(output, error, outputRoot, interaction).Write(
-                plan,
-                new GenerationOptions(force, dryRun));
-
-            if (exitCode == 0 && !dryRun)
+            if (hostProjectPath is not null)
             {
-                output.WriteLine();
-                output.WriteLine("Next steps:");
-                output.WriteLine($"  cd \"{projectDirectory}\"");
-
-                var hostProjectPath = ProjectTemplates.HostProjectPath(
-                    template,
-                    projectName);
-
-                if (hostProjectPath is not null)
-                {
-                    output.WriteLine($"  dotnet run --project {hostProjectPath}");
-                }
-                else if (layout == ProjectLayout.Repository)
-                {
-                    output.WriteLine(
-                        $"  dotnet run --project src/{projectName}/{projectName}.csproj");
-                }
-                else
-                {
-                    output.WriteLine("  dotnet run");
-                }
+                output.WriteLine($"  dotnet run --project {hostProjectPath}");
             }
-
-            return exitCode;
+            else if (layout == ProjectLayout.Repository)
+            {
+                output.WriteLine(
+                    $"  dotnet run --project src/{projectName}/{projectName}.csproj");
+            }
+            else
+            {
+                output.WriteLine("  dotnet run");
+            }
         }
-        catch (CliException exception)
-        {
-            error.WriteLine($"error: {exception.Message}");
 
-            return 1;
-        }
-        catch (Exception exception) when (
-            exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
-        {
-            error.WriteLine($"error: {exception.Message}");
-
-            return 1;
-        }
+        return exitCode;
     }
 }
 

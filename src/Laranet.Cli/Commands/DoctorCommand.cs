@@ -47,49 +47,60 @@ internal static class DoctorCommand
         command.Options.Add(controllers);
         command.Options.Add(dtoEntities);
         command.SetAction(
-            parseResult =>
-            {
-                try
-                {
-                    var rootPath = Path.GetFullPath(parseResult.GetValue(path) ?? ".");
-
-                    if (File.Exists(rootPath))
-                    {
-                        rootPath = Path.GetDirectoryName(rootPath)!;
-                    }
-
-                    if (!Directory.Exists(rootPath))
-                    {
-                        error.WriteLine($"error: directory '{rootPath}' does not exist.");
-
-                        return 2;
-                    }
-
-                    var options = new DoctorOptions(
-                        rootPath,
-                        parseResult.GetValue(json),
-                        parseResult.GetValue(strict),
-                        parseResult.GetValue(pagination),
-                        parseResult.GetValue(controllers),
-                        parseResult.GetValue(dtoEntities));
-                    var report = new DoctorAnalyzer().Analyze(options);
-
-                    WriteReport(report, options.Json, rootPath, output);
-
-                    return report.ExitCode;
-                }
-                catch (Exception exception) when (
-                    exception is IOException
-                        or UnauthorizedAccessException
-                        or System.Xml.XmlException)
-                {
-                    error.WriteLine($"error: {exception.Message}");
-
-                    return 2;
-                }
-            });
+            parseResult => CliGuard.Run(
+                () => Diagnose(
+                    parseResult,
+                    path,
+                    json,
+                    strict,
+                    pagination,
+                    controllers,
+                    dtoEntities,
+                    output,
+                    error),
+                error,
+                exitCode: 2));
 
         return command;
+    }
+
+    private static int Diagnose(
+        ParseResult parseResult,
+        Option<string> path,
+        Option<bool> json,
+        Option<bool> strict,
+        Option<bool> pagination,
+        Option<bool> controllers,
+        Option<bool> dtoEntities,
+        TextWriter output,
+        TextWriter error)
+    {
+        var rootPath = Path.GetFullPath(parseResult.GetValue(path) ?? ".");
+
+        if (File.Exists(rootPath))
+        {
+            rootPath = Path.GetDirectoryName(rootPath)!;
+        }
+
+        if (!Directory.Exists(rootPath))
+        {
+            error.WriteLine($"error: directory '{rootPath}' does not exist.");
+
+            return 2;
+        }
+
+        var options = new DoctorOptions(
+            rootPath,
+            parseResult.GetValue(json),
+            parseResult.GetValue(strict),
+            parseResult.GetValue(pagination),
+            parseResult.GetValue(controllers),
+            parseResult.GetValue(dtoEntities));
+        var report = new DoctorAnalyzer().Analyze(options);
+
+        WriteReport(report, options.Json, rootPath, output);
+
+        return report.ExitCode;
     }
 
     private static void WriteReport(

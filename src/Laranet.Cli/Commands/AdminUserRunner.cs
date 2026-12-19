@@ -15,40 +15,50 @@ internal static class AdminUserRunner
         TextWriter output,
         TextWriter error)
     {
-        try
-        {
-            var interaction = parseResult.GetValue(arguments.Interactive)
+        return CliGuard.Run(
+            () => Execute(parseResult, arguments, input, output, error),
+            error);
+    }
+
+    private static int Execute(
+        ParseResult parseResult,
+        AdminUserArguments arguments,
+        TextReader input,
+        TextWriter output,
+        TextWriter error)
+    {
+        var interaction = parseResult.GetValue(arguments.Interactive)
                 ? new ConsoleInteraction(input, output)
                 : null;
 
-            var name = InputResolver.ResolveName(
-                parseResult,
-                arguments.Name,
-                interaction,
-                fallback: "AdminUser");
-            var outputDirectory = Path.GetFullPath(
-                parseResult.GetValue(arguments.Output) ?? ".");
+        var name = InputResolver.ResolveName(
+            parseResult,
+            arguments.Name,
+            interaction,
+            fallback: "AdminUser");
+        var outputDirectory = Path.GetFullPath(
+            parseResult.GetValue(arguments.Output) ?? ".");
 
-            var baseNamespace = InputResolver.ResolveNamespace(
-                parseResult,
-                arguments.Namespace,
-                interaction,
-                outputDirectory);
+        var baseNamespace = InputResolver.ResolveNamespace(
+            parseResult,
+            arguments.Namespace,
+            interaction,
+            outputDirectory);
 
-            // Validate admin package
-            AdminPackageValidator.ValidateAdminPackage(outputDirectory);
+        // Validate admin package
+        AdminPackageValidator.ValidateAdminPackage(outputDirectory);
 
-            var seederName = NameNormalizer.EnsureSuffix(name, "Seeder");
-            var target = GeneratorSupport.ResolveTarget(
-                context: new GenerationContext(
-                    name,
-                    baseNamespace,
-                    outputDirectory,
-                    parseResult.GetValue(arguments.Flat),
-                    TemplateCatalog.Discover(outputDirectory)),
-                "Seeders");
+        var seederName = NameNormalizer.EnsureSuffix(name, "Seeder");
+        var target = GeneratorSupport.ResolveTarget(
+            context: new GenerationContext(
+                name,
+                baseNamespace,
+                outputDirectory,
+                parseResult.GetValue(arguments.Flat),
+                TemplateCatalog.Discover(outputDirectory)),
+            "Seeders");
 
-            var content = $$"""
+        var content = $$"""
                 using Laranet.Admin.AspNetCore;
                 using Microsoft.Extensions.Configuration;
 
@@ -88,35 +98,22 @@ internal static class AdminUserRunner
                 }
                 """;
 
-            var plan = new GenerationPlan(
-                name,
-                [new GeneratedFile(Path.Combine(target.Directory, $"{seederName}.cs"), content)]);
+        var plan = new GenerationPlan(
+            name,
+            [new GeneratedFile(Path.Combine(target.Directory, $"{seederName}.cs"), content)]);
 
-            var result = new GenerationWriter(output, error, outputDirectory, interaction).Write(
-                plan,
-                new GenerationOptions(
-                    parseResult.GetValue(arguments.Force),
-                    parseResult.GetValue(arguments.DryRun)));
+        var result = new GenerationWriter(output, error, outputDirectory, interaction).Write(
+            plan,
+            new GenerationOptions(
+                parseResult.GetValue(arguments.Force),
+                parseResult.GetValue(arguments.DryRun)));
 
-            if (result == 0)
-            {
-                CliStyle.WriteSuccess(output, "Admin user seeder generated.");
-                CliStyle.WriteNextStep(output, "Run the app with `--seed-admin` or call the seeder from startup.");
-            }
-
-            return result;
-        }
-        catch (CliException exception)
+        if (result == 0)
         {
-            error.WriteLine($"error: {exception.Message}");
-            return 1;
+            CliStyle.WriteSuccess(output, "Admin user seeder generated.");
+            CliStyle.WriteNextStep(output, "Run the app with `--seed-admin` or call the seeder from startup.");
         }
-        catch (Exception exception) when (
-            exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
-        {
-            error.WriteLine($"error: {exception.Message}");
-            return 1;
-        }
+
+        return result;
     }
-
 }

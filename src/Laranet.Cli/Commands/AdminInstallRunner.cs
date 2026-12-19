@@ -17,22 +17,41 @@ internal static class AdminInstallRunner
         TextWriter output,
         TextWriter error)
     {
-        try
-        {
-            var outputDirectory = Path.GetFullPath(
+        return CliGuard.Run(
+            () => Execute(
+                parseResult,
+                outputOption,
+                namespaceOption,
+                forceOption,
+                dryRunOption,
+                output,
+                error),
+            error);
+    }
+
+    private static int Execute(
+        ParseResult parseResult,
+        Option<string> outputOption,
+        Option<string?> namespaceOption,
+        Option<bool> forceOption,
+        Option<bool> dryRunOption,
+        TextWriter output,
+        TextWriter error)
+    {
+        var outputDirectory = Path.GetFullPath(
                 parseResult.GetValue(outputOption) ?? ".");
-            var baseNamespace = NamespaceResolver.Resolve(
-                outputDirectory,
-                parseResult.GetValue(namespaceOption));
+        var baseNamespace = NamespaceResolver.Resolve(
+            outputDirectory,
+            parseResult.GetValue(namespaceOption));
 
-            // Validate admin package
-            AdminPackageValidator.ValidateAdminPackage(outputDirectory);
+        // Validate admin package
+        AdminPackageValidator.ValidateAdminPackage(outputDirectory);
 
-            var files = new List<GeneratedFile>();
+        var files = new List<GeneratedFile>();
 
-            files.Add(new GeneratedFile(
-                Path.Combine(outputDirectory, "Admin", "README.md"),
-                """
+        files.Add(new GeneratedFile(
+            Path.Combine(outputDirectory, "Admin", "README.md"),
+            """
                 # Admin Installation
 
                 ## Next steps
@@ -52,33 +71,21 @@ internal static class AdminInstallRunner
                  authentication scheme. Do not use the in-memory store in production.
                 """));
 
-            var writer = new GenerationWriter(output, error, outputDirectory);
-            var plan = new GenerationPlan("Admin", files);
+        var writer = new GenerationWriter(output, error, outputDirectory);
+        var plan = new GenerationPlan("Admin", files);
 
-            var result = writer.Write(
-                plan,
-                new GenerationOptions(
-                    parseResult.GetValue(forceOption),
-                    parseResult.GetValue(dryRunOption)));
+        var result = writer.Write(
+            plan,
+            new GenerationOptions(
+                parseResult.GetValue(forceOption),
+                parseResult.GetValue(dryRunOption)));
 
-            if (result == 0)
-            {
-                CliStyle.WriteSuccess(output, "Admin panel installed.");
-                CliStyle.WriteNextStep(output, "Run `laranet admin:resource <Entity>` to create your first resource.");
-            }
-
-            return result;
-        }
-        catch (CliException exception)
+        if (result == 0)
         {
-            error.WriteLine($"error: {exception.Message}");
-            return 1;
+            CliStyle.WriteSuccess(output, "Admin panel installed.");
+            CliStyle.WriteNextStep(output, "Run `laranet admin:resource <Entity>` to create your first resource.");
         }
-        catch (Exception exception) when (
-            exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
-        {
-            error.WriteLine($"error: {exception.Message}");
-            return 1;
-        }
+
+        return result;
     }
 }
