@@ -1,0 +1,58 @@
+using System.CommandLine;
+
+namespace Laranet.Cli.Commands;
+
+/// <summary>
+/// Creates the migration commands that wrap the pinned EF Core tools.
+/// </summary>
+internal static class MigrationCommands
+{
+    /// <summary>
+    /// Creates the <c>migrate</c> command.
+    /// </summary>
+    /// <param name="output">The output writer.</param>
+    /// <param name="error">The error writer.</param>
+    /// <returns>The command.</returns>
+    public static Command CreateMigrate(TextWriter output, TextWriter error)
+    {
+        var path = CreatePathOption();
+
+        var command = new Command("migrate", "Applies pending EF Core migrations.");
+        command.Options.Add(path);
+        command.SetAction(parseResult =>
+            MigrationRunner.Run(parseResult, path, null, fresh: false, output, error));
+
+        return command;
+    }
+
+    /// <summary>
+    /// Creates the <c>migrate:fresh</c> command.
+    /// </summary>
+    /// <param name="output">The output writer.</param>
+    /// <param name="error">The error writer.</param>
+    /// <returns>The command.</returns>
+    public static Command CreateMigrateFresh(TextWriter output, TextWriter error)
+    {
+        var path = CreatePathOption();
+        var seed = new Option<bool>("--seed")
+        {
+            Description = "Runs the administrator seeder after recreating the database.",
+        };
+
+        var command = new Command(
+            "migrate:fresh",
+            "Drops the database, reapplies every migration and optionally seeds it.");
+        command.Options.Add(path);
+        command.Options.Add(seed);
+        command.SetAction(parseResult =>
+            MigrationRunner.Run(parseResult, path, seed, fresh: true, output, error));
+
+        return command;
+    }
+
+    private static Option<string> CreatePathOption() => new("--path", "-p")
+    {
+        Description = "The project directory to migrate. Defaults to the current directory.",
+        DefaultValueFactory = _ => ".",
+    };
+}

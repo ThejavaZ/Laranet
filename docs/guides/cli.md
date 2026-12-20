@@ -126,6 +126,9 @@ Pages in `Routes/Web.cs`. Requests generate a DTO plus a validator that runs thr
 | `make:query <name>` | `Queries/<Name>Query.cs`, optionally a handler |
 | `make:handler <name>` | `Handlers/<Name>Handler.cs` for a command or query |
 | `make:dbcontext <name>` | EF Core context, configurations, and design-time factory |
+| `migrate` | Applies pending migrations with the pinned EF Core tool |
+| `migrate:fresh` | Drops the database and reapplies every migration |
+| `migrate:fresh --seed` | Recreates the database and seeds the administrator |
 | `make:config <name>` | Options class and native registration extension |
 | `make:admin-resource <name>` | Admin resource class with typed metadata |
 | `admin:install` | Installs the admin panel in the application |
@@ -133,6 +136,22 @@ Pages in `Routes/Web.cs`. Requests generate a DTO plus a validator that runs thr
 | `admin:user` | Generates a seeder for the first admin user |
 | `admin:check` | Validates the admin installation |
 | `route:list` | Lists routes declared in `Routes/Web.cs` and `Routes/Api.cs` |
+
+## Migrations
+
+The migration commands wrap the EF Core tool pinned in the generated project:
+
+```bash
+laranet migrate
+laranet migrate:fresh
+laranet migrate:fresh --seed
+```
+
+`migrate` restores the project and the local tool before applying pending migrations.
+`migrate:fresh` drops the database and reapplies every migration. With `--seed`, it then
+runs the generated `AdminSeeder` through the app's `--laranet-seed` mode, so the web
+server is not started. The connection string and seed password are resolved the same
+way as at runtime: environment variables, user-secrets, then `appsettings.json`.
 
 ## Route list
 

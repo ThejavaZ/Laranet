@@ -276,6 +276,9 @@ other properties that require human judgment.
 | `laranet make:query <name>` | A query record, optionally with a handler |
 | `laranet make:handler <name>` | A handler for an existing command or query |
 | `laranet make:dbcontext <name>` | A native EF Core context, configurations, and design-time factory |
+| `laranet migrate` | Applies pending migrations through the pinned EF Core tool |
+| `laranet migrate:fresh` | Drops the database and reapplies every migration |
+| `laranet migrate:fresh --seed` | Recreates the database and seeds the administrator |
 | `laranet make:config <name>` | Native options and dependency-injection registration |
 | `laranet make:admin-resource <name>` | Admin resource class with typed metadata |
 | `laranet admin:install` | Installs the admin panel in the application |

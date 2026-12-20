@@ -33,6 +33,8 @@ internal static class ListCommand
         ("Base de datos", new[]
         {
             "make:dbcontext",
+            "migrate",
+            "migrate:fresh",
         }),
         ("Diagnóstico", new[]
         {
@@ -77,6 +79,8 @@ internal static class ListCommand
         ["admin:user"] = "Genera un seeder para el primer usuario admin.",
         ["admin:check"] = "Valida la instalación del panel admin.",
         ["make:dbcontext"] = "Genera un DbContext, configuraciones y factory.",
+        ["migrate"] = "Aplica las migraciones pendientes.",
+        ["migrate:fresh"] = "Recrea la base de datos y aplica todas las migraciones.",
         ["doctor"] = "Verifica dependencias, versiones y riesgos del proyecto.",
         ["route:list"] = "Muestra las rutas declaradas en Routes/Web.cs y Routes/Api.cs.",
         ["list"] = "Muestra los comandos disponibles.",

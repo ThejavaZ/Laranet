@@ -1,0 +1,86 @@
+using System.Text.RegularExpressions;
+
+namespace Laranet.Cli.Commands;
+
+/// <summary>
+/// One external command run by a migration operation.
+/// </summary>
+/// <param name="Arguments">The arguments passed to <c>dotnet</c>.</param>
+/// <param name="Environment">Optional environment variables for the process.</param>
+internal sealed record MigrationStep(
+    string Arguments,
+    IReadOnlyDictionary<string, string>? Environment = null);
+
+/// <summary>
+/// Builds the sequence of native EF Core commands behind the migration CLI commands.
+/// </summary>
+internal static partial class MigrationPlanner
+{
+    [GeneratedRegex(@"Use(Sqlite|SqlServer|Npgsql|MySQL|MySql)\(", RegexOptions.CultureInvariant)]
+    private static partial Regex ProviderCall();
+
+    /// <summary>
+    /// Gets the EF Core provider used by a generated project.
+    /// </summary>
+    /// <param name="projectDirectory">The project directory.</param>
+    /// <returns>The provider call, such as <c>UseSqlite</c>, or <see langword="null"/>.</returns>
+    public static string? DetectProvider(string projectDirectory)
+    {
+        var configuration = Path.Combine(projectDirectory, "Config", "DatabaseConfig.cs");
+
+        if (!File.Exists(configuration))
+        {
+            return null;
+        }
+
+        var match = ProviderCall().Match(File.ReadAllText(configuration));
+
+        return match.Success ? match.Value[..^1] : null;
+    }
+
+    /// <summary>
+    /// Builds the steps for a migrate operation.
+    /// </summary>
+    /// <param name="fresh">Whether to drop the database before applying migrations.</param>
+    /// <param name="seed">Whether to run the administrator seeder afterwards.</param>
+    /// <param name="supportsSeed">Whether the project handles <c>--laranet-seed</c>.</param>
+    /// <returns>The steps, in execution order.</returns>
+    /// <exception cref="CliException">Seeding was requested but the project cannot do it.</exception>
+    public static IReadOnlyList<MigrationStep> Create(
+        bool fresh,
+        bool seed,
+        bool supportsSeed)
+    {
+        var steps = new List<MigrationStep>
+        {
+            new("restore"),
+            new("tool restore"),
+        };
+
+        if (fresh)
+        {
+            steps.Add(new MigrationStep("ef database drop --force"));
+        }
+
+        steps.Add(new MigrationStep("ef database update"));
+
+        if (seed)
+        {
+            if (!supportsSeed)
+            {
+                throw new CliException(
+                    "This project does not support --laranet-seed. " +
+                    "Regenerate it with 'laranet new <name> --force' to enable seeding.");
+            }
+
+            steps.Add(new MigrationStep(
+                "run --no-build -- --laranet-seed",
+                new Dictionary<string, string>
+                {
+                    ["Database__SeedOnStartup"] = "false",
+                }));
+        }
+
+        return steps;
+    }
+}

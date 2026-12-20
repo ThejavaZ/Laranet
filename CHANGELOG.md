@@ -42,6 +42,9 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
   seed password, user-secrets identifier, and pinned `dotnet-ef` version. It resolves
   values from `appsettings.json`, user-secrets, and environment variables, and now
   accepts the current Laranet package line.
+- `laranet migrate`, `laranet migrate:fresh`, and `laranet migrate:fresh --seed` wrap
+  the pinned EF Core tool. Generated projects expose `--laranet-seed` so seeding runs
+  without starting the web server.
 
 ### Changed
 

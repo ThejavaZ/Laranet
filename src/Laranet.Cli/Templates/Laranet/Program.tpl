@@ -23,6 +23,14 @@ builder.Services.AddMemoryCache();
 
 var app = builder.Build();
 
+if (args.Contains("--laranet-seed", StringComparer.Ordinal))
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<AdminSeeder>().RunAsync();
+
+    return;
+}
+
 if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
 {
     using var scope = app.Services.CreateScope();

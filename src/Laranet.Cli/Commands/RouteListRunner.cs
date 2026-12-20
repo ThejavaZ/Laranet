@@ -36,7 +36,7 @@ internal static class RouteListRunner
         TextWriter output)
     {
         var target = Path.GetFullPath(parseResult.GetValue(pathOption) ?? ".");
-        var projectFile = ResolveProject(target);
+        var projectFile = ProjectResolver.Resolve(target);
         var projectDirectory = Path.GetDirectoryName(projectFile)!;
         var entries = new List<RouteListEntry>();
 
@@ -62,46 +62,6 @@ internal static class RouteListRunner
         Print(target, entries, output);
 
         return 0;
-    }
-
-    private static string ResolveProject(string target)
-    {
-        if (File.Exists(target) &&
-            string.Equals(Path.GetExtension(target), ".csproj", StringComparison.OrdinalIgnoreCase))
-        {
-            return target;
-        }
-
-        if (Directory.Exists(target))
-        {
-            var project = Directory
-                .GetFiles(target, "*.csproj", SearchOption.TopDirectoryOnly)
-                .OrderBy(path => path, StringComparer.Ordinal)
-                .FirstOrDefault();
-
-            if (project is not null)
-            {
-                return project;
-            }
-
-            var sourceDirectory = Path.Combine(target, "src");
-
-            if (Directory.Exists(sourceDirectory))
-            {
-                project = Directory
-                    .GetFiles(sourceDirectory, "*.csproj", SearchOption.AllDirectories)
-                    .OrderBy(path => path, StringComparer.Ordinal)
-                    .FirstOrDefault();
-
-                if (project is not null)
-                {
-                    return project;
-                }
-            }
-        }
-
-        throw new CliException(
-            $"No project found in '{target}'. Pass --path with a project directory.");
     }
 
     private static string? FindRouteFile(string projectDirectory, string name)
