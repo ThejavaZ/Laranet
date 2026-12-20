@@ -4,6 +4,45 @@ All notable changes to Laranet will be documented in this file.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.7] - 2026-12-19
+
+### Added
+
+- `laranet new` now defaults to the `laranet` template, a complete application
+  architecture: `Config/` registration, ASP.NET Core Identity with JWT,
+  `ErrorHandlingMiddleware`, EF Core with an initial migration, design-time factory,
+  administrator seeder, OpenAPI/Scalar, rate limiting, CORS, Dockerfile, and CI
+  workflow
+  ([ADR-0018](docs/architecture/decisions/0018-generate-architecture-as-default-template.md)).
+  `minimal-api` remains an explicit `--template` choice.
+- Dynamic `--with` package selection through a catalog of all referenceable Laranet
+  packages, accepting short names, comma-separated lists, repeated options, or full
+  package identifiers.
+- `Laranet.AspNetCore.Validation` supports MVC controllers through
+  `AddLaranetValidation`, in addition to the Minimal API endpoint filter.
+- The `laranet` template references every Laranet package so new packages are picked
+  up from the catalog automatically.
+
+### Changed
+
+- Project templates are declared as descriptors; `ProjectPlanner` is resolved through
+  the generator registry and project files emit explicit versions and
+  `UserSecretsId` where needed.
+- Element templates render through a single `TemplateRenderer`; the CRUD templates
+  are embedded `.tpl` files under `src/Laranet.Cli/Templates/Crud`.
+- Shared CLI command symbols, input resolution, and error handling live in
+  `CommandSymbols`, `InputResolver`, and `CliGuard`; command suggestions come from the
+  registered commands.
+- `verify-templates.sh` packs the Laranet packages under test into a temporary feed and
+  builds every template, including `laranet`, with warnings as errors.
+
+### Fixed
+
+- The soft-delete interceptor refuses a delete when `ApplySoftDeleteQueryFilters` is
+  missing instead of leaving deleted rows visible.
+- The `laranet` template filters both the email index and Identity's `UserNameIndex`
+  with `[IsDeleted] = 0`, so a soft-deleted email can register again.
+
 ## [0.4.6] - 2026-11-16
 
 ### Added
