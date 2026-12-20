@@ -2,9 +2,12 @@
 
 ![Laranet](assets/branding/laranet_horizontal_logo.png)
 
-**A Laravel-inspired toolkit for .NET.**
+**A .NET application framework built on native conventions.**
 
-Laranet brings expressive APIs, developer-friendly abstractions, and elegant patterns to the C# ecosystem.
+Laranet packages stay modular and independently installable. `laranet new` scaffolds a
+complete application architecture so a new project compiles, runs, and is ready to
+extend. It adds conventions, query utilities, integrations, and code generation on top
+of ASP.NET Core, EF Core, and the native .NET lifecycle.
 
 Our goal is simple: make .NET development more productive, expressive, and enjoyable without compromising the principles and strengths of the platform.
 
@@ -21,7 +24,7 @@ Laranet is built around a few core principles:
 - **Native integration:** Embrace the .NET ecosystem rather than reinventing it.
 - **Modularity:** Install only the packages an application needs.
 
-Laranet is a **modular toolkit with framework-like tooling**. It does not replace
+Laranet is a **toolkit by packages, a framework by template**. It does not replace
 ASP.NET Core, EF Core, dependency injection, or the native .NET lifecycle. It adds
 conventions, query utilities, integrations, and code generation on top of them.
 
@@ -32,15 +35,13 @@ conventions, query utilities, integrations, and code generation on top of them.
 | `Laranet.Data` | Provider-neutral `IQueryable` search, sorting, filtering, and pagination. |
 | `Laranet.EntityFrameworkCore` | Asynchronous EF Core pagination and optional conventions. |
 | `Laranet.AspNetCore` | Pagination HTTP headers and Minimal API results. |
-| `Laranet.AspNetCore.Validation` | Optional FluentValidation endpoint filter for Minimal APIs (0.3.0). |
+| `Laranet.AspNetCore.Validation` | FluentValidation integration for Minimal APIs and MVC controllers. |
+| `Laranet.Web` | Laravel-style route facade over native ASP.NET Core endpoint routing. |
 | `Laranet.Cli` | Project creation and code generation. |
-| `Laranet.Admin` | Provider-neutral administrative contracts. |
-| `Laranet.Admin.AspNetCore` | Razor Pages admin integration. |
-| `Laranet.Admin.EntityFrameworkCore` | EF Core admin data adapter. |
-| [`Laranet.Http`](https://www.nuget.org/packages/Laranet.Http/0.4.4) | Typed, cancellation-aware convenience layer with safe retries over `HttpClient` (0.4.4). |
-| `Laranet.Admin` | Experimental provider-neutral admin contracts and prototype. |
+| `Laranet.Admin` | Experimental provider-neutral admin contracts. |
 | `Laranet.Admin.AspNetCore` | Experimental Razor Pages admin integration. |
 | `Laranet.Admin.EntityFrameworkCore` | Experimental EF Core admin data adapter. |
+| [`Laranet.Http`](https://www.nuget.org/packages/Laranet.Http/) | Typed, cancellation-aware convenience layer with safe retries over `HttpClient`. |
 | `Laranet` | Core package, intentionally empty until a shared abstraction is justified. |
 
 ```bash
@@ -48,8 +49,13 @@ dotnet add package Laranet.Data
 dotnet add package Laranet.EntityFrameworkCore
 dotnet add package Laranet.AspNetCore
 dotnet add package Laranet.AspNetCore.Validation
+dotnet add package Laranet.Web
 dotnet tool install --global Laranet.Cli
 ```
+
+The fastest path is `laranet new MyApp`: it creates the full architecture with the
+packages you need already referenced, including the optional ones selected with
+`--with`.
 
 ## Documentation
 
