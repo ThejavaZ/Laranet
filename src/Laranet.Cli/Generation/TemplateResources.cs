@@ -10,6 +10,15 @@ internal static class TemplateResources
     private static readonly Assembly Assembly = typeof(TemplateResources).Assembly;
 
     /// <summary>
+    /// Reads one of the code generator templates.
+    /// </summary>
+    /// <param name="name">The template name, without the extension.</param>
+    /// <returns>The template content, with normalized line endings.</returns>
+    /// <exception cref="InvalidOperationException">The template is not embedded.</exception>
+    public static string Generator(string name) =>
+        Read($"Laranet.Cli.Templates.Generators.{name}.tpl");
+
+    /// <summary>
     /// Reads one of the CRUD templates.
     /// </summary>
     /// <param name="name">The template name, without the extension.</param>

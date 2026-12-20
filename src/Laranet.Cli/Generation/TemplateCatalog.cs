@@ -19,6 +19,10 @@ internal sealed class TemplateCatalog
         [GeneratorKind.Config] = "config.tpl",
         [GeneratorKind.ApiResource] = "apiresource.tpl",
         [GeneratorKind.AdminResource] = "adminresource.tpl",
+        [GeneratorKind.Page] = "page.tpl",
+        [GeneratorKind.View] = "view.tpl",
+        [GeneratorKind.Request] = "request.tpl",
+        [GeneratorKind.RequestValidator] = "requestvalidator.tpl",
     };
 
     private readonly string? directory;

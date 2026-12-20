@@ -15,10 +15,19 @@ internal static class GeneratorRunner
         TextReader input,
         TextWriter output,
         TextWriter error,
-        Func<ParseResult, GenerationSettings?>? settingsFactory = null)
+        Func<ParseResult, GenerationSettings?>? settingsFactory = null,
+        Func<string, string>? nameFactory = null)
     {
         return CliGuard.Run(
-            () => Execute(kind, parseResult, arguments, input, output, error, settingsFactory),
+            () => Execute(
+                kind,
+                parseResult,
+                arguments,
+                input,
+                output,
+                error,
+                settingsFactory,
+                nameFactory),
             error);
     }
 
@@ -29,13 +38,19 @@ internal static class GeneratorRunner
         TextReader input,
         TextWriter output,
         TextWriter error,
-        Func<ParseResult, GenerationSettings?>? settingsFactory)
+        Func<ParseResult, GenerationSettings?>? settingsFactory,
+        Func<string, string>? nameFactory)
     {
         var interaction = parseResult.GetValue(arguments.Interactive)
             ? new ConsoleInteraction(input, output)
             : null;
 
-        var name = InputResolver.ResolveName(parseResult, arguments.Name, interaction);
+        var rawName = parseResult.GetValue(arguments.Name);
+        var name = nameFactory is not null
+            ? interaction is not null && string.IsNullOrWhiteSpace(rawName)
+                ? interaction.AskUntil("Name: ", nameFactory)
+                : nameFactory(rawName ?? string.Empty)
+            : InputResolver.ResolveName(parseResult, arguments.Name, interaction);
         var outputDirectory = Path.GetFullPath(
             parseResult.GetValue(arguments.Output) ?? ".");
 

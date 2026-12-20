@@ -97,6 +97,18 @@ laranet make:command CreateOrder --with-handler
 laranet make:query FindOrder --mediator mediatr
 ```
 
+Razor and request generation:
+
+```bash
+laranet make:page Products/Index
+laranet make:view Shared/Empty
+laranet make:request StoreProduct --fields "Name:string,Email:string,Price:decimal"
+```
+
+Pages are routed from their path (`/Products/Index`) because the templates map Razor
+Pages in `Routes/Web.cs`. Requests generate a DTO plus a validator that runs through
+`Laranet.AspNetCore.Validation` when the project uses MVC controllers.
+
 | Command | Output |
 | --- | --- |
 | `make:model <name>` | `Models/<Name>.cs` |
@@ -107,6 +119,9 @@ laranet make:query FindOrder --mediator mediatr
 | `make:resource <name>` | API resource view model with `FromEntity` |
 | `make:crud <entity>` | Entity, DTOs, and CRUD endpoints |
 | `make:repository <name>` | Optional `Repositories/<Name>Repository.cs` scaffold |
+| `make:page <path>` | `Pages/<Path>.cshtml`, with a route derived from the path |
+| `make:view <path>` | `Views/<Path>.cshtml` |
+| `make:request <name>` | `App/Http/Requests/<Name>Request.cs` and its FluentValidation validator |
 | `make:command <name>` | `Commands/<Name>Command.cs`, optionally a handler |
 | `make:query <name>` | `Queries/<Name>Query.cs`, optionally a handler |
 | `make:handler <name>` | `Handlers/<Name>Handler.cs` for a command or query |

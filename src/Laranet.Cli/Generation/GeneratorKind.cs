@@ -19,4 +19,8 @@ internal enum GeneratorKind
     ApiResource,
     AdminResource,
     Project,
+    Page,
+    View,
+    Request,
+    RequestValidator,
 }

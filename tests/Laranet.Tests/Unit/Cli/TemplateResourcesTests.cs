@@ -33,6 +33,19 @@ public class TemplateResourcesTests
     }
 
     [Theory]
+    [InlineData("page", "@page")]
+    [InlineData("view", "{{ViewName}}")]
+    [InlineData("request", "{{Properties}}")]
+    [InlineData("requestvalidator", "{{Rules}}")]
+    public void Generator_ShouldLoadEmbeddedTemplate(string name, string token)
+    {
+        var content = TemplateResources.Generator(name);
+
+        Assert.Contains(token, content, StringComparison.Ordinal);
+        Assert.DoesNotContain("\r", content, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("sqlite")]
     [InlineData("sqlserver")]
     [InlineData("postgres")]

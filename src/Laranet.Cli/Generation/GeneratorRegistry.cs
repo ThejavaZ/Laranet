@@ -22,6 +22,10 @@ internal static class GeneratorRegistry
             [GeneratorKind.ApiResource] = new ApiResourceGenerator(),
             [GeneratorKind.AdminResource] = new AdminResourceGenerator(string.Empty),
             [GeneratorKind.Project] = new ProjectPlanner(),
+            [GeneratorKind.Page] = new PageGenerator(),
+            [GeneratorKind.View] = new ViewGenerator(),
+            [GeneratorKind.Request] = new RequestGenerator(),
+            [GeneratorKind.RequestValidator] = new RequestGenerator(),
         };
 
     /// <summary>

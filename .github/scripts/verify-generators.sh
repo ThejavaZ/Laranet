@@ -25,6 +25,17 @@ if [[ -z "$efcore_version" ]]; then
   exit 1
 fi
 
+fluentvalidation_version="$(
+  sed -n \
+    's/.*<PackageVersion Include="FluentValidation" Version="\([^"]*\)".*/\1/p' \
+    "$repository_root/Directory.Packages.props"
+)"
+
+if [[ -z "$fluentvalidation_version" ]]; then
+  echo "Could not determine the FluentValidation version." >&2
+  exit 1
+fi
+
 create_project() {
   local directory="$1"
 
@@ -39,11 +50,13 @@ create_project() {
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="__EFCORE_VERSION__" />
+    <PackageReference Include="FluentValidation" Version="__FLUENTVALIDATION_VERSION__" />
   </ItemGroup>
 </Project>
 EOF
 
   sed -i "s/__EFCORE_VERSION__/$efcore_version/" "$directory/App.csproj"
+  sed -i "s/__FLUENTVALIDATION_VERSION__/$fluentvalidation_version/" "$directory/App.csproj"
 
   cat > "$directory/Program.cs" <<'EOF'
 var builder = WebApplication.CreateBuilder(args);
@@ -160,6 +173,18 @@ generate "$basic" make:middleware Widget
 generate "$basic" make:repository Widget
 generate "$basic" make:config WidgetOptions
 build "$basic" "model, service, controller, middleware, repository, config"
+
+# --- Web generators -----------------------------------------------------------
+
+web="$work_directory/web"
+create_project "$web"
+generate "$web" make:page Products/Index
+generate "$web" make:view Shared/Empty
+generate "$web" make:request StoreProduct \
+  --fields "Name:string,Email:string,Price:decimal"
+build "$web" "make:page, make:view, make:request"
+
+diagnose "route:list" route:list --path "$web"
 
 # --- API resource, introspected from the generated model ----------------------
 

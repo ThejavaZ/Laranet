@@ -53,6 +53,26 @@ internal static class MakeCommands
             error,
             input);
 
+        yield return Create(
+            "make:page",
+            "Generates a Razor page with a route derived from its path.",
+            GeneratorKind.Page,
+            output,
+            error,
+            input,
+            RouteNameParser.NormalizePath);
+
+        yield return Create(
+            "make:view",
+            "Generates a Razor view.",
+            GeneratorKind.View,
+            output,
+            error,
+            input,
+            RouteNameParser.NormalizePath);
+
+        yield return CreateRequest(output, error, input);
+
         yield return ApiResourceCommand.Create(output, error, input);
 
         yield return CrudCommand.Create(output, error, input);
@@ -87,7 +107,8 @@ internal static class MakeCommands
         GeneratorKind kind,
         TextWriter output,
         TextWriter error,
-        TextReader input)
+        TextReader input,
+        Func<string, string>? nameFactory = null)
     {
         var arguments = new GeneratorArguments(
             CommandSymbols.Name("The name of the type to generate."),
@@ -107,7 +128,48 @@ internal static class MakeCommands
                 arguments,
                 input,
                 output,
-                error));
+                error,
+                nameFactory: nameFactory));
+
+        return command;
+    }
+
+    private static Command CreateRequest(
+        TextWriter output,
+        TextWriter error,
+        TextReader input)
+    {
+        var arguments = new GeneratorArguments(
+            CommandSymbols.Name("The request name."),
+            CommandSymbols.Output(),
+            CommandSymbols.Namespace(),
+            CommandSymbols.Force(),
+            CommandSymbols.DryRun(),
+            CommandSymbols.Flat(),
+            CommandSymbols.Interactive());
+        var fields = new Option<string?>("--fields")
+        {
+            Description =
+                "The request fields as Name:type pairs separated by commas. " +
+                "Defaults to Name:string.",
+        };
+
+        var command = CommandSymbols.CreateGeneratorCommand(
+            "make:request",
+            "Generates a request DTO and its FluentValidation validator.",
+            arguments);
+
+        command.Options.Add(fields);
+
+        command.SetAction(parseResult => GeneratorRunner.Run(
+            GeneratorKind.Request,
+            parseResult,
+            arguments,
+            input,
+            output,
+            error,
+            parse => new GenerationSettings(
+                Fields: CrudFieldParser.Parse(parse.GetValue(fields)))));
 
         return command;
     }

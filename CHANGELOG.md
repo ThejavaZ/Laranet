@@ -35,6 +35,9 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - `Laranet.Web` declares ASP.NET Core endpoints with a Laravel-style `Route` facade.
 - `laranet route:list` prints the routes declared in `Routes/Web.cs` and
   `Routes/Api.cs`, with `--json` support, without building or starting the app.
+- `make:page`, `make:view`, and `make:request` generate Razor pages/views and request
+  DTOs with FluentValidation validators; the templates map Razor Pages so generated
+  pages are routable from their path.
 
 ### Changed
 

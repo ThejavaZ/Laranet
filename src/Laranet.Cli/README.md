@@ -256,6 +256,9 @@ other properties that require human judgment.
 | `laranet make:resource <name>` | An API resource view model with `FromEntity` |
 | `laranet make:crud <entity>` | An entity, DTOs, and CRUD endpoints |
 | `laranet make:repository <name>` | An optional repository scaffold in `Repositories/` |
+| `laranet make:page <path>` | A Razor page in `Pages/`, with a route derived from the path |
+| `laranet make:view <path>` | A standalone Razor view in `Views/` |
+| `laranet make:request <name>` | A request DTO and its FluentValidation validator |
 | `laranet make:command <name>` | A command record, optionally with a handler |
 | `laranet make:query <name>` | A query record, optionally with a handler |
 | `laranet make:handler <name>` | A handler for an existing command or query |

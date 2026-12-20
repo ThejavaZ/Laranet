@@ -18,6 +18,7 @@ builder.Services.AddUploadConfiguration();
 builder.Services.AddValidationConfiguration();
 builder.Services.AddApplicationServices();
 builder.Services.AddControllersWithViews();
+builder.Services.AddRazorPages();
 builder.Services.AddMemoryCache();
 
 var app = builder.Build();

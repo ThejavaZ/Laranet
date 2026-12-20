@@ -13,6 +13,7 @@ public static class Web
         endpoints.MapControllerRoute(
             name: "web",
             pattern: "{controller=Home}/{action=Welcome}/{id?}");
+        endpoints.MapRazorPages();
 
         return endpoints;
     }
