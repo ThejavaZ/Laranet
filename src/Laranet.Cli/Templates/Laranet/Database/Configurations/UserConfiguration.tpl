@@ -22,19 +22,17 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasIndex(user => user.UUID)
             .IsUnique();
 
-        // The filter is SQL Server syntax; PostgreSQL uses a partial index
-        // ("IsDeleted" = false) and MySQL needs a generated column or a composite key.
+        // Only active rows take part in the uniqueness rules. A soft-deleted row keeps
+        // its email and normalized username, so without the filter the address could
+        // never be registered again.
         builder.HasIndex(user => user.Email)
             .IsUnique()
-            .HasFilter("[IsDeleted] = 0");
+            .HasFilter("{{SoftDeleteFilter}}");
 
-        // Identity makes NormalizedUserName unique without a filter, so a
-        // soft-deleted account would keep its address occupied forever. Override that
-        // index with the same filter.
         builder.HasIndex(user => user.NormalizedUserName)
             .HasDatabaseName("UserNameIndex")
             .IsUnique()
-            .HasFilter("[IsDeleted] = 0");
+            .HasFilter("{{SoftDeleteFilter}}");
 
         builder.Property(user => user.Name)
             .HasMaxLength(100);

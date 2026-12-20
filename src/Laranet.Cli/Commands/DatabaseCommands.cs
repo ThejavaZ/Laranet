@@ -28,7 +28,7 @@ internal static class DatabaseCommands
             CommandSymbols.Namespace(),
             new Option<string>("--provider")
             {
-                Description = "The provider: sqlserver (default), postgres, mysql, or sqlite.",
+                Description = "The provider: sqlserver (default), postgres, mysql, mariadb, or sqlite.",
                 DefaultValueFactory = _ => "sqlserver",
             },
             new Option<string?>("--entities")
@@ -123,9 +123,10 @@ internal static class DatabaseCommands
             "sqlserver" => DatabaseProvider.SqlServer,
             "postgres" => DatabaseProvider.Postgres,
             "mysql" => DatabaseProvider.MySql,
+            "mariadb" => DatabaseProvider.MariaDb,
             "sqlite" => DatabaseProvider.Sqlite,
             _ => throw new CliException(
-                "The provider must be one of: sqlserver, postgres, mysql, sqlite."),
+                "The provider must be one of: sqlserver, postgres, mysql, mariadb, sqlite."),
         };
     }
 

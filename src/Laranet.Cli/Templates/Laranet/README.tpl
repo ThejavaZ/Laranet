@@ -4,10 +4,12 @@ Project generated with [Laranet](https://github.com/TheJavaZ/Laranet).
 
 ## Configuration
 
+Database provider: `{{DatabaseProviderName}}`.
+
 Secrets are never committed. Set them with user-secrets in development:
 
 ```bash
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database={{RootNamespace}};User Id=sa;Password=<password>;TrustServerCertificate=True;Encrypt=True"
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "{{ConnectionStringExample}}"
 dotnet user-secrets set "Auth:Secret" "<at least 32 characters>"
 dotnet user-secrets set "Seed:AdminPassword" "<administrator password>"
 ```

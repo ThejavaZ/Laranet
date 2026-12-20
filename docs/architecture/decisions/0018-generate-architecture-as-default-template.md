@@ -83,7 +83,7 @@ before it became a rule.
 | The template is named `laranet` and is the default | `laranet new <name>` scaffolds the full architecture; `minimal-api` remains an explicit `--template` choice. |
 | Domain code ships as `STUB — replace` examples | The template owns the framework layer; the example user surface and base types are marked for replacement instead of pretending to be a domain. |
 | `--with` resolves packages through a catalog | A fixed set of boolean flags does not scale past the original three packages; names or full Laranet package identifiers are accepted. |
-| SQL Server is the default provider | The first shipped version targets SQL Server; MySQL, PostgreSQL, and MariaDB are added as provider options afterwards. |
+| SQLite is the default provider | A generated project runs without a server and keeps its file under `Database/`. SQL Server, PostgreSQL, MySQL, and MariaDB are selectable with `--database`; each ships its own provider package and migration. MySQL and MariaDB use nullable active-row columns because they lack partial indexes. |
 | Dockerfile and CI workflow included | A generated project is runnable and checked in the same step it is created. |
 
 ### Not part of this decision

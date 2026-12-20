@@ -5,9 +5,11 @@ namespace Laranet.Cli.Generation;
 /// </summary>
 /// <param name="Path">The path relative to the project or layer directory.</param>
 /// <param name="Content">Builds the file content from the generation values.</param>
+/// <param name="Include">Optional predicate selecting when the file is generated.</param>
 internal sealed record ProjectFileDefinition(
     string Path,
-    Func<ProjectGenerationValues, string> Content);
+    Func<ProjectGenerationValues, string> Content,
+    Func<ProjectGenerationValues, bool>? Include = null);
 
 /// <summary>
 /// A package reference emitted in a generated project file.
@@ -30,10 +32,12 @@ internal sealed record ProjectPackage(
 /// <param name="ProjectName">The project folder name.</param>
 /// <param name="RootNamespace">The root namespace of the application.</param>
 /// <param name="Layer">The layer, for multi-project templates.</param>
+/// <param name="Database">The database provider used by the generated project.</param>
 internal sealed record ProjectGenerationValues(
     string ProjectName,
     string RootNamespace,
-    ProjectLayer? Layer = null);
+    ProjectLayer? Layer = null,
+    DatabaseProvider Database = DatabaseProvider.Sqlite);
 
 /// <summary>
 /// One project in a multi-project template, declared once and built per application.
@@ -112,6 +116,11 @@ internal sealed record ProjectTemplateDefinition(
     public bool OwnsProjectShell { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the generated project uses a database provider.
+    /// </summary>
+    public bool UsesDatabase { get; init; }
+
+    /// <summary>
     /// Gets the folder suffix of the runnable host, when there is one.
     /// </summary>
     public string? HostFolderSuffix => Layers
@@ -187,22 +196,28 @@ internal static class ProjectTemplateCatalog
                         "App/Services/Interfaces/IUserService"),
                     LaranetFile("App/Services/UserService.cs", "App/Services/UserService"),
                     LaranetFile("Database/DbContexts/AppDbContext.cs", "Database/DbContexts/AppDbContext"),
-                    LaranetFile(
-                        "Database/Configurations/UserConfiguration.cs",
-                        "Database/Configurations/UserConfiguration"),
+                    LaranetUserConfigurationFile(),
                     LaranetFile(
                         "Database/Factories/AppDbContextFactory.cs",
                         "Database/Factories/AppDbContextFactory"),
                     LaranetFile("Database/Seeders/AdminSeeder.cs", "Database/Seeders/AdminSeeder"),
                     LaranetFile(
+                        "Database/MariaDbHistoryRepository.cs",
+                        "Database/MariaDbHistoryRepository",
+                        include: values => values.Database == DatabaseProvider.MariaDb),
+                    LaranetFile(
+                        "Database/UserActiveColumnsInterceptor.cs",
+                        "Database/UserActiveColumnsInterceptor",
+                        include: values => values.Database is DatabaseProvider.MySql or DatabaseProvider.MariaDb),
+                    LaranetMigrationFile(
                         "Database/Migrations/20261219215945_InitialCreate.cs",
-                        "Database/Migrations/InitialCreate"),
-                    LaranetFile(
+                        "InitialCreate"),
+                    LaranetMigrationFile(
                         "Database/Migrations/20261219215945_InitialCreate.Designer.cs",
-                        "Database/Migrations/InitialCreate.Designer"),
-                    LaranetFile(
+                        "InitialCreate.Designer"),
+                    LaranetMigrationFile(
                         "Database/Migrations/AppDbContextModelSnapshot.cs",
-                        "Database/Migrations/AppDbContextModelSnapshot"),
+                        "AppDbContextModelSnapshot"),
                     LaranetFile("appsettings.json", "appsettings"),
                     LaranetFile("appsettings.Development.json", "appsettings.Development"),
                     LaranetFile("Properties/launchSettings.json", "launchSettings"),
@@ -228,7 +243,6 @@ internal static class ProjectTemplateCatalog
                         "10.0.16",
                         IncludeAssets: "runtime; build; native; contentfiles; analyzers; buildtransitive",
                         PrivateAssets: "all"),
-                    new ProjectPackage("Microsoft.EntityFrameworkCore.SqlServer", "10.0.16"),
                     new ProjectPackage("Microsoft.OpenApi", "2.13.1"),
                     new ProjectPackage("Scalar.AspNetCore", "3.5.2"),
                     new ProjectPackage("Microsoft.Bcl.Cryptography", "10.0.16"),
@@ -236,6 +250,7 @@ internal static class ProjectTemplateCatalog
                 ],
                 UsesUserSecrets = true,
                 OwnsProjectShell = true,
+                UsesDatabase = true,
             },
             [ProjectTemplate.MinimalApi] = new(
                 ProjectTemplate.MinimalApi,
@@ -388,19 +403,87 @@ internal static class ProjectTemplateCatalog
             $"'{value}' is not a known template. Use {string.Join(", ", Names)}.");
     }
 
-    private static ProjectFileDefinition LaranetFile(string path, string template)
+    private static ProjectFileDefinition LaranetFile(
+        string path,
+        string template,
+        Func<ProjectGenerationValues, bool>? include = null)
     {
         var content = TemplateResources.Laranet(template);
 
         return new ProjectFileDefinition(
             path,
-            values => TemplateRenderer.Render(
-                content,
-                new Dictionary<string, string>
-                {
-                    ["RootNamespace"] = values.RootNamespace,
-                    ["ProjectName"] = values.ProjectName,
-                }));
+            values => TemplateRenderer.Render(content, LaranetTokens(values)),
+            include);
+    }
+
+    private static ProjectFileDefinition LaranetUserConfigurationFile()
+    {
+        var filtered = TemplateResources.Laranet("Database/Configurations/UserConfiguration");
+        var computed = TemplateResources.Laranet(
+            "Database/Configurations/UserConfigurationComputed");
+
+        return new ProjectFileDefinition(
+            "Database/Configurations/UserConfiguration.cs",
+            values =>
+            {
+                var provider = DatabaseProviderCatalog.Resolve(values.Database);
+                var content = provider.UsesComputedActiveColumns ? computed : filtered;
+
+                return TemplateRenderer.Render(content, LaranetTokens(values));
+            });
+    }
+
+    private static ProjectFileDefinition LaranetMigrationFile(string path, string template)
+    {
+        return new ProjectFileDefinition(
+            path,
+            values =>
+            {
+                var provider = DatabaseProviderCatalog.Resolve(values.Database);
+                var content = TemplateResources.Laranet(
+                    $"Database/Migrations/{provider.MigrationVariant}/{template}");
+
+                return TemplateRenderer.Render(content, LaranetTokens(values));
+            });
+    }
+
+    private static IReadOnlyDictionary<string, string> LaranetTokens(
+        ProjectGenerationValues values)
+    {
+        var provider = DatabaseProviderCatalog.Resolve(values.Database);
+
+        return new Dictionary<string, string>
+        {
+            ["RootNamespace"] = values.RootNamespace,
+            ["ProjectName"] = values.ProjectName,
+            ["DatabaseProviderName"] = provider.Name,
+            ["DatabaseUseCall"] = provider.UseCall,
+            ["DefaultConnectionString"] = DatabaseProviderCatalog.DefaultConnectionString(
+                values.Database,
+                values.ProjectName),
+            ["ConnectionStringExample"] = DatabaseProviderCatalog.ConnectionExample(
+                values.Database,
+                values.ProjectName),
+            ["SoftDeleteFilter"] = provider.FilteredIndexFilter,
+            ["EnsureDatabaseDirectory"] = provider.EnsuresDatabaseDirectory
+                ? "        // SQLite creates the file but not the directory; keep it under Database/.\n" +
+                  "        Directory.CreateDirectory(Path.Combine(environment.ContentRootPath, \"Database\"));"
+                : string.Empty,
+            ["HistoryRepositoryUsings"] = values.Database switch
+            {
+                DatabaseProvider.MariaDb =>
+                    $"\nusing {values.RootNamespace}.Database;\nusing Microsoft.EntityFrameworkCore.Migrations;",
+                DatabaseProvider.MySql =>
+                    $"\nusing {values.RootNamespace}.Database;",
+                _ => string.Empty,
+            },
+            ["HistoryRepositoryOverride"] = values.Database == DatabaseProvider.MariaDb
+                ? "\n                .ReplaceService<IHistoryRepository, MariaDbHistoryRepository>()"
+                : string.Empty,
+            ["ActiveColumnsInterceptor"] = values.Database is DatabaseProvider.MySql or DatabaseProvider.MariaDb
+                ? "\n                .AddInterceptors(new UserActiveColumnsInterceptor())"
+                : string.Empty,
+        };
     }
 
     private static IReadOnlyList<ProjectLayerDefinition> BuildLayers(bool hexagonal)

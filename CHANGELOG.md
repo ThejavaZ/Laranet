@@ -22,6 +22,13 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
   `AddLaranetValidation`, in addition to the Minimal API endpoint filter.
 - The `laranet` template references every Laranet package so new packages are picked
   up from the catalog automatically.
+- `laranet new --database` selects `sqlite` (default), `sqlserver`, `postgres`,
+  `mysql`, or `mariadb`. SQLite writes its file to `Database/<name>.db` and needs no
+  connection string; every provider ships its own EF Core package, migration, and
+  connection string example.
+- The `laranet` template filters the email and `UserNameIndex` unique indexes per
+  provider so a soft-deleted address can register again; MySQL and MariaDB use
+  nullable active-row columns maintained by a `SaveChangesInterceptor`.
 
 ### Changed
 
@@ -42,6 +49,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
   missing instead of leaving deleted rows visible.
 - The `laranet` template filters both the email index and Identity's `UserNameIndex`
   with `[IsDeleted] = 0`, so a soft-deleted email can register again.
+- The MariaDB template replaces the provider's migration history repository because
+  its `GET_LOCK` call uses a negative timeout that MariaDB rejects.
 
 ## [0.4.6] - 2026-11-16
 

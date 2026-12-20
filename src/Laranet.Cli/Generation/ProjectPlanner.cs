@@ -20,7 +20,8 @@ internal sealed class ProjectPlanner : IGenerator
             settings.Template,
             settings.Layout,
             settings.IncludeSolution,
-            settings.Packages);
+            settings.Packages,
+            settings.Database);
     }
 
     /// <summary>
@@ -33,6 +34,7 @@ internal sealed class ProjectPlanner : IGenerator
     /// <param name="layout">The directory structure to use.</param>
     /// <param name="includeSolution">Whether to create a solution in the project layout.</param>
     /// <param name="packages">The Laranet packages to reference.</param>
+    /// <param name="database">The database provider used by the generated project.</param>
     /// <returns>The generation plan.</returns>
     private static GenerationPlan Create(
         string projectName,
@@ -41,7 +43,8 @@ internal sealed class ProjectPlanner : IGenerator
         ProjectTemplate template,
         ProjectLayout layout,
         bool includeSolution,
-        IReadOnlyList<string> packages)
+        IReadOnlyList<string> packages,
+        DatabaseProvider database)
     {
         return ProjectTemplates.IsMultiProject(template)
             ? CreateMultiProject(
@@ -57,7 +60,8 @@ internal sealed class ProjectPlanner : IGenerator
                 template,
                 layout,
                 includeSolution,
-                packages);
+                packages,
+                database);
     }
 
     private static GenerationPlan CreateSingleProject(
@@ -67,7 +71,8 @@ internal sealed class ProjectPlanner : IGenerator
         ProjectTemplate template,
         ProjectLayout layout,
         bool includeSolution,
-        IReadOnlyList<string> packages)
+        IReadOnlyList<string> packages,
+        DatabaseProvider database)
     {
         var isRepository = layout == ProjectLayout.Repository;
         var sourceDirectory = isRepository
@@ -82,13 +87,19 @@ internal sealed class ProjectPlanner : IGenerator
         {
             new(
                 Path.Combine(sourceDirectory, $"{projectName}.csproj"),
-                ProjectTemplates.ProjectFile(template, projectName, rootNamespace, packages)),
+                ProjectTemplates.ProjectFile(
+                    template,
+                    projectName,
+                    rootNamespace,
+                    packages,
+                    database)),
         };
 
         foreach (var (relativePath, content) in ProjectTemplates.SingleProjectContents(
             template,
             projectName,
-            rootNamespace))
+            rootNamespace,
+            database))
         {
             files.Add(new GeneratedFile(
                 Path.Combine(sourceDirectory, relativePath),
@@ -104,7 +115,10 @@ internal sealed class ProjectPlanner : IGenerator
 
         files.Add(new GeneratedFile(
             Path.Combine(projectDirectory, ".gitignore"),
-            ProjectTemplates.GitIgnore()));
+            ProjectTemplates.GitIgnore(
+                definition.UsesDatabase && database == DatabaseProvider.Sqlite
+                    ? ["Database/*.db*"]
+                    : null)));
 
         if (template != ProjectTemplate.Console && !definition.OwnsProjectShell)
         {

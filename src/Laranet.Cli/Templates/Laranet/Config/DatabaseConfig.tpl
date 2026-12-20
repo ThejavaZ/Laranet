@@ -1,6 +1,6 @@
 using {{RootNamespace}}.DbContexts;
 using Laranet.EntityFrameworkCore.Extensions;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;{{HistoryRepositoryUsings}}
 
 namespace {{RootNamespace}}.Config;
 
@@ -21,7 +21,8 @@ public static class DatabaseConfiguration
     /// </remarks>
     public static IServiceCollection AddDatabaseConfiguration(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IHostEnvironment environment)
     {
         var connectionString = configuration.GetConnectionString("DefaultConnection");
 
@@ -32,12 +33,11 @@ public static class DatabaseConfiguration
                 "run 'dotnet user-secrets set \"ConnectionStrings:DefaultConnection\" \"<value>\"'.");
         }
 
+{{EnsureDatabaseDirectory}}
         services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(
-                connectionString,
-                sql => sql.EnableRetryOnFailure())
+            options.{{DatabaseUseCall}}{{HistoryRepositoryOverride}}
                 .AddLaranetAuditing()
-                .AddLaranetSoftDelete());
+                .AddLaranetSoftDelete(){{ActiveColumnsInterceptor}});
 
         return services;
     }

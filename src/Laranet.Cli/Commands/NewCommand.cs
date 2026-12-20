@@ -26,6 +26,11 @@ internal static class NewCommand
             {
                 Description = "The project layout: project (default) or repository.",
             },
+            new Option<string?>("--database", "-d")
+            {
+                Description =
+                    "The database provider: sqlite (default), sqlserver, postgres, mysql, or mariadb.",
+            },
             new Option<bool>("--sln")
             {
                 Description = "Creates a solution file in the project layout.",
@@ -49,6 +54,7 @@ internal static class NewCommand
         command.Options.Add(arguments.Namespace);
         command.Options.Add(arguments.Template);
         command.Options.Add(arguments.Layout);
+        command.Options.Add(arguments.Database);
         command.Options.Add(arguments.Sln);
         command.Options.Add(arguments.With);
         command.Options.Add(arguments.Force);

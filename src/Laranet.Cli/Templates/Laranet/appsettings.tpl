@@ -5,7 +5,7 @@
   },
 
   "ConnectionStrings": {
-    "DefaultConnection": ""
+    "DefaultConnection": "{{DefaultConnectionString}}"
   },
 
   "Database": {

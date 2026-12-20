@@ -27,6 +27,10 @@ Translation and execution are always delegated to the underlying provider.
 operators and should translate, but the project has not validated them against the
 provider. Do not treat this status as a compatibility guarantee.
 
+The `laranet` project template supports all five verified providers: SQLite is the
+default, and `laranet new --database sqlserver|postgres|mysql|mariadb` generates the
+provider's EF Core package, connection string example, and migration.
+
 ## What Is Verified
 
 The integration test suite runs against SQLite through Entity Framework Core and

@@ -95,7 +95,7 @@ public class LaranetTemplateTests
     {
         using var directory = new TemporaryDirectory();
 
-        Run("new", "shop-api", "--output", directory.Root);
+        Run("new", "shop-api", "--database", "sqlserver", "--output", directory.Root);
 
         var project = directory.GetPath("shop-api");
         var configuration = File.ReadAllText(
@@ -165,7 +165,7 @@ public class LaranetTemplateTests
         var project = File.ReadAllText(directory.GetPath("shop-api", "shop-api.csproj"));
 
         Assert.Contains("<UserSecretsId>", project);
-        Assert.Contains("Include=\"Microsoft.EntityFrameworkCore.SqlServer\" Version=\"10.0.16\"", project);
+        Assert.Contains("Include=\"Microsoft.EntityFrameworkCore.Sqlite\" Version=\"10.0.16\"", project);
         Assert.Contains("<PrivateAssets>all</PrivateAssets>", project);
 
         foreach (var package in PackageCatalog.All)
@@ -175,6 +175,117 @@ public class LaranetTemplateTests
 
             Assert.True(count == 1, $"Expected one reference for {package}, found {count}.");
         }
+    }
+
+    [Fact]
+    public void New_ShouldUseSqliteByDefault()
+    {
+        using var directory = new TemporaryDirectory();
+
+        Run("new", "shop-api", "--output", directory.Root);
+
+        var project = directory.GetPath("shop-api");
+        var settings = File.ReadAllText(Path.Combine(project, "appsettings.json"));
+        var databaseConfig = File.ReadAllText(
+            Path.Combine(project, "Config", "DatabaseConfig.cs"));
+        var gitIgnore = File.ReadAllText(Path.Combine(project, ".gitignore"));
+
+        Assert.Contains(
+            "\"DefaultConnection\": \"Data Source=Database/shop-api.db\"",
+            settings);
+        Assert.Contains("UseSqlite(connectionString)", databaseConfig);
+        Assert.Contains(
+            "Directory.CreateDirectory(Path.Combine(environment.ContentRootPath, \"Database\"))",
+            databaseConfig);
+        Assert.Contains("Database/*.db*", gitIgnore);
+    }
+
+    [Theory]
+    [InlineData("sqlite", "Microsoft.EntityFrameworkCore.Sqlite", "UseSqlite", "\\\"IsDeleted\\\" = 0")]
+    [InlineData("sqlserver", "Microsoft.EntityFrameworkCore.SqlServer", "UseSqlServer", "[IsDeleted] = 0")]
+    [InlineData("postgres", "Npgsql.EntityFrameworkCore.PostgreSQL", "UseNpgsql", "\\\"IsDeleted\\\" = false")]
+    [InlineData("postgresql", "Npgsql.EntityFrameworkCore.PostgreSQL", "UseNpgsql", "\\\"IsDeleted\\\" = false")]
+    [InlineData("psql", "Npgsql.EntityFrameworkCore.PostgreSQL", "UseNpgsql", "\\\"IsDeleted\\\" = false")]
+    [InlineData("mysql", "MySql.EntityFrameworkCore", "UseMySQL", "HasIndex(\"ActiveEmail\")")]
+    [InlineData("mariadb", "MySql.EntityFrameworkCore", "UseMySQL", "HasIndex(\"ActiveEmail\")")]
+    public void New_ShouldSelectDatabaseProvider(
+        string database,
+        string expectedPackage,
+        string expectedUseCall,
+        string expectedFilter)
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            "new",
+            "shop-api",
+            "--database",
+            database,
+            "--output",
+            directory.Root);
+
+        Assert.Equal(0, result.ExitCode);
+
+        var project = directory.GetPath("shop-api");
+        var projectFile = File.ReadAllText(Path.Combine(project, "shop-api.csproj"));
+        var databaseConfig = File.ReadAllText(
+            Path.Combine(project, "Config", "DatabaseConfig.cs"));
+        var configuration = File.ReadAllText(
+            Path.Combine(project, "Database", "Configurations", "UserConfiguration.cs"));
+        var settings = File.ReadAllText(Path.Combine(project, "appsettings.json"));
+        var migration = File.ReadAllText(
+            Directory.GetFiles(
+                Path.Combine(project, "Database", "Migrations"),
+                "*_InitialCreate.cs").Single());
+
+        Assert.Contains($"Include=\"{expectedPackage}\"", projectFile);
+        Assert.Contains($"{expectedUseCall}(connectionString", databaseConfig);
+        Assert.Contains(expectedFilter, configuration);
+        Assert.Contains("name: \"AspNetUsers\"", migration);
+
+        if (database is "mysql" or "mariadb")
+        {
+            Assert.Contains("ActiveEmail", migration);
+            Assert.DoesNotContain("computedColumnSql", migration);
+        }
+        else
+        {
+            Assert.Contains(expectedFilter, migration);
+        }
+
+        Assert.Equal(
+            database == "mariadb",
+            File.Exists(Path.Combine(project, "Database", "MariaDbHistoryRepository.cs")));
+        Assert.Equal(
+            database is "mysql" or "mariadb",
+            File.Exists(Path.Combine(project, "Database", "UserActiveColumnsInterceptor.cs")));
+
+        if (database == "sqlite")
+        {
+            Assert.Contains("Data Source=Database/shop-api.db", settings);
+        }
+        else
+        {
+            Assert.Contains("\"DefaultConnection\": \"\"", settings);
+            Assert.DoesNotContain("Database/*.db*", File.ReadAllText(Path.Combine(project, ".gitignore")));
+        }
+    }
+
+    [Fact]
+    public void New_ShouldRejectUnknownDatabaseProvider()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            "new",
+            "shop-api",
+            "--database",
+            "oracle",
+            "--output",
+            directory.Root);
+
+        Assert.NotEqual(0, result.ExitCode);
+        Assert.Contains("not a known database provider", result.Error);
     }
 
     private static CommandResult Run(params string[] args)

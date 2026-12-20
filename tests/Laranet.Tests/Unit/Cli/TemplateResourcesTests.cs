@@ -31,4 +31,47 @@ public class TemplateResourcesTests
 
         Assert.Contains("DoesNotExist", exception.Message, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("sqlite")]
+    [InlineData("sqlserver")]
+    [InlineData("postgres")]
+    [InlineData("mysql")]
+    public void Laranet_ShouldLoadMigrationTemplates(string variant)
+    {
+        foreach (var name in new[]
+        {
+            "InitialCreate",
+            "InitialCreate.Designer",
+            "AppDbContextModelSnapshot",
+        })
+        {
+            var content = TemplateResources.Laranet(
+                $"Database/Migrations/{variant}/{name}");
+
+            Assert.Contains("{{RootNamespace}}", content, StringComparison.Ordinal);
+            Assert.DoesNotContain("\r", content, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void Laranet_ShouldLoadProviderTemplates()
+    {
+        Assert.Contains(
+            "{{SoftDeleteFilter}}",
+            TemplateResources.Laranet("Database/Configurations/UserConfiguration"),
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "ActiveEmail",
+            TemplateResources.Laranet("Database/Configurations/UserConfigurationComputed"),
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "GET_LOCK",
+            TemplateResources.Laranet("Database/MariaDbHistoryRepository"),
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "ActiveEmail",
+            TemplateResources.Laranet("Database/UserActiveColumnsInterceptor"),
+            StringComparison.Ordinal);
+    }
 }

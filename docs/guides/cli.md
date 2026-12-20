@@ -49,6 +49,21 @@ already set in the project file) and ships a pinned local `dotnet-ef` tool plus
 migration, and run commands. Files marked `STUB — replace` are examples for your
 domain.
 
+SQLite is the default database and writes its file to `Database/<name>.db`. Select
+another provider with `--database`:
+
+```bash
+laranet new shop-api --database sqlserver
+laranet new shop-api --database postgres
+laranet new shop-api --database mysql
+laranet new shop-api --database mariadb
+```
+
+The generated project references the matching EF Core provider, ships a migration
+for that engine, and documents its connection string. SQLite needs no connection
+string; the other providers expect one through user-secrets or
+`ConnectionStrings__DefaultConnection`.
+
 | Layout | Structure |
 | --- | --- |
 | `project` (default) | Project files directly inside `<name>/`. |

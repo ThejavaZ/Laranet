@@ -2,7 +2,7 @@ using System.Reflection;
 using {{RootNamespace}}.DbContexts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration;{{HistoryRepositoryUsings}}
 
 namespace {{RootNamespace}}.Database.Factories;
 
@@ -26,9 +26,7 @@ public sealed class AppDbContextFactory
 
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
 
-        optionsBuilder.UseSqlServer(
-            connectionString,
-            sql => sql.EnableRetryOnFailure());
+        optionsBuilder.{{DatabaseUseCall}}{{HistoryRepositoryOverride}};
 
         return new AppDbContext(optionsBuilder.Options);
     }

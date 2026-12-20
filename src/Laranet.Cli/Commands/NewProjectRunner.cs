@@ -46,6 +46,16 @@ internal static class NewProjectRunner
             ? interaction.AskLayout()
             : ProjectLayoutParser.Parse(layoutValue);
 
+        var databaseValue = parseResult.GetValue(arguments.Database);
+        var database = DatabaseProviderCatalog.Parse(databaseValue);
+
+        if (interaction is not null
+            && string.IsNullOrWhiteSpace(databaseValue)
+            && ProjectTemplateCatalog.Resolve(template).UsesDatabase)
+        {
+            database = interaction.AskDatabase();
+        }
+
         IReadOnlyList<string> packages = PackageCatalog.Parse(
             parseResult.GetValue(arguments.With));
 
@@ -101,7 +111,8 @@ internal static class NewProjectRunner
                     template,
                     layout,
                     parseResult.GetValue(arguments.Sln),
-                    packages)));
+                    packages,
+                    database)));
 
         var plan = GeneratorRegistry.Create(GeneratorKind.Project, context);
 
@@ -147,6 +158,7 @@ internal sealed record NewProjectArguments(
     Option<string?> Namespace,
     Option<string?> Template,
     Option<string?> Layout,
+    Option<string?> Database,
     Option<bool> Sln,
     Option<string[]> With,
     Option<bool> Force,

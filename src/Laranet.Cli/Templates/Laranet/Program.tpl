@@ -8,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // One line per concern. Everything lives in Config/ so this file stays an index
 // rather than growing into the 300-line Program.cs nobody wants to read.
-builder.Services.AddDatabaseConfiguration(builder.Configuration);
+builder.Services.AddDatabaseConfiguration(builder.Configuration, builder.Environment);
 builder.Services.AddIdentityConfiguration();
 builder.Services.AddAuthenticationConfiguration(builder.Configuration);
 builder.Services.AddCorsConfiguration(builder.Configuration, builder.Environment);

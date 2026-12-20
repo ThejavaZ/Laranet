@@ -109,7 +109,8 @@ public sealed class {contextName}Factory
         {
             DatabaseProvider.SqlServer => string.Empty,
             DatabaseProvider.Postgres => "using Npgsql.EntityFrameworkCore.PostgreSQL;",
-            DatabaseProvider.MySql => "using Pomelo.EntityFrameworkCore.MySql.Infrastructure;",
+            DatabaseProvider.MySql or DatabaseProvider.MariaDb =>
+                "using Pomelo.EntityFrameworkCore.MySql.Infrastructure;",
             DatabaseProvider.Sqlite => string.Empty,
             _ => throw new ArgumentOutOfRangeException(nameof(provider)),
         };
@@ -121,12 +122,12 @@ public sealed class {contextName}Factory
         {
             DatabaseProvider.SqlServer => "UseSqlServer",
             DatabaseProvider.Postgres => "UseNpgsql",
-            DatabaseProvider.MySql => "UseMySql",
+            DatabaseProvider.MySql or DatabaseProvider.MariaDb => "UseMySql",
             DatabaseProvider.Sqlite => "UseSqlite",
             _ => throw new ArgumentOutOfRangeException(nameof(provider)),
         };
 
-        var mySqlSuffix = provider == DatabaseProvider.MySql
+        var mySqlSuffix = provider is DatabaseProvider.MySql or DatabaseProvider.MariaDb
             ? ", ServerVersion.AutoDetect(connectionString)"
             : string.Empty;
 

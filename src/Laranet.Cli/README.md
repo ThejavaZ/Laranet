@@ -50,7 +50,7 @@ dotnet run
 
 | Template | Structure | Use it for |
 | --- | --- | --- |
-| `laranet` (default) | One Web SDK project with `Config/`, Identity + JWT, EF Core with an initial migration, policies, and stub domain classes marked `STUB — replace`. | The full application architecture. |
+| `laranet` (default) | One Web SDK project with `Config/`, Identity + JWT, EF Core with an initial migration, policies, and stub domain classes marked `STUB — replace`. SQLite is the default database (`Database/<name>.db`); SQL Server, PostgreSQL, MySQL, and MariaDB are selectable. | The full application architecture. |
 | `minimal-api` | One Web SDK project; endpoints in `Program.cs`. | Small HTTP services and APIs. |
 | `mvc` | One Web SDK project with `Controllers/` and Razor views in `Views/`. | Server-rendered pages and traditional web applications. |
 | `layered` | `Domain`, `Application`, `Infrastructure`, and `Web` projects with real project references. | Business applications that benefit from explicit layer boundaries. |
@@ -119,6 +119,7 @@ Each template keeps only what it promises:
 | `-n`, `--namespace <ns>` | Root namespace. Derived from the project name by default. |
 | `-t`, `--template <name>` | `laranet` (default), `minimal-api`, `mvc`, `layered`, `hexagonal`, `modular`, or `console`. |
 | `-l`, `--layout <name>` | `project` (default) or `repository`. Applies to single-project templates. |
+| `-d`, `--database <provider>` | Database provider for templates that use a database: `sqlite` (default), `sqlserver`, `postgres`, `mysql`, or `mariadb`. |
 | `--sln` | Creates a `<name>.slnx` solution in the `project` layout. Multi-project templates always create one. |
 | `--with <packages>` | Laranet packages to reference, comma-separated or repeated: `core`, `data`, `efcore`, `aspnetcore`, `validation`, `http`, `admin`, `admin-aspnetcore`, `admin-efcore`. A full package identifier is also accepted. The `laranet` template already references every Laranet package, so extra selections are deduplicated. |
 | `-f`, `--force` | Writes into an existing non-empty directory and overwrites generated files. |
@@ -128,6 +129,13 @@ Each template keeps only what it promises:
 The project folder keeps the name you pass, while the root namespace is
 normalized to PascalCase: `laranet new my-api` creates the `my-api` folder with
 the `MyApi` namespace.
+
+The `laranet` template defaults to SQLite and generates `Database/<name>.db` when
+the app runs, so it works without a server. Use `--database sqlserver`, `postgres`,
+`mysql`, or `mariadb` for another provider; the generated project pins the matching
+EF Core provider package, migration, and connection string example. MySQL and
+MariaDB enforce active-row uniqueness through nullable active columns maintained by
+a `SaveChangesInterceptor`, because those engines do not support partial indexes.
 
 Requested package references use the same version as the CLI. In multi-project
 templates they are added to the `Web` host project.

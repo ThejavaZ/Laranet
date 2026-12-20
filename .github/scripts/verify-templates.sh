@@ -46,7 +46,6 @@ cat > "$work_directory/NuGet.config" <<EOF
 EOF
 
 templates=(
-  laranet
   minimal-api
   mvc
   layered
@@ -62,6 +61,25 @@ for template in "${templates[@]}"; do
 
   dotnet "$cli" new "$name" \
     --template "$template" \
+    --layout repository \
+    --output "$work_directory"
+
+  NUGET_PACKAGES="$packages_directory" \
+    dotnet build "$work_directory/$name/$name.slnx" \
+      --configuration Release \
+      --nologo
+
+  echo "::endgroup::"
+done
+
+for database in sqlite sqlserver postgres mysql mariadb; do
+  name="verify-laranet-${database}"
+
+  echo "::group::Building laranet template ($database)"
+
+  dotnet "$cli" new "$name" \
+    --template laranet \
+    --database "$database" \
     --layout repository \
     --output "$work_directory"
 

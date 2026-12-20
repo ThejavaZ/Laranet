@@ -72,6 +72,17 @@ internal sealed class ConsoleInteraction(TextReader input, TextWriter output)
     }
 
     /// <summary>
+    /// Prompts for a database provider, using <c>sqlite</c> when the user accepts the default.
+    /// </summary>
+    /// <returns>The selected provider.</returns>
+    public DatabaseProvider AskDatabase()
+    {
+        return AskUntil(
+            $"Database [{string.Join('/', DatabaseProviderCatalog.Names)}] (sqlite): ",
+            DatabaseProviderCatalog.Parse);
+    }
+
+    /// <summary>
     /// Prompts for a CRUD profile, using <c>simple</c> when the user accepts the default.
     /// </summary>
     /// <returns>The selected profile.</returns>

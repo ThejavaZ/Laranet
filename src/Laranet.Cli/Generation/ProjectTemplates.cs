@@ -406,15 +406,24 @@ internal static class ProjectTemplates
     /// <param name="projectName">The project folder name.</param>
     /// <param name="rootNamespace">The root namespace.</param>
     /// <param name="packages">The Laranet packages selected on the command line.</param>
+    /// <param name="database">The database provider used by the generated project.</param>
     /// <returns>The project file content.</returns>
     public static string ProjectFile(
         ProjectTemplate template,
         string projectName,
         string rootNamespace,
-        IReadOnlyList<string> packages)
+        IReadOnlyList<string> packages,
+        DatabaseProvider database)
     {
         var definition = ProjectTemplateCatalog.Resolve(template);
         var merged = new List<ProjectPackage>(definition.FrameworkPackages);
+
+        if (definition.UsesDatabase)
+        {
+            var provider = DatabaseProviderCatalog.Resolve(database);
+            merged.Add(new ProjectPackage(provider.PackageId, provider.PackageVersion));
+        }
+
         var seen = new HashSet<string>(
             merged.Select(package => package.Id),
             StringComparer.OrdinalIgnoreCase);
@@ -462,18 +471,21 @@ internal static class ProjectTemplates
     /// <param name="template">The project template.</param>
     /// <param name="projectName">The project folder name.</param>
     /// <param name="rootNamespace">The root namespace of the application.</param>
+    /// <param name="database">The database provider used by the generated project.</param>
     /// <returns>The relative paths and contents.</returns>
     public static IReadOnlyList<(string Path, string Content)> SingleProjectContents(
         ProjectTemplate template,
         string projectName,
-        string rootNamespace)
+        string rootNamespace,
+        DatabaseProvider database)
     {
-        var values = new ProjectGenerationValues(projectName, rootNamespace);
+        var values = new ProjectGenerationValues(projectName, rootNamespace, Database: database);
 
         return
         [
-            .. ProjectTemplateCatalog.Resolve(template).Files.Select(file =>
-                (file.Path, file.Content(values))),
+            .. ProjectTemplateCatalog.Resolve(template).Files
+                .Where(file => file.Include is null || file.Include(values))
+                .Select(file => (file.Path, file.Content(values))),
         ];
     }
 
@@ -532,9 +544,15 @@ internal static class ProjectTemplates
     /// Gets the content of the generated .gitignore file.
     /// </summary>
     /// <returns>The file content.</returns>
-    public static string GitIgnore()
+    public static string GitIgnore(IReadOnlyList<string>? extraEntries = null)
     {
-        return GitIgnoreTemplate;
+        if (extraEntries is null || extraEntries.Count == 0)
+        {
+            return GitIgnoreTemplate;
+        }
+
+        return GitIgnoreTemplate.TrimEnd('\n') + "\n" +
+            string.Join('\n', extraEntries) + "\n";
     }
 
     /// <summary>
