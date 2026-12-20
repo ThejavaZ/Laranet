@@ -37,15 +37,24 @@ public class PackageCatalogTests
     }
 
     [Fact]
-    public void Parse_ShouldResolveEveryPublishedName()
+    public void Parse_ShouldResolveEveryPublishedNameAndIdentifier()
     {
         foreach (var name in PackageCatalog.Names)
         {
             var packages = PackageCatalog.Parse([name]);
 
             Assert.Single(packages);
-            Assert.StartsWith("Laranet.", packages[0], StringComparison.Ordinal);
+            Assert.True(
+                packages[0] == "Laranet" ||
+                packages[0].StartsWith("Laranet.", StringComparison.Ordinal));
         }
+
+        foreach (var id in PackageCatalog.All)
+        {
+            Assert.Equal([id], PackageCatalog.Parse([id]));
+        }
+
+        Assert.Equal(PackageCatalog.All.Count, PackageCatalog.Names.Count);
     }
 
     [Fact]

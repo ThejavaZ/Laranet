@@ -14,6 +14,7 @@ internal static class PackageCatalog
 {
     private static readonly IReadOnlyList<PackageDefinition> Packages =
     [
+        new("Laranet", ["core"]),
         new("Laranet.Data", ["data"]),
         new("Laranet.EntityFrameworkCore", ["efcore"]),
         new("Laranet.AspNetCore", ["aspnetcore"]),
@@ -29,6 +30,12 @@ internal static class PackageCatalog
     /// </summary>
     public static IReadOnlyList<string> Names { get; } =
         [.. Packages.Select(package => package.Aliases[0])];
+
+    /// <summary>
+    /// Gets every referenceable Laranet package identifier, in catalog order.
+    /// </summary>
+    public static IReadOnlyList<string> All { get; } =
+        [.. Packages.Select(package => package.Id)];
 
     /// <summary>
     /// Resolves one or more selections, each possibly comma-separated.

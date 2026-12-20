@@ -217,8 +217,7 @@ internal static class ProjectTemplateCatalog
             {
                 FrameworkPackages =
                 [
-                    new ProjectPackage("Laranet.EntityFrameworkCore"),
-                    new ProjectPackage("Laranet.AspNetCore.Validation"),
+                    .. PackageCatalog.All.Select(id => new ProjectPackage(id)),
                     new ProjectPackage("FluentValidation.DependencyInjectionExtensions", "12.2.0"),
                     new ProjectPackage("Microsoft.AspNetCore.Authentication.JwtBearer", "10.0.16"),
                     new ProjectPackage("Microsoft.AspNetCore.Identity.EntityFrameworkCore", "10.0.16"),

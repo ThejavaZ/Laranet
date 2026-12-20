@@ -120,7 +120,7 @@ Each template keeps only what it promises:
 | `-t`, `--template <name>` | `laranet` (default), `minimal-api`, `mvc`, `layered`, `hexagonal`, `modular`, or `console`. |
 | `-l`, `--layout <name>` | `project` (default) or `repository`. Applies to single-project templates. |
 | `--sln` | Creates a `<name>.slnx` solution in the `project` layout. Multi-project templates always create one. |
-| `--with <packages>` | Laranet packages to reference, comma-separated or repeated: `data`, `efcore`, `aspnetcore`, `validation`, `http`, `admin`, `admin-aspnetcore`, `admin-efcore`. A full package identifier is also accepted. |
+| `--with <packages>` | Laranet packages to reference, comma-separated or repeated: `core`, `data`, `efcore`, `aspnetcore`, `validation`, `http`, `admin`, `admin-aspnetcore`, `admin-efcore`. A full package identifier is also accepted. The `laranet` template already references every Laranet package, so extra selections are deduplicated. |
 | `-f`, `--force` | Writes into an existing non-empty directory and overwrites generated files. |
 | `--dry-run` | Shows the files that would be generated without writing them. |
 | `-i`, `--interactive` | Prompts for missing values and overwrite confirmation. |
@@ -646,7 +646,7 @@ $ laranet new --interactive
 Project name: shop-api
 Template [laranet/minimal-api/mvc/layered/hexagonal/modular/console] (laranet): minimal-api
 Layout [project/repository] (project): repository
-Packages [data,efcore,aspnetcore,validation,http,admin,admin-aspnetcore,admin-efcore] (none): data,efcore
+Packages [core,data,efcore,aspnetcore,validation,http,admin,admin-aspnetcore,admin-efcore] (none): data,efcore
 ```
 
 ```text

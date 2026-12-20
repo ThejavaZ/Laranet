@@ -1,4 +1,5 @@
 using Laranet.Cli;
+using Laranet.Cli.Generation;
 using Laranet.Tests.TestSupport;
 
 namespace Laranet.Tests.Integration.Cli;
@@ -164,11 +165,16 @@ public class LaranetTemplateTests
         var project = File.ReadAllText(directory.GetPath("shop-api", "shop-api.csproj"));
 
         Assert.Contains("<UserSecretsId>", project);
-        Assert.Contains("Include=\"Laranet.EntityFrameworkCore\"", project);
-        Assert.Contains("Include=\"Laranet.AspNetCore.Validation\"", project);
-        Assert.Contains("Include=\"Laranet.Http\"", project);
         Assert.Contains("Include=\"Microsoft.EntityFrameworkCore.SqlServer\" Version=\"10.0.16\"", project);
         Assert.Contains("<PrivateAssets>all</PrivateAssets>", project);
+
+        foreach (var package in PackageCatalog.All)
+        {
+            var reference = $"Include=\"{package}\"";
+            var count = project.Split(reference, StringSplitOptions.None).Length - 1;
+
+            Assert.True(count == 1, $"Expected one reference for {package}, found {count}.");
+        }
     }
 
     private static CommandResult Run(params string[] args)
