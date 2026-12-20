@@ -165,6 +165,9 @@ internal static class ProjectTemplateCatalog
                         "App/Middleware/ErrorHandlingMiddleware"),
                     LaranetFile("App/Models/User.cs", "App/Models/User"),
                     LaranetFile(
+                        "App/Http/Controllers/HomeController.cs",
+                        "App/Http/Controllers/HomeController"),
+                    LaranetFile(
                         "App/Http/Controllers/AuthController.cs",
                         "App/Http/Controllers/AuthController"),
                     LaranetFile(
@@ -223,6 +226,7 @@ internal static class ProjectTemplateCatalog
                     LaranetFile("Properties/launchSettings.json", "launchSettings"),
                     LaranetFile("global.json", "global"),
                     LaranetFile(".config/dotnet-tools.json", "dotnet-tools"),
+                    LaranetFile("Views/Home/Welcome.cshtml", "Views/Home/Welcome.cshtml"),
                     LaranetFile("Dockerfile", "Dockerfile"),
                     LaranetFile(".dockerignore", "dockerignore"),
                     LaranetFile(".github/workflows/ci.yml", "github-ci"),
@@ -273,7 +277,19 @@ internal static class ProjectTemplateCatalog
                 [
                     new ProjectFileDefinition(
                         "Program.cs",
-                        _ => ProjectTemplates.MvcProgram),
+                        values => TemplateRenderer.Render(
+                            ProjectTemplates.MvcProgram,
+                            ("{{Namespace}}", values.RootNamespace))),
+                    new ProjectFileDefinition(
+                        "Routes/Web.cs",
+                        values => TemplateRenderer.Render(
+                            TemplateResources.Laranet("Routes/Web"),
+                            ("{{RootNamespace}}", values.RootNamespace))),
+                    new ProjectFileDefinition(
+                        "Routes/Api.cs",
+                        values => TemplateRenderer.Render(
+                            TemplateResources.Laranet("Routes/Api"),
+                            ("{{RootNamespace}}", values.RootNamespace))),
                     new ProjectFileDefinition(
                         "Controllers/HomeController.cs",
                         values => TemplateRenderer.Render(
@@ -295,6 +311,8 @@ internal static class ProjectTemplateCatalog
                     new ProjectFileDefinition(
                         "Views/_ViewStart.cshtml",
                         _ => ProjectTemplates.MvcViewStart),
+                    LaranetFile("Views/Home/Welcome.cshtml", "Views/Home/Welcome.cshtml"),
+                    LaranetFile("Views/Home/Error.cshtml", "Views/Home/Error.cshtml"),
                 ],
                 []),
             [ProjectTemplate.Layered] = new(
@@ -456,6 +474,7 @@ internal static class ProjectTemplateCatalog
         {
             ["RootNamespace"] = values.RootNamespace,
             ["ProjectName"] = values.ProjectName,
+            ["LaranetVersion"] = LaranetVersion.Current,
             ["DatabaseProviderName"] = provider.Name,
             ["DatabaseUseCall"] = provider.UseCall,
             ["DefaultConnectionString"] = DatabaseProviderCatalog.DefaultConnectionString(

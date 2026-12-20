@@ -17,7 +17,7 @@ builder.Services.AddOpenApiConfig();
 builder.Services.AddUploadConfiguration();
 builder.Services.AddValidationConfiguration();
 builder.Services.AddApplicationServices();
-builder.Services.AddControllers();
+builder.Services.AddControllersWithViews();
 builder.Services.AddMemoryCache();
 
 var app = builder.Build();
@@ -39,11 +39,10 @@ if (app.Configuration.GetValue<bool>("Database:SeedOnStartup"))
 
 app.UseMiddlewareConfiguration();
 
-app.MapControllers();
 app.MapApiRoutes();
 app.MapWebRoutes();
 
-app.MapGet("/", () => Results.Ok(new
+app.MapGet("/status", () => Results.Ok(new
 {
     Application = app.Configuration["Application:Name"] ?? "Application",
     Version = app.Configuration["Application:Version"] ?? "1.0.0",

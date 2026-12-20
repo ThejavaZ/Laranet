@@ -1,13 +1,19 @@
 namespace {{RootNamespace}}.Routes;
 
 /// <summary>
-/// Web route registration. Kept apart from <see cref="Api"/>.
+/// Web routes and view endpoints, kept apart from <see cref="Api"/>.
 /// </summary>
-/// <remarks>STUB — add page and view endpoints here.</remarks>
 public static class Web
 {
+    /// <summary>
+    /// Maps the conventional MVC route. The default action serves the welcome page.
+    /// </summary>
     public static IEndpointRouteBuilder MapWebRoutes(this IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapControllerRoute(
+            name: "web",
+            pattern: "{controller=Home}/{action=Welcome}/{id?}");
+
         return endpoints;
     }
 }

@@ -29,6 +29,9 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - The `laranet` template filters the email and `UserNameIndex` unique indexes per
   provider so a soft-deleted address can register again; MySQL and MariaDB use
   nullable active-row columns maintained by a `SaveChangesInterceptor`.
+- The `laranet` and `mvc` templates generate the same `Welcome.cshtml` at `/`, with
+  application state and links to health and API documentation. Web and API routes are
+  registered from `Routes/Web.cs` and `Routes/Api.cs`; `mvc` adds 404/500 views.
 
 ### Changed
 

@@ -55,6 +55,27 @@ public class TemplateResourcesTests
     }
 
     [Fact]
+    public void Laranet_ShouldLoadWebTemplates()
+    {
+        Assert.Contains(
+            "{{LaranetVersion}}",
+            TemplateResources.Laranet("Views/Home/Welcome.cshtml"),
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "StatusCode",
+            TemplateResources.Laranet("Views/Home/Error.cshtml"),
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "MapControllerRoute",
+            TemplateResources.Laranet("Routes/Web"),
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "MapControllers",
+            TemplateResources.Laranet("Routes/Api"),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Laranet_ShouldLoadProviderTemplates()
     {
         Assert.Contains(

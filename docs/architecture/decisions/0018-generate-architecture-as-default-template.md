@@ -85,6 +85,7 @@ before it became a rule.
 | `--with` resolves packages through a catalog | A fixed set of boolean flags does not scale past the original three packages; names or full Laranet package identifiers are accepted. |
 | SQLite is the default provider | A generated project runs without a server and keeps its file under `Database/`. SQL Server, PostgreSQL, MySQL, and MariaDB are selectable with `--database`; each ships its own provider package and migration. MySQL and MariaDB use nullable active-row columns because they lack partial indexes. |
 | Dockerfile and CI workflow included | A generated project is runnable and checked in the same step it is created. |
+| `Welcome.cshtml` shared by `laranet` and `mvc`, with `Routes/Web.cs` and `Routes/Api.cs` | The first `dotnet run` shows a useful page, and web and API registration stay separate without a routing runtime to maintain. |
 
 ### Not part of this decision
 

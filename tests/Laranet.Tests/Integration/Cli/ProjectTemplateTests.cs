@@ -57,11 +57,24 @@ public class ProjectTemplateTests
             Path.Combine(projectDirectory, "Views", "Home", "Index.cshtml")));
         Assert.True(File.Exists(
             Path.Combine(projectDirectory, "Views", "Shared", "_Layout.cshtml")));
+        Assert.True(File.Exists(
+            Path.Combine(projectDirectory, "Views", "Home", "Welcome.cshtml")));
+        Assert.True(File.Exists(
+            Path.Combine(projectDirectory, "Views", "Home", "Error.cshtml")));
+        Assert.True(File.Exists(
+            Path.Combine(projectDirectory, "Routes", "Web.cs")));
+        Assert.True(File.Exists(
+            Path.Combine(projectDirectory, "Routes", "Api.cs")));
 
         var program = File.ReadAllText(Path.Combine(projectDirectory, "Program.cs"));
 
         Assert.Contains("AddControllersWithViews", program);
-        Assert.Contains("MapControllerRoute", program);
+        Assert.Contains("MapWebRoutes", program);
+        Assert.Contains("MapApiRoutes", program);
+        Assert.Contains("UseStatusCodePagesWithReExecute", program);
+        Assert.Contains(
+            "MapControllerRoute",
+            File.ReadAllText(Path.Combine(projectDirectory, "Routes", "Web.cs")));
         Assert.Contains(
             "namespace MyWeb.Controllers;",
             File.ReadAllText(

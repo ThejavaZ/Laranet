@@ -50,9 +50,9 @@ dotnet run
 
 | Template | Structure | Use it for |
 | --- | --- | --- |
-| `laranet` (default) | One Web SDK project with `Config/`, Identity + JWT, EF Core with an initial migration, policies, and stub domain classes marked `STUB — replace`. SQLite is the default database (`Database/<name>.db`); SQL Server, PostgreSQL, MySQL, and MariaDB are selectable. | The full application architecture. |
+| `laranet` (default) | One Web SDK project with `Config/`, Identity + JWT, EF Core with an initial migration, policies, a Laranet welcome page, and stub domain classes marked `STUB — replace`. SQLite is the default database (`Database/<name>.db`); SQL Server, PostgreSQL, MySQL, and MariaDB are selectable. | The full application architecture. |
 | `minimal-api` | One Web SDK project; endpoints in `Program.cs`. | Small HTTP services and APIs. |
-| `mvc` | One Web SDK project with `Controllers/` and Razor views in `Views/`. | Server-rendered pages and traditional web applications. |
+| `mvc` | One Web SDK project with `Controllers/` and Razor views in `Views/`, including the Laranet welcome page and 404/500 pages. | Server-rendered pages and traditional web applications. |
 | `layered` | `Domain`, `Application`, `Infrastructure`, and `Web` projects with real project references. | Business applications that benefit from explicit layer boundaries. |
 | `hexagonal` | The same four projects, with `Ports/` in the application layer and `Adapters/` in the infrastructure layer. | Systems where ports and adapters represent a real boundary. |
 | `modular` | One Web SDK project with feature folders under `Features/`. | Applications organized by feature without separate projects. |
@@ -99,7 +99,9 @@ the `--with` option adds package references to the host project.
 Each template keeps only what it promises:
 
 - `laranet` is the full architecture. `laranet new my-api --template minimal-api`
-  opts into the bare project; nothing is replaced implicitly.
+  opts into the bare project; nothing is replaced implicitly. Both `laranet` and `mvc`
+  generate the same `Views/Home/Welcome.cshtml`; `Routes/Web.cs` maps the conventional
+  web route and `Routes/Api.cs` maps attribute-routed API controllers.
 - `minimal-api` adds no controllers, views, or layer projects.
 - `mvc` uses controllers and Razor views; it is not an API-first template.
 - `layered` separates the domain, application, infrastructure, and host projects,

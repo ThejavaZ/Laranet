@@ -133,6 +133,7 @@ public class LaranetTemplateTests
         {
             if (Path.GetFileName(file).EndsWith(".json", StringComparison.OrdinalIgnoreCase) ||
                 Path.GetFileName(file).EndsWith(".cs", StringComparison.OrdinalIgnoreCase) ||
+                Path.GetFileName(file).EndsWith(".cshtml", StringComparison.OrdinalIgnoreCase) ||
                 Path.GetFileName(file).EndsWith(".md", StringComparison.OrdinalIgnoreCase))
             {
                 var content = File.ReadAllText(file);
@@ -175,6 +176,37 @@ public class LaranetTemplateTests
 
             Assert.True(count == 1, $"Expected one reference for {package}, found {count}.");
         }
+    }
+
+    [Fact]
+    public void New_ShouldGenerateWelcomePageAndWebRoutes()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run("new", "shop-api", "--output", directory.Root);
+
+        Assert.Equal(0, result.ExitCode);
+
+        var project = directory.GetPath("shop-api");
+        var welcome = File.ReadAllText(
+            Path.Combine(project, "Views", "Home", "Welcome.cshtml"));
+        var web = File.ReadAllText(Path.Combine(project, "Routes", "Web.cs"));
+        var api = File.ReadAllText(Path.Combine(project, "Routes", "Api.cs"));
+        var program = File.ReadAllText(Path.Combine(project, "Program.cs"));
+        var home = File.ReadAllText(
+            Path.Combine(project, "App", "Http", "Controllers", "HomeController.cs"));
+
+        Assert.Contains("Laranet", welcome);
+        Assert.Contains($"v{LaranetVersion.Current}", welcome);
+        Assert.Contains("href=\"/health\"", welcome);
+        Assert.Contains("href=\"/openapi/v1.json\"", welcome);
+        Assert.Contains("href=\"/scalar/v1\"", welcome);
+        Assert.Contains("MapControllerRoute", web);
+        Assert.Contains("MapControllers", api);
+        Assert.Contains("AddControllersWithViews", program);
+        Assert.Contains("app.MapGet(\"/status\"", program);
+        Assert.DoesNotContain("app.MapGet(\"/\"", program);
+        Assert.Contains("IActionResult Welcome()", home);
     }
 
     [Fact]

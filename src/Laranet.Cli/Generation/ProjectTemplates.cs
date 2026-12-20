@@ -26,6 +26,8 @@ internal static class ProjectTemplates
         """;
 
     internal const string MvcProgram = """
+        using {{Namespace}}.Routes;
+
         var builder = WebApplication.CreateBuilder(args);
 
         builder.Services.AddControllersWithViews();
@@ -40,27 +42,35 @@ internal static class ProjectTemplates
 
         app.UseHttpsRedirection();
         app.UseRouting();
+        app.UseStatusCodePagesWithReExecute("/Home/Error/{0}");
 
         app.UseAuthorization();
 
         app.MapGet("/health", () => Results.Ok(new { Status = "healthy" }));
-        app.MapControllerRoute(
-            name: "default",
-            pattern: "{controller=Home}/{action=Index}/{id?}");
+        app.MapApiRoutes();
+        app.MapWebRoutes();
 
         app.Run();
 
         """;
 
     internal const string MvcHomeController = """
+        using Microsoft.AspNetCore.Http;
         using Microsoft.AspNetCore.Mvc;
 
         namespace {{Namespace}};
 
         public sealed class HomeController : Controller
         {
-            public IActionResult Index()
+            public IActionResult Welcome()
             {
+                return View();
+            }
+
+            public IActionResult Error(int? id)
+            {
+                ViewData["StatusCode"] = id ?? StatusCodes.Status500InternalServerError;
+
                 return View();
             }
         }

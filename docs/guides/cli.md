@@ -47,7 +47,10 @@ The default `laranet` template stores secrets in user-secrets (`UserSecretsId` i
 already set in the project file) and ships a pinned local `dotnet-ef` tool plus
 `InitialCreate` under `Database/Migrations`. Its README lists the configuration,
 migration, and run commands. Files marked `STUB — replace` are examples for your
-domain.
+domain. `laranet` and `mvc` both generate `Views/Home/Welcome.cshtml` as the page at
+`/`; `Routes/Web.cs` holds the conventional web route and `Routes/Api.cs` maps the
+attribute-routed API controllers. The `mvc` template also generates 404/500 views
+and re-executes error status codes through them.
 
 SQLite is the default database and writes its file to `Database/<name>.db`. Select
 another provider with `--database`:
