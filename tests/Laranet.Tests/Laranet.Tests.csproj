@@ -40,6 +40,7 @@
     <ProjectReference Include="../../src/Laranet.Data/Laranet.Data.csproj" />
     <ProjectReference Include="../../src/Laranet.EntityFrameworkCore/Laranet.EntityFrameworkCore.csproj" />
     <ProjectReference Include="../../src/Laranet.Http/Laranet.Http.csproj" />
+    <ProjectReference Include="../../src/Laranet.Web/Laranet.Web.csproj" />
     <ProjectReference Include="../../samples/Laranet.Samples.Admin/Laranet.Samples.Admin.csproj" />
   </ItemGroup>
 

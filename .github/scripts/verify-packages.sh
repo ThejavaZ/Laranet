@@ -20,12 +20,13 @@ mapfile -t packages < <(
        -o -name 'Laranet.Admin.AspNetCore.[0-9]*.nupkg' \
        -o -name 'Laranet.Admin.EntityFrameworkCore.[0-9]*.nupkg' \
        -o -name 'Laranet.Cli.[0-9]*.nupkg' \
-       -o -name 'Laranet.Http.[0-9]*.nupkg' \) \
+       -o -name 'Laranet.Http.[0-9]*.nupkg' \
+       -o -name 'Laranet.Web.[0-9]*.nupkg' \) \
     | sort
 )
 
-if [ "${#packages[@]}" -ne 10 ]; then
-  echo "::error::Expected exactly ten production packages, found ${#packages[@]}."
+if [ "${#packages[@]}" -ne 11 ]; then
+  echo "::error::Expected exactly eleven production packages, found ${#packages[@]}."
   exit 1
 fi
 

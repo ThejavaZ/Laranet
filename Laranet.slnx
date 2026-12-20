@@ -10,6 +10,7 @@
     <Project Path="src/Laranet.EntityFrameworkCore/Laranet.EntityFrameworkCore.csproj" />
     <Project Path="src/Laranet.Http/Laranet.Http.csproj" />
     <Project Path="src/Laranet/Laranet.csproj" />
+    <Project Path="src/Laranet.Web/Laranet.Web.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Laranet.Samples.Console/Laranet.Samples.Console.csproj" />

@@ -28,6 +28,7 @@ Their purpose is to preserve architectural knowledge and provide transparency in
 | [0016](0016-synthesized-operation-policies.md) | Synthesize Per-Operation Policies On Demand | Accepted |
 | [0017](0017-optional-standalone-admin-authentication.md) | Allow an Optional Standalone Admin Authentication Flow | Accepted |
 | [0018](0018-generate-architecture-as-default-template.md) | Generate the Application Architecture as the Default Project Template | Accepted |
+| [0019](0019-laravel-style-route-facade.md) | Add a Laravel-style Route Facade in Laranet.Web | Accepted |
 
 ## ADR Status
 
