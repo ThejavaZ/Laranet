@@ -38,6 +38,10 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - `make:page`, `make:view`, and `make:request` generate Razor pages/views and request
   DTOs with FluentValidation validators; the templates map Razor Pages so generated
   pages are routable from their path.
+- `doctor` checks generated application configuration: connection string, JWT secret,
+  seed password, user-secrets identifier, and pinned `dotnet-ef` version. It resolves
+  values from `appsettings.json`, user-secrets, and environment variables, and now
+  accepts the current Laranet package line.
 
 ### Changed
 

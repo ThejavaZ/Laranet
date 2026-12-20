@@ -161,8 +161,12 @@ laranet doctor --path src/MyApp --json
 
 The command checks project-reference cycles, missing project references,
 unsupported `net10.0`/Laranet/EF Core versions, and duplicate top-level type
-declarations that can indicate generated-file conflicts. It never edits the
-inspected project.
+declarations that can indicate generated-file conflicts. For generated
+applications it also checks the connection string, JWT secret, seed password,
+user-secrets identifier, and pinned `dotnet-ef` tool, resolving values from
+`appsettings.json`, user-secrets, and environment variables. Missing connection
+strings or secrets are errors; a missing secrets ID or tool manifest is a warning.
+It never edits the inspected project.
 
 Source heuristics are opt-in:
 

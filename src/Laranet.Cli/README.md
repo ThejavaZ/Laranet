@@ -207,6 +207,13 @@ Deterministic rules report circular project references, unsupported target
 frameworks, unsupported Laranet or EF Core versions, and duplicate top-level
 type declarations that indicate generated-file conflicts.
 
+Generated applications are also checked for configuration that would prevent
+startup: the connection string, the JWT secret length, the seed password when
+seeding is enabled, the user-secrets identifier, and the pinned `dotnet-ef` tool.
+Values are resolved from `appsettings.json`, user-secrets, and environment
+variables, in that order of precedence. Missing connection strings or secrets are
+errors; a missing secrets ID or tool manifest is a warning.
+
 Three source heuristics are opt-in because they cannot prove architectural intent:
 
 ```bash
@@ -237,6 +244,12 @@ Use `--json` for automation. The JSON report contains `diagnostics`,
 | `LARANET007` | Unbounded endpoint query heuristic |
 | `LARANET008` | Direct `DbContext` use in a controller |
 | `LARANET009` | DTO exposes an entity type |
+| `LARANET010` | Missing or invalid connection string / invalid `appsettings.json` |
+| `LARANET011` | Missing or short `Auth:Secret` |
+| `LARANET012` | Missing `Seed:AdminPassword` while seeding is enabled |
+| `LARANET013` | Missing `UserSecretsId` |
+| `LARANET014` | Missing or mismatched pinned `dotnet-ef` manifest |
+| `LARANET015` | SQLite directory does not exist |
 
 Doctor does not claim to measure SOLID compliance, architectural quality, or
 other properties that require human judgment.

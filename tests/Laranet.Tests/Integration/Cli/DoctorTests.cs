@@ -188,6 +188,127 @@ public class DoctorTests
         Assert.Contains("warning LARANET007", result.Output);
     }
 
+    [Fact]
+    public void Doctor_ShouldReportMissingConnectionStringAndSecret()
+    {
+        using var directory = new TemporaryDirectory();
+        CreateConfiguredProject(directory.Root, string.Empty, string.Empty);
+
+        var result = Run("doctor", "--path", directory.Root);
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("LARANET010", result.Output, StringComparison.Ordinal);
+        Assert.Contains("LARANET011", result.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("LARANET013", result.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("LARANET014", result.Output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Doctor_ShouldAcceptConfigurationFromAppsettings()
+    {
+        using var directory = new TemporaryDirectory();
+        CreateConfiguredProject(
+            directory.Root,
+            "Data Source=Database/App.db",
+            "a-secret-with-at-least-32-characters-1234");
+
+        var result = Run("doctor", "--path", directory.Root);
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("No diagnostics found", result.Output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Doctor_ShouldReportSeedPassword_WhenSeedingIsEnabled()
+    {
+        using var directory = new TemporaryDirectory();
+        CreateConfiguredProject(
+            directory.Root,
+            "Data Source=Database/App.db",
+            "a-secret-with-at-least-32-characters-1234",
+            seedOnStartup: true);
+
+        var result = Run("doctor", "--path", directory.Root);
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("LARANET012", result.Output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Doctor_ShouldReturnWarningsOnlyUnlessStrict()
+    {
+        using var directory = new TemporaryDirectory();
+        CreateConfiguredProject(
+            directory.Root,
+            "Data Source=Database/App.db",
+            "a-secret-with-at-least-32-characters-1234",
+            secretsId: null);
+
+        var normal = Run("doctor", "--path", directory.Root);
+        Assert.Equal(0, normal.ExitCode);
+        Assert.Contains("warning LARANET013", normal.Output, StringComparison.Ordinal);
+
+        var strict = Run("doctor", "--path", directory.Root, "--strict");
+        Assert.Equal(1, strict.ExitCode);
+    }
+
+    private static void CreateConfiguredProject(
+        string root,
+        string connectionString,
+        string secret,
+        bool seedOnStartup = false,
+        string? secretsId = "test-secrets-id",
+        string efVersion = "10.0.16")
+    {
+        var secretsElement = secretsId is null
+            ? string.Empty
+            : $"<UserSecretsId>{secretsId}</UserSecretsId>";
+
+        File.WriteAllText(
+            Path.Combine(root, "App.csproj"),
+            $$"""
+            <Project Sdk="Microsoft.NET.Sdk.Web">
+              <PropertyGroup>
+                <TargetFramework>net10.0</TargetFramework>
+                {{secretsElement}}
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Microsoft.EntityFrameworkCore" Version="{{efVersion}}" />
+              </ItemGroup>
+            </Project>
+            """);
+
+        Directory.CreateDirectory(Path.Combine(root, "Config"));
+        File.WriteAllText(
+            Path.Combine(root, "Config", "DatabaseConfig.cs"),
+            "namespace App.Config;\n");
+
+        File.WriteAllText(
+            Path.Combine(root, "appsettings.json"),
+            $$"""
+            {
+              "ConnectionStrings": { "DefaultConnection": "{{connectionString}}" },
+              "Database": { "SeedOnStartup": {{seedOnStartup.ToString().ToLowerInvariant()}} },
+              "Auth": { "Issuer": "App", "Secret": "{{secret}}" }
+            }
+            """);
+
+        Directory.CreateDirectory(Path.Combine(root, ".config"));
+        File.WriteAllText(
+            Path.Combine(root, ".config", "dotnet-tools.json"),
+            $$"""
+            {
+              "version": 1,
+              "isRoot": true,
+              "tools": {
+                "dotnet-ef": { "version": "{{efVersion}}", "commands": [ "dotnet-ef" ] }
+              }
+            }
+            """);
+
+        Directory.CreateDirectory(Path.Combine(root, "Database"));
+    }
+
     private static CommandResult Run(params string[] args)
     {
         using var output = new StringWriter();

@@ -23,6 +23,7 @@ internal sealed class DoctorAnalyzer
         CheckProjectReferences(projects, diagnostics);
         CheckVersions(projects, diagnostics);
         CheckDuplicateTypes(options.RootPath, diagnostics);
+        ConfigurationAnalyzer.Analyze(options.RootPath, projects, diagnostics);
 
         if (options.CheckPagination)
         {
@@ -231,12 +232,14 @@ internal sealed class DoctorAnalyzer
             foreach (var package in project.Packages)
             {
                 if (package.Key.StartsWith("Laranet", StringComparison.OrdinalIgnoreCase)
-                    && !package.Value.StartsWith("0.2.", StringComparison.Ordinal))
+                    && package.Value.Length > 0
+                    && !IsCurrentLaranetLine(package.Value))
                 {
                     diagnostics.Add(new DoctorDiagnostic(
                         "LARANET004",
                         DoctorSeverity.Error,
-                        $"Unsupported Laranet package version '{package.Value}' for {package.Key}. Supported line: 0.2.x.",
+                        $"Unsupported Laranet package version '{package.Value}' for {package.Key}. " +
+                        $"Supported line: {CurrentLaranetLine}.x.",
                         project.Path));
                 }
 
@@ -254,6 +257,19 @@ internal sealed class DoctorAnalyzer
             }
         }
     }
+
+    private static string CurrentLaranetLine
+    {
+        get
+        {
+            var parts = LaranetVersion.Current.Split('.');
+
+            return parts.Length >= 2 ? $"{parts[0]}.{parts[1]}" : LaranetVersion.Current;
+        }
+    }
+
+    private static bool IsCurrentLaranetLine(string version) =>
+        version.StartsWith(CurrentLaranetLine + ".", StringComparison.Ordinal);
 
     private static void CheckDuplicateTypes(
         string rootPath,
