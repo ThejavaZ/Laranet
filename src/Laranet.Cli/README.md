@@ -179,6 +179,21 @@ The `repository` layout always creates the solution. Add `--sln` to the
 the repository shape because they need a solution to build their projects
 together.
 
+## Route list
+
+`laranet route:list` reads the route declarations in `Routes/Web.cs` and
+`Routes/Api.cs` and prints the HTTP method, full path (including group prefixes),
+endpoint name, and source file. It does not build or start the application.
+
+```bash
+laranet route:list
+laranet route:list --path src/MyApp --json
+```
+
+The reader understands `Route.Get/Post/Put/Patch/Delete`, `Route.Group`, native
+`MapGet`-style calls, `MapControllerRoute`, and `[Http...]` attributes. Patterns built
+dynamically at runtime are not reported.
+
 ## Doctor
 
 `laranet doctor` checks a project without modifying it:
@@ -232,6 +247,7 @@ other properties that require human judgment.
 | --- | --- |
 | `laranet new <name>` | A new project |
 | `laranet doctor` | Deterministic project diagnostics |
+| `laranet route:list` | Routes declared in `Routes/Web.cs` and `Routes/Api.cs` |
 | `laranet make:model <name>` | A model class in `Models/` |
 | `laranet make:service <name>` | A service class in `Services/` |
 | `laranet make:controller <name>` | An ASP.NET Core controller in `Controllers/` |

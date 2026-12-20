@@ -23,6 +23,7 @@ internal static class CliApplication
         rootCommand.Subcommands.Add(ListCommand.Create(output));
         rootCommand.Subcommands.Add(NewCommand.Create(output, error, input));
         rootCommand.Subcommands.Add(DoctorCommand.Create(output, error));
+        rootCommand.Subcommands.Add(RouteListCommand.Create(output, error));
 
         foreach (var command in MakeCommands.Create(output, error, input))
         {

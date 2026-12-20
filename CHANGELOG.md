@@ -32,6 +32,9 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - The `laranet` and `mvc` templates generate the same `Welcome.cshtml` at `/`, with
   application state and links to health and API documentation. Web and API routes are
   registered from `Routes/Web.cs` and `Routes/Api.cs`; `mvc` adds 404/500 views.
+- `Laranet.Web` declares ASP.NET Core endpoints with a Laravel-style `Route` facade.
+- `laranet route:list` prints the routes declared in `Routes/Web.cs` and
+  `Routes/Api.cs`, with `--json` support, without building or starting the app.
 
 ### Changed
 

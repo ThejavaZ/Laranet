@@ -117,6 +117,23 @@ laranet make:query FindOrder --mediator mediatr
 | `admin:resource <name>` | Generates an admin resource with auto-detection |
 | `admin:user` | Generates a seeder for the first admin user |
 | `admin:check` | Validates the admin installation |
+| `route:list` | Lists routes declared in `Routes/Web.cs` and `Routes/Api.cs` |
+
+## Route list
+
+List the routes declared in `Routes/Web.cs` and `Routes/Api.cs` without building or
+starting the application:
+
+```bash
+laranet route:list
+laranet route:list --path src/MyApp --json
+```
+
+The output includes the HTTP method, the full path (with group prefixes), the endpoint
+name, and the source file. `--json` returns the same entries as an array. The reader
+understands `Route.*` declarations, `Route.Group`, native `MapGet`-style calls,
+`MapControllerRoute`, and `[Http...]` attributes; patterns assembled at runtime are not
+reported.
 
 ## Doctor
 

@@ -34,6 +34,7 @@ internal static class ListCommand
         ("Diagnóstico", new[]
         {
             "doctor",
+            "route:list",
             "admin:check",
         }),
         ("Administración", new[]
@@ -71,6 +72,7 @@ internal static class ListCommand
         ["admin:check"] = "Valida la instalación del panel admin.",
         ["make:dbcontext"] = "Genera un DbContext, configuraciones y factory.",
         ["doctor"] = "Verifica dependencias, versiones y riesgos del proyecto.",
+        ["route:list"] = "Muestra las rutas declaradas en Routes/Web.cs y Routes/Api.cs.",
         ["list"] = "Muestra los comandos disponibles.",
         ["--help"] = "Muestra ayuda e información de uso.",
         ["--version"] = "Muestra la versión instalada.",
