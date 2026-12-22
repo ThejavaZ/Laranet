@@ -4,6 +4,54 @@ All notable changes to Laranet will be documented in this file.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.8] - 2026-12-22
+
+This line publishes the work completed after the published `0.4.7` packages. NuGet
+versions are immutable, so the `0.4.7` CLI on NuGet predates several of the features
+below; `0.4.8` is the line that ships all of them together.
+
+### Added
+
+- `laranet new --database` selects `sqlite` (default), `sqlserver`, `postgres`,
+  `mysql`, or `mariadb`. SQLite writes to `Database/<name>.db`; every provider ships its
+  own EF package, migration, and connection string example.
+- The `laranet` and `mvc` templates generate the same `Welcome.cshtml` at `/`, with
+  `Routes/Web.cs` and `Routes/Api.cs` separating web and API registration.
+- `Laranet.Web`, a Laravel-style `Route` facade over native ASP.NET Core endpoint
+  routing, plus `laranet route:list` to inspect declarations without booting the app.
+- `make:page`, `make:view`, `make:request`, `make:entity`, and `make:migration`.
+  `make:entity` emits an entity, its EF configuration, and its DbSet in the application
+  layout; `make:migration` adds migrations under `Database/Migrations`.
+- `laranet migrate`, `laranet migrate:fresh`, and `laranet migrate:fresh --seed`.
+  Generated projects expose `--laranet-seed` so seeding does not start the web server.
+- `doctor` configuration diagnostics: connection string, JWT secret, seed password,
+  user-secrets identifier, and pinned `dotnet-ef` version.
+- Generators detect a `laranet` project and use its folders and namespaces; common
+  generators have short aliases (`mm`, `ms`, `mc`, `mcr`, `mr`, `mrepo`), and a mistyped
+  option like `-mcr` suggests the matching command.
+
+### Changed
+
+- The `laranet` template references every Laranet package from a catalog, so new
+  packages are included automatically. `--with` accepts aliases or full identifiers.
+- Project templates and element templates are data descriptors with embedded `.tpl`
+  files; `verify-templates.sh` packs the packages under test and builds every template
+  with warnings as errors.
+- Documentation now describes Laranet as a toolkit by packages and a framework by
+  template, with current package tables, installation, and migration status.
+- Eleven production packages now include `Laranet.Web`.
+
+### Fixed
+
+- The soft-delete interceptor refuses a delete without `ApplySoftDeleteQueryFilters()`,
+  and unique indexes on email and `UserNameIndex` are filtered per provider so a
+  soft-deleted address can register again.
+- The MariaDB template replaces the provider's migration history repository because its
+  negative `GET_LOCK` timeout returns NULL on MariaDB.
+- Migration commands reject a connection string that does not match the project's
+  provider with an actionable error instead of a raw EF Core stack trace.
+- `doctor` accepts the current Laranet package line instead of the old `0.2.x` range.
+
 ## [0.4.7] - 2026-12-19
 
 ### Added
