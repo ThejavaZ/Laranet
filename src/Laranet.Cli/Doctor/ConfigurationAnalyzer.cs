@@ -1,5 +1,5 @@
 using System.Text.Json;
-using System.Xml.Linq;
+using Laranet.Cli.Generation;
 
 namespace Laranet.Cli.Doctor;
 
@@ -71,11 +71,11 @@ internal static class ConfigurationAnalyzer
                 ?? Directory
                     .EnumerateFiles(projectDirectory, "*.csproj", SearchOption.TopDirectoryOnly)
                     .FirstOrDefault();
-            var secretsId = projectFile is null ? null : ReadSecretsId(projectFile);
+            var secretsId = AppConfigurationResolver.ReadSecretsId(projectDirectory);
 
-            CheckConnectionString(settingsPath, settings.RootElement, secretsId, projectDirectory, diagnostics);
-            CheckAuthSecret(settingsPath, settings.RootElement, secretsId, diagnostics);
-            CheckSeed(settingsPath, settings.RootElement, secretsId, diagnostics);
+            CheckConnectionString(settingsPath, projectDirectory, diagnostics);
+            CheckAuthSecret(settingsPath, settings.RootElement, diagnostics);
+            CheckSeed(settingsPath, diagnostics);
 
             if (projectFile is not null)
             {
@@ -87,15 +87,13 @@ internal static class ConfigurationAnalyzer
 
     private static void CheckConnectionString(
         string settingsPath,
-        JsonElement root,
-        string? secretsId,
         string projectDirectory,
         List<DoctorDiagnostic> diagnostics)
     {
-        var connectionString = Resolve(
-            Setting(root, "ConnectionStrings", "DefaultConnection"),
-            ReadSecret(secretsId, "ConnectionStrings:DefaultConnection"),
-            Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection"));
+        var connectionString = AppConfigurationResolver.Get(
+            projectDirectory,
+            "ConnectionStrings:DefaultConnection",
+            "ConnectionStrings__DefaultConnection");
 
         if (string.IsNullOrWhiteSpace(connectionString))
         {
@@ -130,7 +128,6 @@ internal static class ConfigurationAnalyzer
     private static void CheckAuthSecret(
         string settingsPath,
         JsonElement root,
-        string? secretsId,
         List<DoctorDiagnostic> diagnostics)
     {
         if (root.ValueKind != JsonValueKind.Object ||
@@ -140,10 +137,10 @@ internal static class ConfigurationAnalyzer
             return;
         }
 
-        var secret = Resolve(
-            Setting(root, "Auth", "Secret"),
-            ReadSecret(secretsId, "Auth:Secret"),
-            Environment.GetEnvironmentVariable("Auth__Secret"));
+        var secret = AppConfigurationResolver.Get(
+            Path.GetDirectoryName(settingsPath)!,
+            "Auth:Secret",
+            "Auth__Secret");
 
         if (string.IsNullOrWhiteSpace(secret) || secret.Length < 32)
         {
@@ -158,15 +155,14 @@ internal static class ConfigurationAnalyzer
 
     private static void CheckSeed(
         string settingsPath,
-        JsonElement root,
-        string? secretsId,
         List<DoctorDiagnostic> diagnostics)
     {
+        var projectDirectory = Path.GetDirectoryName(settingsPath)!;
         var seedOnStartup = bool.TryParse(
-            Resolve(
-                Setting(root, "Database", "SeedOnStartup"),
-                ReadSecret(secretsId, "Database:SeedOnStartup"),
-                Environment.GetEnvironmentVariable("Database__SeedOnStartup")),
+            AppConfigurationResolver.Get(
+                projectDirectory,
+                "Database:SeedOnStartup",
+                "Database__SeedOnStartup"),
             out var enabled) && enabled;
 
         if (!seedOnStartup)
@@ -174,10 +170,10 @@ internal static class ConfigurationAnalyzer
             return;
         }
 
-        var password = Resolve(
-            Setting(root, "Seed", "AdminPassword"),
-            ReadSecret(secretsId, "Seed:AdminPassword"),
-            Environment.GetEnvironmentVariable("Seed__AdminPassword"));
+        var password = AppConfigurationResolver.Get(
+            projectDirectory,
+            "Seed:AdminPassword",
+            "Seed__AdminPassword");
 
         if (string.IsNullOrWhiteSpace(password))
         {
@@ -259,89 +255,6 @@ internal static class ConfigurationAnalyzer
                 "The dotnet-ef manifest is not valid JSON.",
                 manifestPath));
         }
-    }
-
-    private static string? ReadSecretsId(string projectFile)
-    {
-        try
-        {
-            var value = XDocument.Load(projectFile)
-                .Descendants()
-                .FirstOrDefault(element => element.Name.LocalName == "UserSecretsId")?.Value;
-
-            return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-        }
-        catch (System.Xml.XmlException)
-        {
-            return null;
-        }
-    }
-
-    private static string? ReadSecret(string? secretsId, string key)
-    {
-        if (string.IsNullOrWhiteSpace(secretsId))
-        {
-            return null;
-        }
-
-        var path = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".microsoft",
-            "usersecrets",
-            secretsId,
-            "secrets.json");
-
-        if (!File.Exists(path))
-        {
-            return null;
-        }
-
-        try
-        {
-            using var document = JsonDocument.Parse(File.ReadAllText(path));
-            return document.RootElement.ValueKind == JsonValueKind.Object &&
-                document.RootElement.TryGetProperty(key, out var value) &&
-                value.ValueKind == JsonValueKind.String
-                ? value.GetString()
-                : null;
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
-
-    private static string? Setting(JsonElement root, params string[] path)
-    {
-        var current = root;
-
-        foreach (var segment in path)
-        {
-            if (current.ValueKind != JsonValueKind.Object ||
-                !current.TryGetProperty(segment, out var next))
-            {
-                return null;
-            }
-
-            current = next;
-        }
-
-        return current.ValueKind switch
-        {
-            JsonValueKind.String => current.GetString(),
-            JsonValueKind.Null or JsonValueKind.Undefined => null,
-            _ => current.ToString(),
-        };
-    }
-
-    private static string? Resolve(string? fileValue, string? secretValue, string? environmentValue)
-    {
-        if (!string.IsNullOrWhiteSpace(environmentValue))
-        {
-            return environmentValue;
-        }
-
-        return !string.IsNullOrWhiteSpace(secretValue) ? secretValue : fileValue;
     }
 
     private static bool IsBuildDirectory(string path) =>

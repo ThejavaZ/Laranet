@@ -151,7 +151,9 @@ laranet migrate:fresh --seed
 `migrate:fresh` drops the database and reapplies every migration. With `--seed`, it then
 runs the generated `AdminSeeder` through the app's `--laranet-seed` mode, so the web
 server is not started. The connection string and seed password are resolved the same
-way as at runtime: environment variables, user-secrets, then `appsettings.json`.
+way as at runtime: environment variables, user-secrets, then `appsettings.json`. If the
+connection string does not match the provider configured in `DatabaseConfig.cs`, the
+command stops with an actionable error instead of a raw EF Core stack trace.
 
 ## Route list
 

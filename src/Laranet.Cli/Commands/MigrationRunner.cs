@@ -1,4 +1,5 @@
 using System.CommandLine;
+using Laranet.Cli.Generation;
 
 namespace Laranet.Cli.Commands;
 
@@ -50,6 +51,20 @@ internal static class MigrationRunner
             throw new CliException(
                 "This project does not use the generated EF Core conventions. " +
                 "Nothing to migrate.");
+        }
+
+        var connectionString = AppConfigurationResolver.Get(
+            projectDirectory,
+            "ConnectionStrings:DefaultConnection",
+            "ConnectionStrings__DefaultConnection");
+
+        if (!string.IsNullOrWhiteSpace(connectionString) &&
+            !MigrationPlanner.ConnectionStringMatches(provider, connectionString))
+        {
+            throw new CliException(
+                $"The connection string does not match {provider}. Expected something like " +
+                $"'{MigrationPlanner.ExpectedConnectionExample(provider)}' in " +
+                "ConnectionStrings:DefaultConnection. Check user-secrets and environment variables.");
         }
 
         var seed = seedOption is not null && parseResult.GetValue(seedOption);

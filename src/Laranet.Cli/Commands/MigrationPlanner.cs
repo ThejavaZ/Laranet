@@ -39,6 +39,46 @@ internal static partial class MigrationPlanner
     }
 
     /// <summary>
+    /// Checks whether a connection string matches the project's EF Core provider.
+    /// </summary>
+    /// <param name="provider">The provider call detected in <c>DatabaseConfig.cs</c>.</param>
+    /// <param name="connectionString">The resolved connection string.</param>
+    /// <returns><see langword="true"/> when they are compatible.</returns>
+    public static bool ConnectionStringMatches(string provider, string connectionString)
+    {
+        var value = connectionString.Trim();
+
+        return provider switch
+        {
+            "UseSqlite" =>
+                (Contains(value, "Data Source=") || Contains(value, "DataSource=")) &&
+                !Contains(value, "Server="),
+            "UseSqlServer" => Contains(value, "Server="),
+            "UseNpgsql" => Contains(value, "Host="),
+            "UseMySQL" or "UseMySql" =>
+                Contains(value, "Server=") || Contains(value, "Host="),
+            _ => true,
+        };
+    }
+
+    /// <summary>
+    /// Gets an example connection string for a provider.
+    /// </summary>
+    /// <param name="provider">The provider call detected in <c>DatabaseConfig.cs</c>.</param>
+    /// <returns>The example, or an empty string for unknown providers.</returns>
+    public static string ExpectedConnectionExample(string provider) => provider switch
+    {
+        "UseSqlite" => "Data Source=Database/<name>.db",
+        "UseSqlServer" => "Server=localhost;Database=<name>;Trusted_Connection=True",
+        "UseNpgsql" => "Host=localhost;Database=<name>;Username=postgres",
+        "UseMySQL" or "UseMySql" => "Server=localhost;Database=<name>;User Id=root",
+        _ => string.Empty,
+    };
+
+    private static bool Contains(string value, string keyword) =>
+        value.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
     /// Builds the steps for a migrate operation.
     /// </summary>
     /// <param name="fresh">Whether to drop the database before applying migrations.</param>

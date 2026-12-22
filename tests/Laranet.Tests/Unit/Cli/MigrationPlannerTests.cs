@@ -67,6 +67,23 @@ public class MigrationPlannerTests
     }
 
     [Fact]
+    public void ConnectionStringMatches_ShouldRejectMismatchedProviders()
+    {
+        const string sqlServer =
+            "Server=localhost;Database=App;Trusted_Connection=True;TrustServerCertificate=True";
+        const string sqlite = "Data Source=Database/App.db";
+
+        Assert.True(MigrationPlanner.ConnectionStringMatches("UseSqlServer", sqlServer));
+        Assert.False(MigrationPlanner.ConnectionStringMatches("UseSqlite", sqlServer));
+        Assert.True(MigrationPlanner.ConnectionStringMatches("UseSqlite", sqlite));
+        Assert.False(MigrationPlanner.ConnectionStringMatches("UseSqlServer", sqlite));
+        Assert.True(MigrationPlanner.ConnectionStringMatches(
+            "UseNpgsql",
+            "Host=localhost;Database=App;Username=postgres"));
+        Assert.False(MigrationPlanner.ConnectionStringMatches("UseNpgsql", sqlServer));
+    }
+
+    [Fact]
     public void DetectProvider_ShouldReturnNull_ForOtherProjects()
     {
         using var directory = new TemporaryDirectory();

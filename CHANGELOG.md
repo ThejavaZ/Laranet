@@ -44,7 +44,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
   accepts the current Laranet package line.
 - `laranet migrate`, `laranet migrate:fresh`, and `laranet migrate:fresh --seed` wrap
   the pinned EF Core tool. Generated projects expose `--laranet-seed` so seeding runs
-  without starting the web server.
+  without starting the web server. The commands reject a connection string that does
+  not match the project's provider with an actionable error.
 
 ### Changed
 
