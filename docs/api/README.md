@@ -10,7 +10,8 @@ READMEs.
 | [Data](data.md) | `Laranet.Data` | Published |
 | [Integrations](integrations.md) | `Laranet.EntityFrameworkCore`, `Laranet.AspNetCore` | Published |
 | [HTTP](http.md) | `Laranet.Http` | Published |
-| [Validation](validation.md) | `Laranet.AspNetCore.Validation` | Implemented for `0.3.0` |
+| [Validation](validation.md) | `Laranet.AspNetCore.Validation` | Published (Minimal APIs and MVC) |
+| [Web](../../src/Laranet.Web/README.md) | `Laranet.Web` | Published |
 
 ## How to read this reference
 
@@ -34,7 +35,7 @@ Modules that are planned or under evaluation, such as administrative resources, 
 not part of the published API. The [roadmap](../roadmap/README.md) tracks their status,
 and the [ecosystem architecture](../architecture/ecosystem.md) defines when a module is
 admitted. `Laranet.Http` and `Laranet.AspNetCore.Validation` are documented here;
-`Laranet.AspNetCore.Validation` ships with `0.3.0`.
+`Laranet.AspNetCore.Validation` ships with `0.4.8`.
 
 ## Related
 

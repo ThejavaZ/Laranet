@@ -18,7 +18,8 @@ your application uses.
 | `Laranet.Data` | Provider-neutral `IQueryable` search, sorting, filtering, and pagination | `dotnet add package Laranet.Data` |
 | `Laranet.EntityFrameworkCore` | Asynchronous pagination and optional conventions through EF Core | `dotnet add package Laranet.EntityFrameworkCore` |
 | `Laranet.AspNetCore` | Pagination HTTP headers and Minimal API results | `dotnet add package Laranet.AspNetCore` |
-| `Laranet.AspNetCore.Validation` | Optional FluentValidation endpoint filter for Minimal APIs (ships with `0.3.0`) | `dotnet add package Laranet.AspNetCore.Validation` |
+| `Laranet.AspNetCore.Validation` | Optional FluentValidation integration for Minimal APIs and MVC controllers | `dotnet add package Laranet.AspNetCore.Validation` |
+| `Laranet.Web` | Laravel-style route facade over native ASP.NET Core endpoint routing | `dotnet add package Laranet.Web` |
 | `Laranet` | Core package reserved for shared abstractions | `dotnet add package Laranet` |
 | `Laranet.Cli` | Project creation and code generation tool | See below |
 | `Laranet.Http` | Typed, cancellation-aware convenience layer with safe retries over `HttpClient` | `dotnet add package Laranet.Http` |
@@ -26,7 +27,7 @@ your application uses.
 `Laranet.EntityFrameworkCore` and `Laranet.AspNetCore` reference `Laranet.Data`, so
 you do not need to install `Laranet.Data` separately when you use them.
 `Laranet.AspNetCore.Validation` is independent: it references only FluentValidation and
-the ASP.NET Core shared framework, and ships with `0.3.0`.
+the ASP.NET Core shared framework, and ships with `0.4.8`.
 
 ## Install the CLI
 
@@ -81,13 +82,13 @@ dotnet nuget add source "$(pwd)/artifacts/packages" --name laranet-local
 Then install packages with the version produced by the build:
 
 ```bash
-dotnet add package Laranet.Data --version 0.4.5
+dotnet add package Laranet.Data --version 0.4.8
 ```
 
 Install the locally built CLI:
 
 ```bash
-dotnet tool install --global Laranet.Cli --version 0.4.5 --add-source artifacts/packages
+dotnet tool install --global Laranet.Cli --version 0.4.8 --add-source artifacts/packages
 ```
 
 Alternatively, add project references directly to `src/` while working inside the
@@ -96,7 +97,7 @@ repository. The projects in [`samples/`](../../samples) use this approach.
 ## Documentation status
 
 Laranet is in initial development. The package identifiers and installation commands
-above describe the `0.4.4` release. If a package is not available from NuGet yet, use
+above describe the `0.4.8` release. If a package is not available from NuGet yet, use
 the from-source workflow.
 
 ## Next steps

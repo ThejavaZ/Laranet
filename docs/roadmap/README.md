@@ -49,13 +49,14 @@ Laranet is a **toolkit, not an opinionated application framework**.
 
 | Package                       | Responsibility                                   | Status                     |
 | ----------------------------- | ------------------------------------------------ | -------------------------- |
-| `Laranet`                     | Core abstractions and shared functionality       | `0.3.1` release candidate; intentionally empty |
-| `Laranet.Data`                | Query extensions, pagination, searching, sorting | `0.3.1` release candidate |
-| `Laranet.EntityFrameworkCore` | EF Core integration, async query execution, and optional conventions | `0.3.1` release candidate |
-| `Laranet.AspNetCore`          | ASP.NET Core integration                         | `0.3.1` release candidate |
-| `Laranet.Cli`                 | Project and code generation commands             | `0.3.1` release candidate |
-| `Laranet.Http`                | Optional convenience layer over `HttpClient` with safe retries | `0.3.1` release candidate |
-| `Laranet.AspNetCore.Validation` | Optional FluentValidation endpoint filter for Minimal APIs | Implemented for `0.3.0` |
+| `Laranet`                     | Core abstractions and shared functionality       | Published (`0.4.8`); intentionally empty |
+| `Laranet.Data`                | Query extensions, pagination, searching, sorting | Published (`0.4.8`) |
+| `Laranet.EntityFrameworkCore` | EF Core integration, async query execution, and optional conventions | Published (`0.4.8`) |
+| `Laranet.AspNetCore`          | ASP.NET Core integration                         | Published (`0.4.8`) |
+| `Laranet.Cli`                 | Project and code generation commands             | Published (`0.4.8`) |
+| `Laranet.Http`                | Optional convenience layer over `HttpClient` with safe retries | Published (`0.4.8`) |
+| `Laranet.AspNetCore.Validation` | Optional FluentValidation integration for Minimal APIs and MVC | Published (`0.4.8`) |
+| `Laranet.Web` | Laravel-style route facade over native endpoint routing | Published (`0.4.8`) |
 | `Laranet.Analyzers`           | Optional Roslyn diagnostics                      | Planned for Version 5     |
 | `Laranet.Admin`               | Experimental provider-neutral admin contracts   | Prototype; V4 candidate |
 | `Laranet.Admin.AspNetCore`    | Razor-based admin UI                             | Candidate for Version 4   |
@@ -131,11 +132,11 @@ template, CRUD profile, and generated-code checks build every CLI command with
 Two gates remain before `1.0.0`, and both need external input rather than more code:
 Sprint 20 (validate against a real application) and the Version 2 feedback review.
 
-The `0.4.6` line carries ten packages: `Laranet` (intentionally empty),
+The `0.4.8` line carries eleven packages: `Laranet` (intentionally empty),
 `Laranet.Data`, `Laranet.EntityFrameworkCore`, `Laranet.AspNetCore`,
-`Laranet.AspNetCore.Validation`, `Laranet.Cli`, `Laranet.Http`, and the experimental
-`Laranet.Admin`, `Laranet.Admin.AspNetCore`, and `Laranet.Admin.EntityFrameworkCore`.
-The previous published line was `0.2.1`.
+`Laranet.AspNetCore.Validation`, `Laranet.Web`, `Laranet.Cli`, `Laranet.Http`, and the
+experimental `Laranet.Admin`, `Laranet.Admin.AspNetCore`, and
+`Laranet.Admin.EntityFrameworkCore`. The previous published line was `0.4.7`.
 
 [Version 4](v4.md) — the admin panel — is **postponed**: it stays experimental on
 `0.x` and graduates in `1.x`, so it no longer gates `1.0.0`. Its sprints remain open

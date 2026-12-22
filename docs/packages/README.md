@@ -8,7 +8,8 @@ application uses.
 | `Laranet.Data` | Provider-neutral query search, sorting, filtering, and pagination | `dotnet add package Laranet.Data` | [README](../../src/Laranet.Data/README.md) |
 | `Laranet.EntityFrameworkCore` | Asynchronous pagination and optional conventions through EF Core | `dotnet add package Laranet.EntityFrameworkCore` | [README](../../src/Laranet.EntityFrameworkCore/README.md) |
 | `Laranet.AspNetCore` | Pagination HTTP headers and Minimal API results | `dotnet add package Laranet.AspNetCore` | [README](../../src/Laranet.AspNetCore/README.md) |
-| `Laranet.AspNetCore.Validation` | Optional FluentValidation endpoint filter for Minimal APIs | `dotnet add package Laranet.AspNetCore.Validation` | [README](../../src/Laranet.AspNetCore.Validation/README.md) |
+| `Laranet.AspNetCore.Validation` | Optional FluentValidation integration for Minimal APIs and MVC controllers | `dotnet add package Laranet.AspNetCore.Validation` | [README](../../src/Laranet.AspNetCore.Validation/README.md) |
+| `Laranet.Web` | Laravel-style route facade over native ASP.NET Core endpoint routing | `dotnet add package Laranet.Web` | [README](../../src/Laranet.Web/README.md) |
 | `Laranet.Cli` | Project creation and code generation | `dotnet tool install --global Laranet.Cli` | [README](../../src/Laranet.Cli/README.md) |
 | `Laranet.Http` | Typed, cancellation-aware convenience layer with safe retries over `HttpClient` | `dotnet add package Laranet.Http` | [README](../../src/Laranet.Http/README.md) |
 | `Laranet.Admin` | Provider-neutral admin metadata and adapter contracts | `dotnet add package Laranet.Admin` | [README](../../src/Laranet.Admin/README.md) |
@@ -16,8 +17,8 @@ application uses.
 | `Laranet.Admin.EntityFrameworkCore` | EF Core admin data adapter | `dotnet add package Laranet.Admin.EntityFrameworkCore` | [README](../../src/Laranet.Admin.EntityFrameworkCore/README.md) |
 | `Laranet` | Core package reserved for shared abstractions | `dotnet add package Laranet` | [README](../../src/Laranet/README.md) |
 
-The seven production packages are prepared for the `0.4.x` release line. The experimental Admin packages remain outside the release train.
-`Laranet.Admin` remains experimental and is not part of the release train.
+The `0.4.8` line has eleven production packages, including `Laranet.Web`. The Admin
+packages are published but remain experimental.
 
 ## Dependency boundaries
 

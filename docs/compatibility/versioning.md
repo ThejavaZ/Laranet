@@ -86,19 +86,24 @@ Packages belonging to the same Laranet release should use consistent version num
 
 For example:
 
-| Package                     | Version |
-| --------------------------- | ------- |
-| Laranet                     | 0.4.4   |
-| Laranet.Data                | 0.4.4   |
-| Laranet.EntityFrameworkCore | 0.4.4   |
-| Laranet.AspNetCore          | 0.4.4   |
-| Laranet.AspNetCore.Validation | 0.4.4 |
-| Laranet.Http                | 0.4.4   |
-| Laranet.Cli                 | 0.4.4   |
+| Package                       | Version |
+| ----------------------------- | ------- |
+| Laranet                       | 0.4.8   |
+| Laranet.Data                  | 0.4.8   |
+| Laranet.EntityFrameworkCore   | 0.4.8   |
+| Laranet.AspNetCore            | 0.4.8   |
+| Laranet.AspNetCore.Validation | 0.4.8   |
+| Laranet.Web                   | 0.4.8   |
+| Laranet.Http                  | 0.4.8   |
+| Laranet.Cli                   | 0.4.8   |
+| Laranet.Admin                 | 0.4.8   |
+| Laranet.Admin.AspNetCore      | 0.4.8   |
+| Laranet.Admin.EntityFrameworkCore | 0.4.8 |
 
 Packages that are not part of a particular release do not need to be published.
-`Laranet.AspNetCore.Validation` is implemented for the planned `0.3.0` line, and
-the experimental `Laranet.Admin` prototype is not part of a release train.
+`Laranet.AspNetCore.Validation` ships with `0.4.8` for Minimal APIs and MVC
+controllers, and the experimental `Laranet.Admin` packages are published but remain
+outside the compatibility promise.
 
 Independent package versioning may be considered in the future if it provides a meaningful benefit and can be managed without creating unnecessary compatibility complexity. The exception process, including the triggers that justify independent runtime and tooling lanes, is defined in [ADR-0008](../architecture/decisions/0008-runtime-and-tooling-versioning.md).
 

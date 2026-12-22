@@ -11,10 +11,12 @@ documented in the [changelog](../../CHANGELOG.md) and in this guide.
 
 ## Current release status
 
-The current release candidate is `0.4.4`. It adds the optional FluentValidation
-Minimal API integration, CLI CQRS/database/configuration generators, and
-`laranet doctor`. The new APIs are additive; the experimental Admin prototype is
-not part of this release.
+The current release is `0.4.8`. It adds ASP.NET Core Identity and JWT to the default
+template, provider-selectable EF Core with SQLite by default, `Laranet.Web`, CLI route
+and migration commands, entity/migration/persistence generators, configuration-aware
+`doctor` checks, and FluentValidation support for both Minimal APIs and MVC controllers.
+The new APIs are additive; the experimental Admin packages are published but remain
+outside the compatibility promise.
 
 This page is the place where each published migration will be recorded.
 

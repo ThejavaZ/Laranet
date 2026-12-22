@@ -1,7 +1,8 @@
 # Validation
 
-> **Status:** Sprint 18.3 is implemented. `Laranet.AspNetCore.Validation` ships with
-> `0.3.0` as an optional, independently consumable package. Native ASP.NET Core
+> **Status:** Implemented. `Laranet.AspNetCore.Validation` ships with `0.4.8` as an
+> optional, independently consumable package for Minimal APIs and MVC controllers.
+> Native ASP.NET Core
 > validation remains the default; see the [roadmap](../roadmap/v3.md).
 
 Laranet does not introduce a validation engine, a `FormRequest` clone, or a custom
