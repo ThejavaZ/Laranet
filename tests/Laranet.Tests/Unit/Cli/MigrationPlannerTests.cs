@@ -55,6 +55,20 @@ public class MigrationPlannerTests
     }
 
     [Fact]
+    public void CreateMigration_ShouldUseTheNativeOutputDirectory()
+    {
+        var steps = MigrationPlanner.CreateMigration("AddProduct");
+
+        Assert.Equal(
+            [
+                "restore",
+                "tool restore",
+                "ef migrations add AddProduct --output-dir Database/Migrations",
+            ],
+            steps.Select(step => step.Arguments));
+    }
+
+    [Fact]
     public void DetectProvider_ShouldReadGeneratedDatabaseConfig()
     {
         using var directory = new TemporaryDirectory();

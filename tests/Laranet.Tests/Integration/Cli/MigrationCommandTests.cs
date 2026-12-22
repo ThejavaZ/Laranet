@@ -25,6 +25,15 @@ public class MigrationCommandTests
     }
 
     [Fact]
+    public void MakeMigration_ShouldExposeCommand()
+    {
+        var result = Run("make:migration", "--help");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("Database/Migrations", result.Output, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Migrate_ShouldFail_WhenProjectHasNoEfConventions()
     {
         using var directory = new TemporaryDirectory();

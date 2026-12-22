@@ -33,6 +33,54 @@ internal static class MigrationRunner
             error);
     }
 
+    /// <summary>
+    /// Adds a migration to a generated project.
+    /// </summary>
+    /// <param name="parseResult">The parsed command line.</param>
+    /// <param name="nameArgument">The migration name argument.</param>
+    /// <param name="pathOption">The path option.</param>
+    /// <param name="output">The output writer.</param>
+    /// <param name="error">The error writer.</param>
+    /// <param name="processes">An optional process runner for tests.</param>
+    /// <returns>The exit code.</returns>
+    public static int AddMigration(
+        ParseResult parseResult,
+        Argument<string?> nameArgument,
+        Option<string> pathOption,
+        TextWriter output,
+        TextWriter error,
+        IMigrationProcessRunner? processes = null)
+    {
+        return CliGuard.Run(
+            () =>
+            {
+                var projectFile = ProjectResolver.Resolve(
+                    parseResult.GetValue(pathOption) ?? ".");
+                var projectDirectory = Path.GetDirectoryName(projectFile)!;
+                var name = NameNormalizer.Normalize(parseResult.GetValue(nameArgument) ?? string.Empty);
+                var steps = MigrationPlanner.CreateMigration(name);
+                var runner = processes ?? new DotNetProcessRunner();
+
+                foreach (var step in steps)
+                {
+                    var exitCode = runner.Run(
+                        step.Arguments,
+                        projectDirectory,
+                        output,
+                        error,
+                        step.Environment);
+
+                    if (exitCode != 0)
+                    {
+                        return exitCode;
+                    }
+                }
+
+                return 0;
+            },
+            error);
+    }
+
     private static int Execute(
         ParseResult parseResult,
         Option<string> pathOption,

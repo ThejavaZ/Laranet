@@ -269,6 +269,8 @@ other properties that require human judgment.
 | `laranet doctor` | Deterministic project diagnostics |
 | `laranet route:list` | Routes declared in `Routes/Web.cs` and `Routes/Api.cs` |
 | `laranet make:model <name>` | A model class in `Models/` |
+| `laranet make:entity <name>` | A persisted entity, EF configuration and DbSet |
+| `laranet make:migration <name>` | An EF migration under `Database/Migrations` |
 | `laranet make:service <name>` | A service class in `Services/` |
 | `laranet make:controller <name>` | An ASP.NET Core controller in `Controllers/` |
 | `laranet make:middleware <name>` | An ASP.NET Core middleware in `Middleware/` |

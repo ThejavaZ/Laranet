@@ -23,6 +23,9 @@ internal sealed class TemplateCatalog
         [GeneratorKind.View] = "view.tpl",
         [GeneratorKind.Request] = "request.tpl",
         [GeneratorKind.RequestValidator] = "requestvalidator.tpl",
+        [GeneratorKind.Entity] = "entity.tpl",
+        [GeneratorKind.EntityConfiguration] = "entityconfiguration.tpl",
+        [GeneratorKind.EntityDbSet] = "entitydbset.tpl",
     };
 
     private readonly string? directory;

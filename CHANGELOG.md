@@ -46,6 +46,9 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
   `App/Http/Controllers`, `Database/DbContexts`, ...) instead of the root folders.
 - Common generators have short aliases (`mm`, `ms`, `mc`, `mcr`, `mr`, `mrepo`), and a
   mistyped option like `-mcr` suggests the matching command.
+- `make:entity` generates a persisted object with its EF configuration and DbSet in the
+  application layout, and `make:migration` adds a migration under
+  `Database/Migrations` with the pinned EF Core tool.
 - `laranet migrate`, `laranet migrate:fresh`, and `laranet migrate:fresh --seed` wrap
   the pinned EF Core tool. Generated projects expose `--laranet-seed` so seeding runs
   without starting the web server. The commands reject a connection string that does

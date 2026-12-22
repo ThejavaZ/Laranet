@@ -79,6 +79,21 @@ internal static partial class MigrationPlanner
         value.Contains(keyword, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
+    /// Builds the steps for adding a migration with the native output directory.
+    /// </summary>
+    /// <param name="name">The migration name.</param>
+    /// <returns>The steps, in execution order.</returns>
+    public static IReadOnlyList<MigrationStep> CreateMigration(string name)
+    {
+        return
+        [
+            new MigrationStep("restore"),
+            new MigrationStep("tool restore"),
+            new MigrationStep($"ef migrations add {name} --output-dir Database/Migrations"),
+        ];
+    }
+
+    /// <summary>
     /// Builds the steps for a migrate operation.
     /// </summary>
     /// <param name="fresh">Whether to drop the database before applying migrations.</param>

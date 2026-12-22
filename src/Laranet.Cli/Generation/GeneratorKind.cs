@@ -23,4 +23,7 @@ internal enum GeneratorKind
     View,
     Request,
     RequestValidator,
+    Entity,
+    EntityConfiguration,
+    EntityDbSet,
 }

@@ -14,6 +14,7 @@ internal static class ListCommand
         {
             "new",
             "make:model",
+            "make:entity",
             "make:service",
             "make:controller",
             "make:middleware",
@@ -33,6 +34,7 @@ internal static class ListCommand
         ("Base de datos", new[]
         {
             "make:dbcontext",
+            "make:migration",
             "migrate",
             "migrate:fresh",
         }),
@@ -60,6 +62,7 @@ internal static class ListCommand
     {
         ["new"] = "Crea un proyecto Laranet.",
         ["make:model"] = "Genera una clase de modelo.",
+        ["make:entity"] = "Genera una entidad persistida, su configuración EF y su DbSet.",
         ["make:service"] = "Genera una clase de servicio.",
         ["make:controller"] = "Genera un controlador ASP.NET Core.",
         ["make:middleware"] = "Genera un middleware ASP.NET Core.",
@@ -79,6 +82,7 @@ internal static class ListCommand
         ["admin:user"] = "Genera un seeder para el primer usuario admin.",
         ["admin:check"] = "Valida la instalación del panel admin.",
         ["make:dbcontext"] = "Genera un DbContext, configuraciones y factory.",
+        ["make:migration"] = "Añade una migración EF en Database/Migrations.",
         ["migrate"] = "Aplica las migraciones pendientes.",
         ["migrate:fresh"] = "Recrea la base de datos y aplica todas las migraciones.",
         ["doctor"] = "Verifica dependencias, versiones y riesgos del proyecto.",

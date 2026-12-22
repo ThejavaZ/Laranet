@@ -102,6 +102,19 @@ Inside a `laranet` project, generators follow the generated layout (`App/Models`
 aliases: `mm`, `ms`, `mc`, `mcr` (`make:crud`), `mr` and `mrepo`. A mistyped option such
 as `-mcr` suggests the matching command.
 
+Persisted objects follow a three-step flow inside a `laranet` project:
+
+```bash
+laranet make:entity Product --fields "Title:string,Price:decimal"
+laranet make:migration AddProduct
+laranet migrate
+```
+
+`make:entity` writes the entity to `App/Models`, its `IEntityTypeConfiguration` to
+`Database/Configurations`, and a partial `AppDbContext` DbSet to `Database/DbSets`.
+`make:migration` uses the EF tool pinned by the project and keeps the native
+`Database/Migrations` output directory.
+
 Razor and request generation:
 
 ```bash

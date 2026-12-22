@@ -26,6 +26,7 @@ internal static class CliApplication
         rootCommand.Subcommands.Add(RouteListCommand.Create(output, error));
         rootCommand.Subcommands.Add(MigrationCommands.CreateMigrate(output, error));
         rootCommand.Subcommands.Add(MigrationCommands.CreateMigrateFresh(output, error));
+        rootCommand.Subcommands.Add(MigrationCommands.CreateMakeMigration(output, error));
 
         foreach (var command in MakeCommands.Create(output, error, input))
         {

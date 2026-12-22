@@ -50,6 +50,33 @@ internal static class MigrationCommands
         return command;
     }
 
+    /// <summary>
+    /// Creates the <c>make:migration</c> command.
+    /// </summary>
+    /// <param name="output">The output writer.</param>
+    /// <param name="error">The error writer.</param>
+    /// <returns>The command.</returns>
+    public static Command CreateMakeMigration(TextWriter output, TextWriter error)
+    {
+        var name = new Argument<string?>("name")
+        {
+            Description = "The migration name, such as AddProduct.",
+            Arity = ArgumentArity.ZeroOrOne,
+        };
+        var path = CreatePathOption();
+
+        var command = new Command(
+            "make:migration",
+            "Adds an EF Core migration under Database/Migrations.");
+
+        command.Arguments.Add(name);
+        command.Options.Add(path);
+        command.SetAction(parseResult =>
+            MigrationRunner.AddMigration(parseResult, name, path, output, error));
+
+        return command;
+    }
+
     private static Option<string> CreatePathOption() => new("--path", "-p")
     {
         Description = "The project directory to migrate. Defaults to the current directory.",

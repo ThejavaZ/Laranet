@@ -26,6 +26,9 @@ internal static class GeneratorRegistry
             [GeneratorKind.View] = new ViewGenerator(),
             [GeneratorKind.Request] = new RequestGenerator(),
             [GeneratorKind.RequestValidator] = new RequestGenerator(),
+            [GeneratorKind.Entity] = new EntityGenerator(),
+            [GeneratorKind.EntityConfiguration] = new EntityGenerator(),
+            [GeneratorKind.EntityDbSet] = new EntityGenerator(),
         };
 
     /// <summary>

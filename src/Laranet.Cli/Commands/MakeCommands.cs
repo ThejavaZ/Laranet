@@ -76,6 +76,8 @@ internal static class MakeCommands
 
         yield return CreateRequest(output, error, input);
 
+        yield return CreateEntity(output, error, input);
+
         yield return ApiResourceCommand.Create(output, error, input);
 
         yield return CrudCommand.Create(output, error, input);
@@ -168,6 +170,47 @@ internal static class MakeCommands
 
         command.SetAction(parseResult => GeneratorRunner.Run(
             GeneratorKind.Request,
+            parseResult,
+            arguments,
+            input,
+            output,
+            error,
+            parse => new GenerationSettings(
+                Fields: CrudFieldParser.Parse(parse.GetValue(fields)))));
+
+        return command;
+    }
+
+    private static Command CreateEntity(
+        TextWriter output,
+        TextWriter error,
+        TextReader input)
+    {
+        var arguments = new GeneratorArguments(
+            CommandSymbols.Name("The persisted entity name."),
+            CommandSymbols.Output(),
+            CommandSymbols.Namespace(),
+            CommandSymbols.Force(),
+            CommandSymbols.DryRun(),
+            CommandSymbols.Flat(),
+            CommandSymbols.Interactive());
+        var fields = new Option<string?>("--fields")
+        {
+            Description =
+                "The entity fields as Name:type pairs separated by commas. " +
+                "Inherited Laranet fields are ignored.",
+        };
+
+        var command = CommandSymbols.CreateGeneratorCommand(
+            "make:entity",
+            "Generates a persisted entity, its EF configuration and its DbSet.",
+            arguments,
+            alias: "me");
+
+        command.Options.Add(fields);
+
+        command.SetAction(parseResult => GeneratorRunner.Run(
+            GeneratorKind.Entity,
             parseResult,
             arguments,
             input,
