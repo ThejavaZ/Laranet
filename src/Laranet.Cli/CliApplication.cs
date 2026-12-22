@@ -47,6 +47,33 @@ internal static class CliApplication
 
         var rootCommand = CreateRootCommand(output, error, input);
         var knownCommands = CollectCommandNames(rootCommand);
+        var knownOptions = CollectOptionNames(rootCommand);
+
+        foreach (var token in args.Skip(1))
+        {
+            if (!token.StartsWith("-", StringComparison.Ordinal) || token.Length < 2)
+            {
+                continue;
+            }
+
+            var flag = token.Split('=', 2)[0];
+
+            if (knownOptions.Contains(flag))
+            {
+                continue;
+            }
+
+            var alias = flag.TrimStart('-');
+
+            if (knownCommands.Contains(alias))
+            {
+                CliStyle.WriteError(
+                    error,
+                    $"option '{token}' was not recognized.",
+                    $"did you mean `laranet {alias} <name>`?");
+                return 1;
+            }
+        }
 
         if (args.Length > 0 && !args[0].StartsWith("-", StringComparison.Ordinal)
             && !knownCommands.Contains(args[0]))
@@ -70,6 +97,26 @@ internal static class CliApplication
         };
 
         return rootCommand.Parse(args).Invoke(configuration);
+    }
+
+    private static HashSet<string> CollectOptionNames(RootCommand rootCommand)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var command in new[] { rootCommand }.Concat(rootCommand.Subcommands))
+        {
+            foreach (var option in command.Options)
+            {
+                names.Add(option.Name);
+
+                foreach (var alias in option.Aliases)
+                {
+                    names.Add(alias);
+                }
+            }
+        }
+
+        return names;
     }
 
     private static HashSet<string> CollectCommandNames(RootCommand rootCommand)

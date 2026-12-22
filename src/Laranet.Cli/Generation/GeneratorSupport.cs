@@ -5,6 +5,24 @@ namespace Laranet.Cli.Generation;
 /// </summary>
 internal static class GeneratorSupport
 {
+    private static readonly IReadOnlyDictionary<string, string[]> LaranetFolders =
+        new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            ["Models"] = ["App", "Models"],
+            ["Contracts"] = ["App", "Http", "Contracts"],
+            ["Controllers"] = ["App", "Http", "Controllers"],
+            ["Services"] = ["App", "Services"],
+            ["Repository"] = ["App", "Http", "Repository"],
+            ["Repositories"] = ["App", "Http", "Repository"],
+            ["Extensions"] = ["App", "Extensions"],
+            ["Middleware"] = ["App", "Middleware"],
+            ["Configuration"] = ["Config"],
+            ["DbContexts"] = ["Database", "DbContexts"],
+            ["Configurations"] = ["Database", "Configurations"],
+            ["Factories"] = ["Database", "Factories"],
+            ["Seeders"] = ["Database", "Seeders"],
+        };
+
     /// <summary>
     /// Resolves the target directory and namespace for convention folders.
     /// </summary>
@@ -15,11 +33,22 @@ internal static class GeneratorSupport
         GenerationContext context,
         params string[] folders)
     {
-        return context.Flat || folders.Length == 0
-            ? (context.OutputDirectory, context.BaseNamespace)
-            : (
-                Path.Combine([context.OutputDirectory, .. folders]),
-                $"{context.BaseNamespace}.{string.Join('.', folders)}");
+        if (context.Flat || folders.Length == 0)
+        {
+            return (context.OutputDirectory, context.BaseNamespace);
+        }
+
+        var effective = folders;
+
+        if (LaranetProjectDetector.IsLaranetProject(context.OutputDirectory) &&
+            LaranetFolders.TryGetValue(string.Join('/', folders), out var mapped))
+        {
+            effective = mapped;
+        }
+
+        return (
+            Path.Combine([context.OutputDirectory, .. effective]),
+            $"{context.BaseNamespace}.{string.Join('.', effective)}");
     }
 
     /// <summary>

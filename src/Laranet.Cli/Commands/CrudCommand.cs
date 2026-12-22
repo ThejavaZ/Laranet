@@ -46,6 +46,8 @@ internal static class CrudCommand
             "make:crud",
             "Generates an entity, DTOs, and CRUD endpoints for an entity.");
 
+        command.Aliases.Add("mcr");
+
         command.Arguments.Add(arguments.Name);
         command.Options.Add(arguments.Output);
         command.Options.Add(arguments.Namespace);

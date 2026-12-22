@@ -29,7 +29,8 @@ internal static class ApiResourceCommand
         var command = CommandSymbols.CreateGeneratorCommand(
             "make:resource",
             "Generates an API resource view model for a response.",
-            arguments);
+            arguments,
+            alias: "mr");
 
         command.Options.Add(arguments.Fields);
 

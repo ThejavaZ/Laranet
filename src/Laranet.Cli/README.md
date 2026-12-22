@@ -132,6 +132,13 @@ The project folder keeps the name you pass, while the root namespace is
 normalized to PascalCase: `laranet new my-api` creates the `my-api` folder with
 the `MyApi` namespace.
 
+Generators detect a `laranet` project and use its layout: `make:model Product` writes
+`App/Models/Product.cs`, `make:controller Product` writes
+`App/Http/Controllers/ProductController.cs`, and `make:dbcontext Store` writes
+`Database/DbContexts/StoreContext.cs`. Short aliases are available for the common
+ones: `mm` (`make:model`), `ms`, `mc`, `mcr` (`make:crud`), `mr` and `mrepo`. A mistyped
+option such as `-mcr` suggests `laranet mcr <name>` instead of failing silently.
+
 The `laranet` template defaults to SQLite and generates `Database/<name>.db` when
 the app runs, so it works without a server. Use `--database sqlserver`, `postgres`,
 `mysql`, or `mariadb` for another provider; the generated project pins the matching

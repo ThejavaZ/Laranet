@@ -19,7 +19,8 @@ internal static class MakeCommands
             GeneratorKind.Model,
             output,
             error,
-            input);
+            input,
+            alias: "mm");
 
         yield return Create(
             "make:service",
@@ -27,7 +28,8 @@ internal static class MakeCommands
             GeneratorKind.Service,
             output,
             error,
-            input);
+            input,
+            alias: "ms");
 
         yield return Create(
             "make:controller",
@@ -35,7 +37,8 @@ internal static class MakeCommands
             GeneratorKind.Controller,
             output,
             error,
-            input);
+            input,
+            alias: "mc");
 
         yield return Create(
             "make:middleware",
@@ -83,7 +86,8 @@ internal static class MakeCommands
             GeneratorKind.Repository,
             output,
             error,
-            input);
+            input,
+            alias: "mrepo");
 
         foreach (var command in CqrsCommands.Create(output, error, input))
         {
@@ -108,7 +112,8 @@ internal static class MakeCommands
         TextWriter output,
         TextWriter error,
         TextReader input,
-        Func<string, string>? nameFactory = null)
+        Func<string, string>? nameFactory = null,
+        string? alias = null)
     {
         var arguments = new GeneratorArguments(
             CommandSymbols.Name("The name of the type to generate."),
@@ -119,7 +124,7 @@ internal static class MakeCommands
             CommandSymbols.Flat(),
             CommandSymbols.Interactive());
 
-        var command = CommandSymbols.CreateGeneratorCommand(name, description, arguments);
+        var command = CommandSymbols.CreateGeneratorCommand(name, description, arguments, alias);
 
         command.SetAction(
             parseResult => GeneratorRunner.Run(

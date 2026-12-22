@@ -97,6 +97,11 @@ laranet make:command CreateOrder --with-handler
 laranet make:query FindOrder --mediator mediatr
 ```
 
+Inside a `laranet` project, generators follow the generated layout (`App/Models`,
+`App/Http/Controllers`, `Database/DbContexts`, ...). Common generators also have short
+aliases: `mm`, `ms`, `mc`, `mcr` (`make:crud`), `mr` and `mrepo`. A mistyped option such
+as `-mcr` suggests the matching command.
+
 Razor and request generation:
 
 ```bash

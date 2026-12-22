@@ -91,13 +91,21 @@ internal static class CommandSymbols
     /// <param name="name">The command name.</param>
     /// <param name="description">The help text.</param>
     /// <param name="arguments">The symbols held by the command.</param>
+    /// <param name="alias">An optional short alias for the command.</param>
     /// <returns>The command.</returns>
     public static Command CreateGeneratorCommand(
         string name,
         string description,
-        GeneratorArguments arguments)
+        GeneratorArguments arguments,
+        string? alias = null)
     {
         var command = new Command(name, description);
+
+        if (alias is not null)
+        {
+            command.Aliases.Add(alias);
+        }
+
         AddGeneratorSymbols(command, arguments);
 
         return command;
