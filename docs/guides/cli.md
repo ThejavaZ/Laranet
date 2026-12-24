@@ -35,7 +35,7 @@ laranet new my-tool --template console --layout project
 
 | Template | Structure |
 | --- | --- |
-| `laranet` (default) | One Web SDK project with `Config/`, Identity + JWT, EF Core with an initial migration, error handling, and stub domain classes marked `STUB — replace`. |
+| `laranet` (default) | One Web SDK project with `Config/`, Identity + JWT, EF Core with an initial migration, error handling, Tailwind CSS v4, `wwwroot/` + `Storage/`, Docker Compose, and stub domain classes marked `STUB — replace`. |
 | `minimal-api` | One Web SDK project with endpoints in `Program.cs`. |
 | `mvc` | One Web SDK project with controllers and Razor views. |
 | `layered` | Domain, application, infrastructure, and web projects. |
@@ -66,6 +66,34 @@ The generated project references the matching EF Core provider, ships a migratio
 for that engine, and documents its connection string. SQLite needs no connection
 string; the other providers expect one through user-secrets or
 `ConnectionStrings__DefaultConnection`.
+
+## Web assets, storage, and Docker
+
+The `laranet` template builds its CSS without Node.js: `dotnet build` compiles
+`Styles/app.css` into `wwwroot/css/app.css` with the pinned Tailwind CSS v4 standalone
+CLI before compiling C#. The binary is checksum-verified and cached in
+`~/.laranet/tools` (override with `LARANET_TAILWIND_DIR`); `scripts/tailwind.sh --watch`
+(`scripts/tailwind.ps1 --watch` on Windows) rebuilds on change. The MSBuild target is
+incremental, and `LaranetTailwindSkip=true` skips it.
+
+`wwwroot/` is the native web root (`/css/app.css`, `/favicon.svg`). `Storage/` holds
+uploads and logs outside the web root; it is ignored by git except for `.gitkeep`, and
+uploads must be served through an endpoint that resolves `UploadConfig.ResolveUploadsPath`
+rather than static-file middleware.
+
+`docker-compose.yml` uses `.env` (copy `.env.example` first; `.env` is ignored by git and
+ships generated development-only secrets) as the single source of variables:
+
+```bash
+docker compose up                         # default dependencies only (Mailpit, plus the DB for server providers)
+docker compose --profile full up --build  # include the application on http://localhost:8080
+docker compose --profile cache up -d      # optional Redis
+```
+
+Mailpit listens on SMTP `1025` and its UI on `8025`; every service declares a real
+healthcheck, and the app waits for `service_healthy`. `DB_HOST=localhost` is for the app
+running on the host, while the app container overrides it with the compose service name.
+`AGENTS.md` is generated with the layout, commands, and conventions of the new project.
 
 | Layout | Structure |
 | --- | --- |
@@ -102,6 +130,20 @@ Inside a `laranet` project, generators follow the generated layout (`App/Models`
 aliases: `mm`, `ms`, `mc`, `mcr` (`make:crud`), `mr` and `mrepo`. A mistyped option such
 as `-mcr` suggests the matching command.
 
+Two opt-in shapes keep the generated code predictable:
+
+```bash
+laranet make:controller Product --profile mvc   # default: --profile api
+laranet make:service Product --interface       # IProductService + ProductService
+laranet make:repository Product --interface    # IProductRepository + ProductRepository
+```
+
+`--profile api` emits `Index/Show/Store/Update/Destroy` on an `[ApiController]`;
+`--profile mvc` emits `Index/Show/Create/Store/Edit/Update/Destroy` on a `Controller`.
+`--interface` writes the contract next to the implementation (in `App/Services/Interfaces`
+inside a `laranet` project) and makes the class implement it. Interfaces are opt-in
+because a repository abstraction must stay justified by a real use case.
+
 Persisted objects follow a three-step flow inside a `laranet` project:
 
 ```bash
@@ -130,13 +172,13 @@ Pages in `Routes/Web.cs`. Requests generate a DTO plus a validator that runs thr
 | Command | Output |
 | --- | --- |
 | `make:model <name>` | `Models/<Name>.cs` |
-| `make:service <name>` | `Services/<Name>Service.cs` |
-| `make:controller <name>` | `Controllers/<Name>Controller.cs` |
+| `make:service <name>` | `Services/<Name>Service.cs`; with `--interface`, also `Services/Interfaces/I<Name>Service.cs` |
+| `make:controller <name>` | `Controllers/<Name>Controller.cs` with `--profile api` (default) or `--profile mvc` conventions |
 | `make:middleware <name>` | `Middleware/<Name>Middleware.cs` |
 | `make:all <name>` | Model, service, and controller |
 | `make:resource <name>` | API resource view model with `FromEntity` |
 | `make:crud <entity>` | Entity, DTOs, and CRUD endpoints |
-| `make:repository <name>` | Optional `Repositories/<Name>Repository.cs` scaffold |
+| `make:repository <name>` | Optional `Repositories/<Name>Repository.cs` scaffold; with `--interface`, also its contract |
 | `make:page <path>` | `Pages/<Path>.cshtml`, with a route derived from the path |
 | `make:view <path>` | `Views/<Path>.cshtml` |
 | `make:request <name>` | `App/Http/Requests/<Name>Request.cs` and its FluentValidation validator |

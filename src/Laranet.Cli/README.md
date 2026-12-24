@@ -271,8 +271,8 @@ other properties that require human judgment.
 | `laranet make:model <name>` | A model class in `Models/` |
 | `laranet make:entity <name>` | A persisted entity, EF configuration and DbSet |
 | `laranet make:migration <name>` | An EF migration under `Database/Migrations` |
-| `laranet make:service <name>` | A service class in `Services/` |
-| `laranet make:controller <name>` | An ASP.NET Core controller in `Controllers/` |
+| `laranet make:service <name>` | A service class in `Services/` (with `--interface`, its contract too) |
+| `laranet make:controller <name>` | An ASP.NET Core controller in `Controllers/` (`--profile api` default, or `mvc`) |
 | `laranet make:middleware <name>` | An ASP.NET Core middleware in `Middleware/` |
 | `laranet make:all <name>` | A model, a service, and a controller together |
 | `laranet make:resource <name>` | An API resource view model with `FromEntity` |
@@ -339,6 +339,52 @@ namespace MyApp.Controllers;
 [Route("api/[controller]")]
 public sealed class ProductController : ControllerBase
 {
+    /// <summary>Lists resources.</summary>
+    [HttpGet]
+    public IActionResult Index() => Ok();
+
+    /// <summary>Returns one resource by id.</summary>
+    [HttpGet("{id}")]
+    public IActionResult Show(string id) => Ok();
+
+    /// <summary>Creates a resource.</summary>
+    [HttpPost]
+    public IActionResult Store() => Created();
+
+    /// <summary>Updates a resource.</summary>
+    [HttpPut("{id}")]
+    public IActionResult Update(string id) => NoContent();
+
+    /// <summary>Deletes a resource.</summary>
+    [HttpDelete("{id}")]
+    public IActionResult Destroy(string id) => NoContent();
+}
+```
+
+The default `api` profile emits those five actions. The MVC profile emits the seven
+view-oriented actions instead:
+
+```bash
+laranet make:controller Product --profile mvc
+```
+
+```csharp
+public sealed class ProductController : Controller
+{
+    public IActionResult Index() => View();
+    public IActionResult Show(string id) => View();
+    public IActionResult Create() => View();
+
+    [HttpPost]
+    public IActionResult Store() => RedirectToAction(nameof(Index));
+
+    public IActionResult Edit(string id) => View();
+
+    [HttpPost]
+    public IActionResult Update(string id) => RedirectToAction(nameof(Index));
+
+    [HttpPost]
+    public IActionResult Destroy(string id) => RedirectToAction(nameof(Index));
 }
 ```
 
@@ -375,6 +421,14 @@ laranet make:repository Product
 This creates an empty `Repositories/ProductRepository.cs` scaffold. Complete it
 only when the abstraction solves a real problem in your application. It is never
 included in `make:resource`.
+
+`make:service` and `make:repository` accept `--interface` for projects that do
+want the contract: it writes `I<Name>Service` / `I<Name>Repository` next to the
+implementation and makes the class implement it.
+
+```bash
+laranet make:repository Product --interface
+```
 
 ## Generate CQRS code
 

@@ -4,6 +4,43 @@ All notable changes to Laranet will be documented in this file.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- The `laranet` template compiles Tailwind CSS v4 with the pinned standalone CLI
+  (no Node.js/npm/Vite): `Styles/app.css`, `scripts/tailwind.sh` /
+  `scripts/tailwind.ps1` with checksum-verified download and a user-level cache
+  (`~/.laranet/tools`, override with `LARANET_TAILWIND_DIR`), and an incremental
+  `LaranetTailwindCss` MSBuild target that runs before `BeforeBuild`.
+- `wwwroot/` (native web root with `favicon.svg`) and `Storage/` for uploads and logs,
+  outside the web root and ignored by git except for `.gitkeep`.
+- `docker-compose.yml` for the `laranet` template: Mailpit (SMTP `1025`, UI `8025`) and
+  the database service for server providers as default dependencies, Redis under the
+  `cache` profile, and the application under the `full` profile. `docker compose up`
+  never starts the application.
+- `.env` (with generated development secrets) and `.env.example` as the single source of
+  compose and container variables; `docker compose config` is valid for all five
+  providers.
+- A generated `AGENTS.md` describing the layout, commands, and conventions of the new
+  project.
+- `make:controller --profile api|mvc` emits the matching action conventions
+  (`Index/Show/Store/Update/Destroy` for API, `Index/Show/Create/Store/Edit/Update/Destroy`
+  for MVC).
+- `make:service --interface` and `make:repository --interface` generate the
+  `I<Name>Service` / `I<Name>Repository` contract next to the implementation and make it
+  implement it.
+
+### Changed
+
+- The `laranet` example user listing now uses Laranet for real: `Common/PagedQuery` is a
+  `[FromQuery]`-bindable query object, the repository composes `Search`, an allowlisted
+  `OrderBy`, and `PaginateAsync`, and the controller returns `PagedResult<T>` with the
+  `Laranet.AspNetCore` pagination headers.
+- `Config/UploadConfig` resolves `Storage/uploads` and `Storage/logs` through
+  `ResolveUploadsPath` / `ResolveLogsPath` and documents serving uploads through an
+  authorized endpoint instead of static-file middleware.
+
 ## [0.4.8] - 2026-12-22
 
 This line publishes the work completed after the published `0.4.7` packages. NuGet

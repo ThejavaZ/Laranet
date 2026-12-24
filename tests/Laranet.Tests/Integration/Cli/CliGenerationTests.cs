@@ -838,6 +838,130 @@ public class CliGenerationTests
         Assert.False(File.Exists(directory.GetPath("Repositories", "ProductRepository.cs")));
     }
 
+    [Fact]
+    public void MakeController_ShouldGenerateApiActionConventionsByDefault()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            "make:controller",
+            "product",
+            "--output",
+            directory.Root,
+            "--namespace",
+            "Test.App");
+
+        Assert.Equal(0, result.ExitCode);
+
+        var content = File.ReadAllText(directory.GetPath("Controllers", "ProductController.cs"));
+
+        foreach (var action in new[] { "Index", "Show", "Store", "Update", "Destroy" })
+        {
+            Assert.Contains($"IActionResult {action}(", content);
+        }
+
+        Assert.Contains("[ApiController]", content);
+    }
+
+    [Fact]
+    public void MakeController_ShouldGenerateMvcActionConventions()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            "make:controller",
+            "product",
+            "--profile",
+            "mvc",
+            "--output",
+            directory.Root,
+            "--namespace",
+            "Test.App");
+
+        Assert.Equal(0, result.ExitCode);
+
+        var content = File.ReadAllText(directory.GetPath("Controllers", "ProductController.cs"));
+
+        foreach (var action in new[] { "Index", "Show", "Create", "Store", "Edit", "Update", "Destroy" })
+        {
+            Assert.Contains($"IActionResult {action}(", content);
+        }
+
+        Assert.Contains("public sealed class ProductController : Controller", content);
+        Assert.DoesNotContain("[ApiController]", content);
+    }
+
+    [Fact]
+    public void MakeController_ShouldRejectUnknownProfile()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            "make:controller",
+            "product",
+            "--profile",
+            "invalid",
+            "--output",
+            directory.Root,
+            "--namespace",
+            "Test.App");
+
+        Assert.NotEqual(0, result.ExitCode);
+        Assert.Contains("not a known controller profile", result.Error);
+    }
+
+    [Fact]
+    public void MakeService_ShouldGenerateInterfaceWhenRequested()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            "make:service",
+            "product",
+            "--interface",
+            "--output",
+            directory.Root,
+            "--namespace",
+            "Test.App");
+
+        Assert.Equal(0, result.ExitCode);
+
+        var contract = File.ReadAllText(
+            directory.GetPath("Services", "Interfaces", "IProductService.cs"));
+        Assert.Contains("namespace Test.App.Services.Interfaces;", contract);
+        Assert.Contains("public interface IProductService", contract);
+
+        var implementation = File.ReadAllText(
+            directory.GetPath("Services", "ProductService.cs"));
+        Assert.Contains("using Test.App.Services.Interfaces;", implementation);
+        Assert.Contains("public sealed class ProductService : IProductService", implementation);
+    }
+
+    [Fact]
+    public void MakeRepository_ShouldGenerateInterfaceWhenRequested()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            "make:repository",
+            "product",
+            "--interface",
+            "--output",
+            directory.Root,
+            "--namespace",
+            "Test.App");
+
+        Assert.Equal(0, result.ExitCode);
+
+        var contract = File.ReadAllText(
+            directory.GetPath("Repositories", "IProductRepository.cs"));
+        Assert.Contains("public interface IProductRepository", contract);
+
+        var implementation = File.ReadAllText(
+            directory.GetPath("Repositories", "ProductRepository.cs"));
+        Assert.Contains("public sealed class ProductRepository : IProductRepository", implementation);
+    }
+
     private static CommandResult Run(params string[] args)
     {
         using var output = new StringWriter();
