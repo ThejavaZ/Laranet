@@ -14,6 +14,7 @@ internal sealed class TemplateCatalog
         [GeneratorKind.Repository] = "repository.tpl",
         [GeneratorKind.Command] = "command.tpl",
         [GeneratorKind.Query] = "query.tpl",
+        [GeneratorKind.ListQuery] = "listquery.tpl",
         [GeneratorKind.Handler] = "handler.tpl",
         [GeneratorKind.DbContext] = "dbcontext.tpl",
         [GeneratorKind.Config] = "config.tpl",

@@ -44,9 +44,103 @@ internal static class CqrsCommands
         var command = CreateCommand(name, description, arguments);
 
         command.Options.Add(arguments.WithHandler!);
-        SetAction(command, kind, arguments, output, error, input);
+
+        if (kind == GeneratorKind.Query)
+        {
+            SetListQueryAction(command, arguments, output, error, input);
+        }
+        else
+        {
+            SetAction(command, kind, arguments, output, error, input);
+        }
 
         return command;
+    }
+
+    /// <summary>
+    /// Wires <c>make:query</c>, which is either a CQRS query record or, with
+    /// <c>--list</c>, the HTTP list query object a list endpoint binds.
+    /// </summary>
+    private static void SetListQueryAction(
+        Command command,
+        CqrsArguments arguments,
+        TextWriter output,
+        TextWriter error,
+        TextReader input)
+    {
+        var list = new Option<bool>("--list")
+        {
+            Description =
+                "Generates an HTTP list query object (XQuery with paging and filters) " +
+                "instead of a CQRS query record.",
+        };
+        var fields = new Option<string?>("--fields")
+        {
+            Description =
+                "Extra nullable filters as Name:type pairs, for --list. " +
+                "Defaults to no extra filters.",
+        };
+
+        command.Options.Add(list);
+        command.Options.Add(fields);
+
+        command.SetAction(parseResult =>
+        {
+            var isList = parseResult.GetValue(list);
+
+            if (isList)
+            {
+                ValidateListQueryOptions(parseResult, arguments);
+            }
+
+            var rawFields = parseResult.GetValue(fields);
+
+            return GeneratorRunner.Run(
+                isList ? GeneratorKind.ListQuery : GeneratorKind.Query,
+                parseResult,
+                arguments,
+                input,
+                output,
+                error,
+                parse => CreateSettings(
+                    parse,
+                    arguments,
+                    isList,
+                    isList && rawFields is not null
+                        ? CrudFieldParser.Parse(rawFields, allowId: true)
+                        : null));
+        });
+    }
+
+    private static void ValidateListQueryOptions(ParseResult parseResult, CqrsArguments arguments)
+    {
+        if (!string.Equals(
+                parseResult.GetValue(arguments.Mediator),
+                "none",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            throw new CliException(
+                "--list cannot be combined with --mediator; it generates an HTTP " +
+                "query object, not a CQRS query.");
+        }
+
+        if (arguments.WithHandler is not null && parseResult.GetValue(arguments.WithHandler))
+        {
+            throw new CliException("--list cannot be combined with --with-handler.");
+        }
+
+        if (parseResult.GetValue(arguments.WithTests))
+        {
+            throw new CliException("--list cannot be combined with --with-tests.");
+        }
+
+        if (!string.Equals(
+                parseResult.GetValue(arguments.Profile),
+                "simple",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            throw new CliException("--list cannot be combined with --profile.");
+        }
     }
 
     private static Command CreateHandler(
@@ -134,14 +228,18 @@ internal static class CqrsCommands
 
     private static GenerationSettings CreateSettings(
         ParseResult parseResult,
-        CqrsArguments arguments)
+        CqrsArguments arguments,
+        bool listQuery = false,
+        IReadOnlyList<CrudField>? fields = null)
     {
         return new GenerationSettings(
             ParseMediator(parseResult.GetValue(arguments.Mediator)),
             ParseProfile(parseResult.GetValue(arguments.Profile)),
             arguments.WithHandler is not null &&
                 parseResult.GetValue(arguments.WithHandler),
-            parseResult.GetValue(arguments.WithTests));
+            parseResult.GetValue(arguments.WithTests),
+            Fields: fields,
+            ListQuery: listQuery);
     }
 
     private static MediatorKind ParseMediator(string? value)

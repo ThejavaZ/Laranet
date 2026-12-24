@@ -962,6 +962,92 @@ public class CliGenerationTests
         Assert.Contains("public sealed class ProductRepository : IProductRepository", implementation);
     }
 
+    [Fact]
+    public void MakeQuery_ShouldGenerateHttpListQueryWhenRequested()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            "make:query",
+            "Product",
+            "--list",
+            "--fields",
+            "IsActive:bool,MinPrice:decimal",
+            "--output",
+            directory.Root,
+            "--namespace",
+            "Test.App");
+
+        Assert.Equal(0, result.ExitCode);
+
+        var content = File.ReadAllText(
+            directory.GetPath("App", "Http", "Queries", "ProductQuery.cs"));
+
+        Assert.Contains("namespace Test.App.App.Http.Queries;", content);
+        Assert.Contains("public class ProductQuery", content);
+        Assert.Contains("public const int MaxPageSize", content);
+        Assert.Contains("public bool? IsActive { get; set; }", content);
+        Assert.Contains("public decimal? MinPrice { get; set; }", content);
+        Assert.Contains("STUB — replace", content);
+    }
+
+    [Fact]
+    public void MakeQuery_ShouldExtendPagedQueryInsideLaranetProject()
+    {
+        using var directory = new TemporaryDirectory();
+        CreateLaranetLayout(directory);
+
+        var result = Run(
+            "make:query",
+            "Product",
+            "--list",
+            "--fields",
+            "IsActive:bool",
+            "--output",
+            directory.Root,
+            "--namespace",
+            "Test.App");
+
+        Assert.Equal(0, result.ExitCode);
+
+        var content = File.ReadAllText(
+            directory.GetPath("App", "Http", "Queries", "ProductQuery.cs"));
+
+        Assert.Contains("using Test.App.Common;", content);
+        Assert.Contains("public class ProductQuery : PagedQuery", content);
+        Assert.Contains("public bool? IsActive { get; set; }", content);
+
+        // Paging comes from Common/PagedQuery; it must not be redeclared.
+        Assert.DoesNotContain("public const int MaxPageSize", content);
+    }
+
+    [Fact]
+    public void MakeQueryList_ShouldRejectCqrsOptions()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            "make:query",
+            "Product",
+            "--list",
+            "--with-handler",
+            "--output",
+            directory.Root,
+            "--namespace",
+            "Test.App");
+
+        Assert.NotEqual(0, result.ExitCode);
+        Assert.Contains("--list cannot be combined with --with-handler", result.Error);
+    }
+
+    private static void CreateLaranetLayout(TemporaryDirectory directory)
+    {
+        Directory.CreateDirectory(directory.GetPath("Config"));
+        Directory.CreateDirectory(directory.GetPath("App"));
+        File.WriteAllText(directory.GetPath("Config", "DatabaseConfig.cs"), string.Empty);
+        File.WriteAllText(directory.GetPath("Test.App.csproj"), "<Project />");
+    }
+
     private static CommandResult Run(params string[] args)
     {
         using var output = new StringWriter();

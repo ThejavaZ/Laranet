@@ -17,7 +17,7 @@ flags, and the overlaps that were resolved during the CLI audit.
 | `make:crud` | Entity, DTOs, controller, and optional service/repository. | `-p`, `-c`, `--fields`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i`, `--from-model`, `--scaffold` |
 | `make:repository` | `Repositories/<Name>Repository.cs` scaffold. | `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `make:command` | `Commands/<Name>Command.cs` and optional handler. | `--mediator`, `--profile`, `--with-handler`, `--with-tests`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
-| `make:query` | `Queries/<Name>Query.cs` and optional handler. | `--mediator`, `--profile`, `--with-handler`, `--with-tests`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
+| `make:query` | `Queries/<Name>Query.cs` and optional handler; `--list` writes the HTTP `App/Http/Queries/<Name>Query.cs` instead. | `--mediator`, `--profile`, `--with-handler`, `--with-tests`, `--list`, `--fields`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `make:handler` | `Handlers/<Name>Handler.cs`. | `--profile`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `make:dbcontext` | `DbContexts/`, `Configurations/`, `Factories/`. | `--provider`, `--entities`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `make:config` | `Configuration/<Name>Options.cs` and registration. | `--section`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |

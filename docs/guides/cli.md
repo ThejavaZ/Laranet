@@ -183,7 +183,7 @@ Pages in `Routes/Web.cs`. Requests generate a DTO plus a validator that runs thr
 | `make:view <path>` | `Views/<Path>.cshtml` |
 | `make:request <name>` | `App/Http/Requests/<Name>Request.cs` and its FluentValidation validator |
 | `make:command <name>` | `Commands/<Name>Command.cs`, optionally a handler |
-| `make:query <name>` | `Queries/<Name>Query.cs`, optionally a handler |
+| `make:query <name>` | `Queries/<Name>Query.cs`, optionally a handler; with `--list`, the HTTP `App/Http/Queries/<Name>Query.cs` |
 | `make:handler <name>` | `Handlers/<Name>Handler.cs` for a command or query |
 | `make:dbcontext <name>` | EF Core context, configurations, and design-time factory |
 | `migrate` | Applies pending migrations with the pinned EF Core tool |
@@ -295,6 +295,42 @@ The CLI does not install those packages; add them to the generated project yours
 `--with-handler` is available on `make:command` and `make:query`. `--with-tests`
 adds an xUnit request scaffold. `make:handler` requires a name ending in
 `Command`, `Query`, `CommandHandler`, or `QueryHandler`.
+
+## Generate list queries
+
+`make:query --list` is a different artifact from the CQRS query above: it generates
+the object a list endpoint binds from the query string.
+
+```bash
+laranet make:query Product --list
+laranet make:query Product --list --fields "IsActive:bool,MinPrice:decimal"
+```
+
+This writes `App/Http/Queries/ProductQuery.cs`. Inside a `laranet` project the class
+extends the generated `Common/PagedQuery`, so `page`, `pageSize`, `search`, `sortBy`,
+and `sortDescending` come from one place and only the entity-specific filters are
+declared:
+
+```csharp
+using MyApp.Common;
+
+namespace MyApp.App.Http.Queries;
+
+public class ProductQuery : PagedQuery
+{
+    /// <summary>Optional IsActive filter.</summary>
+    public bool? IsActive { get; set; }
+}
+```
+
+Bind it with `[FromQuery] ProductQuery query` and compose the repository query with
+`Search`, an allowlisted `OrderBy`, and `PaginateAsync`. Outside a `laranet` project
+the generated class carries its own paging members so it compiles standalone; replace
+them with your shared `PagedQuery` when you have one.
+
+Every `--fields` filter is nullable, because a filter that is absent must not narrow
+the result. `--list` cannot be combined with `--mediator`, `--with-handler`,
+`--with-tests`, or a non-default `--profile`: those belong to the CQRS generator.
 
 ## Generate a DbContext
 

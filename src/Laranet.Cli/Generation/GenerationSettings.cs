@@ -14,7 +14,8 @@ internal sealed record GenerationSettings(
     IReadOnlyList<string>? Sections = null,
     ProjectGenerationSettings? Project = null,
     ControllerProfile ControllerProfile = ControllerProfile.Api,
-    bool WithInterface = false);
+    bool WithInterface = false,
+    bool ListQuery = false);
 
 /// <summary>
 /// Settings used when generating a new project.

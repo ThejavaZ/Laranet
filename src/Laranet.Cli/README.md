@@ -282,7 +282,7 @@ other properties that require human judgment.
 | `laranet make:view <path>` | A standalone Razor view in `Views/` |
 | `laranet make:request <name>` | A request DTO and its FluentValidation validator |
 | `laranet make:command <name>` | A command record, optionally with a handler |
-| `laranet make:query <name>` | A query record, optionally with a handler |
+| `laranet make:query <name>` | A query record, optionally with a handler; with `--list`, an HTTP list query object |
 | `laranet make:handler <name>` | A handler for an existing command or query |
 | `laranet make:dbcontext <name>` | A native EF Core context, configurations, and design-time factory |
 | `laranet migrate` | Applies pending migrations through the pinned EF Core tool |
@@ -429,6 +429,35 @@ implementation and makes the class implement it.
 ```bash
 laranet make:repository Product --interface
 ```
+
+## Generate list queries
+
+`make:query --list` generates the object a list endpoint binds from the query
+string, which is a different artifact from the CQRS query record below:
+
+```bash
+laranet make:query Product --list --fields "IsActive:bool,MinPrice:decimal"
+```
+
+This creates `App/Http/Queries/ProductQuery.cs`. Inside a `laranet` project it
+extends `Common/PagedQuery`, so only the entity-specific filters are declared:
+
+```csharp
+using MyApp.Common;
+
+namespace MyApp.App.Http.Queries;
+
+public class ProductQuery : PagedQuery
+{
+    /// <summary>Optional IsActive filter.</summary>
+    public bool? IsActive { get; set; }
+}
+```
+
+Every filter is nullable, because a filter that is absent must not narrow the
+result. Outside a `laranet` project the class carries its own paging members so it
+compiles standalone. `--list` cannot be combined with `--mediator`,
+`--with-handler`, `--with-tests`, or a non-default `--profile`.
 
 ## Generate CQRS code
 

@@ -13,6 +13,7 @@ internal enum GeneratorKind
     Repository,
     Command,
     Query,
+    ListQuery,
     Handler,
     DbContext,
     Config,
