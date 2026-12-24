@@ -1,6 +1,9 @@
 using {{RootNamespace}}.App.Http.Contracts;
 using {{RootNamespace}}.App.Http.Requests;
+using {{RootNamespace}}.Common;
 using {{RootNamespace}}.Services.Interfaces;
+using Laranet.AspNetCore.Extensions;
+using Laranet.Data.Pagination;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,19 +13,28 @@ namespace {{RootNamespace}}.App.Http.Controllers;
 /// User endpoints. The controller receives the request, calls the service, and returns
 /// a <see cref="UserResource"/> — no business rules here.
 /// </summary>
-/// <remarks>STUB — replace with the controllers your domain needs.</remarks>
+/// <remarks>STUB — replace with the endpoints your domain needs.</remarks>
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
 public sealed class UserController(IUserService users) : ControllerBase
 {
-    /// <summary>Lists every user.</summary>
+    /// <summary>Lists users with search, sorting, and pagination.</summary>
     [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(
+        [FromQuery] PagedQuery query,
+        CancellationToken cancellationToken)
     {
-        var items = await users.ListAsync(cancellationToken);
+        var result = await users.ListAsync(query, cancellationToken);
+        var response = new PagedResult<UserResource>(
+            result.Items.Select(UserResource.FromEntity).ToArray(),
+            result.Page,
+            result.PageSize,
+            result.TotalCount);
 
-        return Ok(items.Select(UserResource.FromEntity));
+        response.WritePaginationHeaders(Response);
+
+        return Ok(response);
     }
 
     /// <summary>Returns one user by id.</summary>

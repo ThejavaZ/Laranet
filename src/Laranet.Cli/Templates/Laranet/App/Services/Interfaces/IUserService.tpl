@@ -1,4 +1,6 @@
+using {{RootNamespace}}.Common;
 using {{RootNamespace}}.Models;
+using Laranet.Data.Pagination;
 
 namespace {{RootNamespace}}.Services.Interfaces;
 
@@ -6,12 +8,11 @@ namespace {{RootNamespace}}.Services.Interfaces;
 /// User use cases. Signatures take primitives rather than HTTP payloads so the same
 /// service can serve a controller, a worker, or a console command.
 /// </summary>
-/// <remarks>STUB — replace with the use cases your domain needs.</remarks>
 public interface IUserService
 {
     Task<User?> GetByIdAsync(string id, CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<User>> ListAsync(CancellationToken cancellationToken = default);
+    Task<PagedResult<User>> ListAsync(PagedQuery query, CancellationToken cancellationToken = default);
 
     Task<User> CreateAsync(
         string name,

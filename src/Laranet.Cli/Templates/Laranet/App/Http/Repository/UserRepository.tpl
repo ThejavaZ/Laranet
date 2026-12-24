@@ -1,5 +1,10 @@
+using {{RootNamespace}}.Common;
 using {{RootNamespace}}.DbContexts;
 using {{RootNamespace}}.Models;
+using Laranet.Data.Extensions;
+using Laranet.Data.Pagination;
+using Laranet.Data.Sorting;
+using Laranet.EntityFrameworkCore.Extensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace {{RootNamespace}}.App.Http.Repository;
@@ -8,18 +13,37 @@ namespace {{RootNamespace}}.App.Http.Repository;
 /// Data access for <see cref="User"/>. Replace with your own pattern if the project
 /// does not use repositories.
 /// </summary>
-/// <remarks>STUB — replace with the data access your domain needs.</remarks>
 public sealed class UserRepository(AppDbContext db) : IUserRepository
 {
+    /// <summary>The properties allowed in <c>?sortBy=</c>.</summary>
+    private static readonly string[] SortableProperties = ["Email", "Name", "CreatedAt"];
+
     public async Task<User?> GetByIdAsync(string id, CancellationToken cancellationToken = default) =>
         await db.Users
             .FirstOrDefaultAsync(user => user.Id == id, cancellationToken);
 
-    public async Task<IReadOnlyList<User>> ListAsync(CancellationToken cancellationToken = default) =>
-        await db.Users
+    public async Task<PagedResult<User>> ListAsync(
+        PagedQuery query,
+        CancellationToken cancellationToken = default)
+    {
+        var sortBy = query.SortBy is not null &&
+            SortableProperties.Contains(query.SortBy, StringComparer.OrdinalIgnoreCase)
+            ? query.SortBy
+            : nameof(User.CreatedAt);
+        var direction = query.SortDescending
+            ? SortDirection.Descending
+            : SortDirection.Ascending;
+
+        return await db.Users
             .AsNoTracking()
-            .OrderBy(user => user.Id)
-            .ToListAsync(cancellationToken);
+            .Search(user => user.Email, query.Search)
+            .OrderBy(sortBy, SortableProperties, direction)
+            .PaginateAsync(
+                query.Page,
+                query.PageSize,
+                PagedQuery.MaxPageSize,
+                cancellationToken);
+    }
 
     public async Task DeleteAsync(User user, CancellationToken cancellationToken = default)
     {

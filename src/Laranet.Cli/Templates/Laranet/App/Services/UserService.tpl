@@ -1,6 +1,8 @@
 using {{RootNamespace}}.App.Http.Repository;
+using {{RootNamespace}}.Common;
 using {{RootNamespace}}.Models;
 using {{RootNamespace}}.Services.Interfaces;
+using Laranet.Data.Pagination;
 using Microsoft.AspNetCore.Identity;
 
 namespace {{RootNamespace}}.Services;
@@ -19,8 +21,10 @@ public sealed class UserService(
     public Task<User?> GetByIdAsync(string id, CancellationToken cancellationToken = default) =>
         repository.GetByIdAsync(id, cancellationToken);
 
-    public Task<IReadOnlyList<User>> ListAsync(CancellationToken cancellationToken = default) =>
-        repository.ListAsync(cancellationToken);
+    public Task<PagedResult<User>> ListAsync(
+        PagedQuery query,
+        CancellationToken cancellationToken = default) =>
+        repository.ListAsync(query, cancellationToken);
 
     public async Task<User> CreateAsync(
         string name,
