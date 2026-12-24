@@ -12,6 +12,7 @@ internal static class GeneratorSupport
             ["Contracts"] = ["App", "Http", "Contracts"],
             ["Controllers"] = ["App", "Http", "Controllers"],
             ["Services"] = ["App", "Services"],
+            ["Services/Interfaces"] = ["App", "Services", "Interfaces"],
             ["Repository"] = ["App", "Http", "Repository"],
             ["Repositories"] = ["App", "Http", "Repository"],
             ["Extensions"] = ["App", "Extensions"],

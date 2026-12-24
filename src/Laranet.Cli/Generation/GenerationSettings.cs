@@ -12,7 +12,9 @@ internal sealed record GenerationSettings(
     DatabaseProvider Provider = DatabaseProvider.SqlServer,
     IReadOnlyList<string>? Entities = null,
     IReadOnlyList<string>? Sections = null,
-    ProjectGenerationSettings? Project = null);
+    ProjectGenerationSettings? Project = null,
+    ControllerProfile ControllerProfile = ControllerProfile.Api,
+    bool WithInterface = false);
 
 /// <summary>
 /// Settings used when generating a new project.
@@ -37,6 +39,15 @@ internal enum MediatorKind
     None,
     MediatR,
     Wolverine,
+}
+
+/// <summary>
+/// Identifies the action conventions emitted by the controller generator.
+/// </summary>
+internal enum ControllerProfile
+{
+    Api,
+    Mvc,
 }
 
 /// <summary>

@@ -22,7 +22,7 @@ internal static class MakeCommands
             input,
             alias: "mm");
 
-        yield return Create(
+        yield return CreateWithInterface(
             "make:service",
             "Generates a service class.",
             GeneratorKind.Service,
@@ -31,14 +31,7 @@ internal static class MakeCommands
             input,
             alias: "ms");
 
-        yield return Create(
-            "make:controller",
-            "Generates an ASP.NET Core controller.",
-            GeneratorKind.Controller,
-            output,
-            error,
-            input,
-            alias: "mc");
+        yield return CreateController(output, error, input);
 
         yield return Create(
             "make:middleware",
@@ -63,7 +56,7 @@ internal static class MakeCommands
             output,
             error,
             input,
-            RouteNameParser.NormalizePath);
+            nameFactory: RouteNameParser.NormalizePath);
 
         yield return Create(
             "make:view",
@@ -72,7 +65,7 @@ internal static class MakeCommands
             output,
             error,
             input,
-            RouteNameParser.NormalizePath);
+            nameFactory: RouteNameParser.NormalizePath);
 
         yield return CreateRequest(output, error, input);
 
@@ -82,7 +75,7 @@ internal static class MakeCommands
 
         yield return CrudCommand.Create(output, error, input);
 
-        yield return Create(
+        yield return CreateWithInterface(
             "make:repository",
             "Generates an optional repository scaffold. Use it only when the abstraction is justified.",
             GeneratorKind.Repository,
@@ -115,7 +108,9 @@ internal static class MakeCommands
         TextWriter error,
         TextReader input,
         Func<string, string>? nameFactory = null,
-        string? alias = null)
+        string? alias = null,
+        Option? extraOption = null,
+        Func<Option, ParseResult, GenerationSettings?>? settingsFactory = null)
     {
         var arguments = new GeneratorArguments(
             CommandSymbols.Name("The name of the type to generate."),
@@ -128,6 +123,11 @@ internal static class MakeCommands
 
         var command = CommandSymbols.CreateGeneratorCommand(name, description, arguments, alias);
 
+        if (extraOption is not null)
+        {
+            command.Options.Add(extraOption);
+        }
+
         command.SetAction(
             parseResult => GeneratorRunner.Run(
                 kind,
@@ -136,9 +136,73 @@ internal static class MakeCommands
                 input,
                 output,
                 error,
+                settingsFactory: settingsFactory is null
+                    ? null
+                    : parse => settingsFactory(extraOption!, parse),
                 nameFactory: nameFactory));
 
         return command;
+    }
+
+    private static Command CreateController(
+        TextWriter output,
+        TextWriter error,
+        TextReader input)
+    {
+        var profile = new Option<string?>("--profile", "-p")
+        {
+            Description = "The controller action profile: api (default) or mvc.",
+        };
+
+        return Create(
+            "make:controller",
+            "Generates an ASP.NET Core controller.",
+            GeneratorKind.Controller,
+            output,
+            error,
+            input,
+            alias: "mc",
+            extraOption: profile,
+            settingsFactory: (option, parse) =>
+            {
+                var value = parse.GetValue((Option<string?>)option);
+                var controllerProfile = value?.Trim().ToLowerInvariant() switch
+                {
+                    null or "" or "api" => ControllerProfile.Api,
+                    "mvc" => ControllerProfile.Mvc,
+                    _ => throw new CliException(
+                        $"'{value}' is not a known controller profile. Use api or mvc."),
+                };
+
+                return new GenerationSettings(ControllerProfile: controllerProfile);
+            });
+    }
+
+    private static Command CreateWithInterface(
+        string name,
+        string description,
+        GeneratorKind kind,
+        TextWriter output,
+        TextWriter error,
+        TextReader input,
+        string? alias = null)
+    {
+        var withInterface = new Option<bool>("--interface")
+        {
+            Description = "Also generates an interface and implements it.",
+        };
+
+        return Create(
+            name,
+            description,
+            kind,
+            output,
+            error,
+            input,
+            alias: alias,
+            extraOption: withInterface,
+            settingsFactory: (option, parse) => new GenerationSettings(
+                WithInterface: parse.GetValue((Option<bool>)option)));
     }
 
     private static Command CreateRequest(
