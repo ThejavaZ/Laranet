@@ -11,12 +11,16 @@ documented in the [changelog](../../CHANGELOG.md) and in this guide.
 
 ## Current release status
 
-The current release is `0.4.8`. It adds ASP.NET Core Identity and JWT to the default
-template, provider-selectable EF Core with SQLite by default, `Laranet.Web`, CLI route
-and migration commands, entity/migration/persistence generators, configuration-aware
-`doctor` checks, and FluentValidation support for both Minimal APIs and MVC controllers.
-The new APIs are additive; the experimental Admin packages are published but remain
-outside the compatibility promise.
+The current release is `0.4.9`. It turns the default template into a self-sufficient
+web project — Tailwind CSS v4 compiled without Node.js, a native `wwwroot/` with
+private `Storage/`, and a Docker Compose stack whose application is opt-in — and adds
+controller profiles, optional service/repository interfaces, and HTTP list-query
+generation to the CLI. The previous release, `0.4.8`, added ASP.NET Core Identity and
+JWT to the default template, provider-selectable EF Core with SQLite by default,
+`Laranet.Web`, CLI route and migration commands, entity/migration/persistence
+generators, configuration-aware `doctor` checks, and FluentValidation support for
+both Minimal APIs and MVC controllers. The new APIs are additive; the experimental
+Admin packages are published but remain outside the compatibility promise.
 
 This page is the place where each published migration will be recorded.
 

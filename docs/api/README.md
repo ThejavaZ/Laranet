@@ -35,7 +35,7 @@ Modules that are planned or under evaluation, such as administrative resources, 
 not part of the published API. The [roadmap](../roadmap/README.md) tracks their status,
 and the [ecosystem architecture](../architecture/ecosystem.md) defines when a module is
 admitted. `Laranet.Http` and `Laranet.AspNetCore.Validation` are documented here;
-`Laranet.AspNetCore.Validation` ships with `0.4.8`.
+`Laranet.AspNetCore.Validation` ships with `0.4.9`.
 
 ## Related
 

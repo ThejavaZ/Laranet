@@ -88,20 +88,20 @@ For example:
 
 | Package                       | Version |
 | ----------------------------- | ------- |
-| Laranet                       | 0.4.8   |
-| Laranet.Data                  | 0.4.8   |
-| Laranet.EntityFrameworkCore   | 0.4.8   |
-| Laranet.AspNetCore            | 0.4.8   |
-| Laranet.AspNetCore.Validation | 0.4.8   |
-| Laranet.Web                   | 0.4.8   |
-| Laranet.Http                  | 0.4.8   |
-| Laranet.Cli                   | 0.4.8   |
-| Laranet.Admin                 | 0.4.8   |
-| Laranet.Admin.AspNetCore      | 0.4.8   |
-| Laranet.Admin.EntityFrameworkCore | 0.4.8 |
+| Laranet                       | 0.4.9   |
+| Laranet.Data                  | 0.4.9   |
+| Laranet.EntityFrameworkCore   | 0.4.9   |
+| Laranet.AspNetCore            | 0.4.9   |
+| Laranet.AspNetCore.Validation | 0.4.9   |
+| Laranet.Web                   | 0.4.9   |
+| Laranet.Http                  | 0.4.9   |
+| Laranet.Cli                   | 0.4.9   |
+| Laranet.Admin                 | 0.4.9   |
+| Laranet.Admin.AspNetCore      | 0.4.9   |
+| Laranet.Admin.EntityFrameworkCore | 0.4.9 |
 
 Packages that are not part of a particular release do not need to be published.
-`Laranet.AspNetCore.Validation` ships with `0.4.8` for Minimal APIs and MVC
+`Laranet.AspNetCore.Validation` ships with `0.4.9` for Minimal APIs and MVC
 controllers, and the experimental `Laranet.Admin` packages are published but remain
 outside the compatibility promise.
 
