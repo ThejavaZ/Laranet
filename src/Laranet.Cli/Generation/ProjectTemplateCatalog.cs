@@ -227,6 +227,21 @@ internal static class ProjectTemplateCatalog
                     LaranetFile("global.json", "global"),
                     LaranetFile(".config/dotnet-tools.json", "dotnet-tools"),
                     LaranetFile("Views/Home/Welcome.cshtml", "Views/Home/Welcome.cshtml"),
+                    LaranetFile("Styles/app.css", "Styles/app.css"),
+                    LaranetFile("scripts/tailwind.sh", "scripts/tailwind_cli"),
+                    LaranetFile("scripts/tailwind.ps1", "scripts/tailwind.ps1"),
+                    LaranetFile("wwwroot/favicon.svg", "wwwroot/favicon.svg"),
+                    LaranetFile("Storage/.gitkeep", "Storage/gitkeep"),
+                    LaranetFile("docker-compose.yml", "Compose/compose", tokenFactory: ComposeTokens),
+                    LaranetFile(
+                        ".env.example",
+                        "Compose/env",
+                        tokenFactory: values => EnvTokens(values, generateSecrets: false)),
+                    LaranetFile(
+                        ".env",
+                        "Compose/env",
+                        tokenFactory: values => EnvTokens(values, generateSecrets: true)),
+                    LaranetFile("AGENTS.md", "agents"),
                     LaranetFile("Dockerfile", "Dockerfile"),
                     LaranetFile(".dockerignore", "dockerignore"),
                     LaranetFile(".github/workflows/ci.yml", "github-ci"),
@@ -424,14 +439,64 @@ internal static class ProjectTemplateCatalog
     private static ProjectFileDefinition LaranetFile(
         string path,
         string template,
-        Func<ProjectGenerationValues, bool>? include = null)
+        Func<ProjectGenerationValues, bool>? include = null,
+        Func<ProjectGenerationValues, IReadOnlyDictionary<string, string>>? tokenFactory = null)
     {
         var content = TemplateResources.Laranet(template);
 
         return new ProjectFileDefinition(
             path,
-            values => TemplateRenderer.Render(content, LaranetTokens(values)),
+            values => TemplateRenderer.Render(
+                content,
+                (tokenFactory ?? LaranetTokens)(values)),
             include);
+    }
+
+    private static IReadOnlyDictionary<string, string> ComposeTokens(
+        ProjectGenerationValues values)
+    {
+        var tokens = new Dictionary<string, string>(LaranetTokens(values));
+        var secrets = LaranetCompose.Create(
+            values.Database,
+            values.ProjectName,
+            generateSecrets: true);
+        var example = LaranetCompose.Create(
+            values.Database,
+            values.ProjectName,
+            generateSecrets: false);
+
+        tokens["ComposeDatabaseService"] = secrets.DatabaseService;
+        tokens["ComposeDatabaseVolumes"] = secrets.DatabaseVolumes;
+        tokens["ComposeDatabaseDependsOn"] = secrets.DatabaseDependsOn;
+        tokens["ComposeAppEnvironment"] = secrets.AppDatabaseEnvironment;
+        tokens["ComposeDefaultDependencies"] = secrets.DefaultDependencies;
+        tokens["ComposeDbHostNote"] = secrets.DbHostNote;
+        tokens["ComposeEnvDatabaseVariables"] = example.EnvDatabaseVariables;
+        tokens["ComposeLocalConnectionString"] = example.LocalConnectionString;
+        tokens["ComposeAuthSecret"] = example.AuthSecret;
+        tokens["ComposeAdminPassword"] = example.AdminPassword;
+
+        return tokens;
+    }
+
+    private static IReadOnlyDictionary<string, string> EnvTokens(
+        ProjectGenerationValues values,
+        bool generateSecrets)
+    {
+        var tokens = new Dictionary<string, string>(LaranetTokens(values));
+        var compose = LaranetCompose.Create(
+            values.Database,
+            values.ProjectName,
+            generateSecrets);
+
+        tokens["ComposeEnvDatabaseVariables"] = compose.EnvDatabaseVariables;
+        tokens["ComposeLocalConnectionString"] = compose.LocalConnectionString;
+        tokens["ComposeDefaultDependencies"] = compose.DefaultDependencies;
+        tokens["ComposeDbHostNote"] = compose.DbHostNote;
+        tokens["ComposeAuthSecret"] = compose.AuthSecret;
+        tokens["ComposeAdminPassword"] = compose.AdminPassword;
+
+        return tokens;
     }
 
     private static ProjectFileDefinition LaranetUserConfigurationFile()

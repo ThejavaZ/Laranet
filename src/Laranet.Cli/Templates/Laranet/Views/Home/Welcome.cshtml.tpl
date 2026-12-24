@@ -5,111 +5,55 @@
     ViewData["Title"] = "Welcome";
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-full">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/app.css" />
     <title>@ViewData["Title"] — @(Configuration["Application:Name"] ?? "{{ProjectName}}")</title>
-    <style>
-        :root { color-scheme: light; }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: grid;
-            place-items: center;
-            padding: 2rem;
-            font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-            color: #1f2937;
-            background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
-        }
-        .card {
-            width: min(42rem, 100%);
-            padding: 2.5rem;
-            border: 1px solid #e2e8f0;
-            border-radius: 1rem;
-            background: #ffffff;
-            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-        }
-        .brand { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2rem; }
-        .logo {
-            display: grid;
-            place-items: center;
-            width: 2.5rem;
-            height: 2.5rem;
-            border-radius: 0.75rem;
-            background: #0284c7;
-            color: #ffffff;
-            font-weight: 700;
-            font-size: 1.25rem;
-        }
-        .brand strong { display: block; line-height: 1.1; }
-        .brand small { color: #64748b; }
-        h1 { margin: 0 0 0.5rem; font-size: 1.75rem; }
-        p { color: #475569; line-height: 1.6; }
-        dl.status {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-            gap: 1rem;
-            margin: 1.5rem 0;
-        }
-        .status div {
-            padding: 0.75rem 1rem;
-            border-radius: 0.5rem;
-            background: #f1f5f9;
-        }
-        .status dt { font-size: 0.75rem; text-transform: uppercase; color: #64748b; }
-        .status dd { margin: 0.25rem 0 0; font-weight: 600; }
-        nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-        nav a {
-            padding: 0.5rem 0.9rem;
-            border-radius: 0.5rem;
-            background: #0284c7;
-            color: #ffffff;
-            text-decoration: none;
-            font-size: 0.875rem;
-        }
-        nav a.secondary { background: #e2e8f0; color: #334155; }
-        nav a:hover { filter: brightness(0.95); }
-    </style>
 </head>
-<body>
-    <main class="card">
-        <header class="brand">
-            <span class="logo">L</span>
+<body class="grid min-h-full place-items-center bg-gradient-to-br from-slate-50 to-sky-100 p-6 font-sans text-slate-800 antialiased sm:p-10">
+    <main class="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-900/5 sm:p-10">
+        <header class="mb-8 flex items-center gap-3">
+            <span class="grid h-10 w-10 place-items-center rounded-xl bg-sky-600 text-lg font-bold text-white">L</span>
             <div>
-                <strong>Laranet</strong>
-                <small>v{{LaranetVersion}}</small>
+                <strong class="block leading-tight text-slate-900">Laranet</strong>
+                <small class="text-sm text-slate-500">v{{LaranetVersion}}</small>
             </div>
         </header>
 
-        <h1>Welcome to @(Configuration["Application:Name"] ?? "{{ProjectName}}")</h1>
-        <p>Your application is up and running. Everything below comes from the generated configuration.</p>
+        <h1 class="mb-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+            Welcome to @(Configuration["Application:Name"] ?? "{{ProjectName}}")
+        </h1>
+        <p class="text-base leading-relaxed text-slate-600">
+            Your application is up and running. Everything below comes from the generated configuration.
+        </p>
 
-        <dl class="status">
-            <div>
-                <dt>Application</dt>
-                <dd>@(Configuration["Application:Name"] ?? "{{ProjectName}}")</dd>
+        <dl class="my-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-lg bg-slate-100 px-4 py-3">
+                <dt class="text-xs font-medium uppercase tracking-wide text-slate-500">Application</dt>
+                <dd class="mt-1 truncate text-sm font-semibold text-slate-900">@(Configuration["Application:Name"] ?? "{{ProjectName}}")</dd>
             </div>
-            <div>
-                <dt>Version</dt>
-                <dd>@(Configuration["Application:Version"] ?? "1.0.0")</dd>
+            <div class="rounded-lg bg-slate-100 px-4 py-3">
+                <dt class="text-xs font-medium uppercase tracking-wide text-slate-500">Version</dt>
+                <dd class="mt-1 text-sm font-semibold text-slate-900">@(Configuration["Application:Version"] ?? "1.0.0")</dd>
             </div>
-            <div>
-                <dt>Environment</dt>
-                <dd>@HostEnvironment.EnvironmentName</dd>
+            <div class="rounded-lg bg-slate-100 px-4 py-3">
+                <dt class="text-xs font-medium uppercase tracking-wide text-slate-500">Environment</dt>
+                <dd class="mt-1 text-sm font-semibold text-slate-900">@HostEnvironment.EnvironmentName</dd>
             </div>
-            <div>
-                <dt>Status</dt>
-                <dd>Running</dd>
+            <div class="rounded-lg bg-emerald-50 px-4 py-3">
+                <dt class="text-xs font-medium uppercase tracking-wide text-emerald-700">Status</dt>
+                <dd class="mt-1 text-sm font-semibold text-emerald-900">Running</dd>
             </div>
         </dl>
 
-        <nav>
-            <a href="/health">Health</a>
-            <a href="/openapi/v1.json">OpenAPI</a>
-            <a href="/scalar/v1">API reference</a>
-            <a class="secondary" href="https://github.com/TheJavaZ/Laranet">Laranet docs</a>
+        <nav class="flex flex-wrap gap-2">
+            <a href="/health" class="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-sky-700">Health</a>
+            <a href="/openapi/v1.json" class="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-sky-700">OpenAPI</a>
+            <a href="/scalar/v1" class="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-sky-700">API reference</a>
+            <a href="https://github.com/TheJavaZ/Laranet" class="rounded-lg bg-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-300">Laranet docs</a>
         </nav>
     </main>
 </body>

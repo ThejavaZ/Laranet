@@ -1,5 +1,11 @@
 bin/
 obj/
 .git/
+.gitignore
 .vs/
 *.user
+.env
+.env.*
+Storage/*
+!Storage/.gitkeep
+.laranet/

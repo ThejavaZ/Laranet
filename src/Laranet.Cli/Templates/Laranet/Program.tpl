@@ -14,7 +14,7 @@ builder.Services.AddAuthenticationConfiguration(builder.Configuration);
 builder.Services.AddCorsConfiguration(builder.Configuration, builder.Environment);
 builder.Services.AddRateLimitConfiguration(builder.Configuration);
 builder.Services.AddOpenApiConfig();
-builder.Services.AddUploadConfiguration();
+builder.Services.AddUploadConfiguration(builder.Environment);
 builder.Services.AddValidationConfiguration();
 builder.Services.AddApplicationServices();
 builder.Services.AddControllersWithViews();

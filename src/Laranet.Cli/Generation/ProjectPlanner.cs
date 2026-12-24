@@ -116,8 +116,8 @@ internal sealed class ProjectPlanner : IGenerator
         files.Add(new GeneratedFile(
             Path.Combine(projectDirectory, ".gitignore"),
             ProjectTemplates.GitIgnore(
-                definition.UsesDatabase && database == DatabaseProvider.Sqlite
-                    ? ["Database/*.db*"]
+                template == ProjectTemplate.Laranet
+                    ? LaranetGitIgnoreEntries(database)
                     : null)));
 
         if (template != ProjectTemplate.Console && !definition.OwnsProjectShell)
@@ -199,6 +199,27 @@ internal sealed class ProjectPlanner : IGenerator
                     $"src/{layer.FolderName}/{layer.FolderName}.csproj"))));
 
         return new GenerationPlan(projectName, files);
+    }
+
+    private static IReadOnlyList<string> LaranetGitIgnoreEntries(DatabaseProvider database)
+    {
+        var entries = new List<string>
+        {
+            ".env",
+            ".env.*",
+            "!.env.example",
+            ".laranet/tools/",
+            "wwwroot/css/app.css",
+            "Storage/*",
+            "!Storage/.gitkeep",
+        };
+
+        if (database == DatabaseProvider.Sqlite)
+        {
+            entries.Add("Database/*.db*");
+        }
+
+        return entries;
     }
 
     private static void AddWebSettings(
