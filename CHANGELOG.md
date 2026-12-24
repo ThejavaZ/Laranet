@@ -4,7 +4,12 @@ All notable changes to Laranet will be documented in this file.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.9] - 2026-12-23
+
+This release turns the `laranet` template into a self-sufficient web project: real
+Tailwind CSS without Node.js, a native web root with private storage, and a Docker
+Compose stack whose application is opt-in. It also finishes the generator surface
+around it with controller profiles, optional interfaces, and HTTP list queries.
 
 ### Added
 
@@ -30,6 +35,10 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - `make:service --interface` and `make:repository --interface` generate the
   `I<Name>Service` / `I<Name>Repository` contract next to the implementation and make it
   implement it.
+- `make:query --list` generates the HTTP list query object a list endpoint binds with
+  `[FromQuery]`: inside a `laranet` project it extends `Common/PagedQuery` and declares
+  only the nullable filters passed with `--fields`; outside one, it carries its own
+  paging members. The CQRS query record stays the default of `make:query`.
 
 ### Changed
 

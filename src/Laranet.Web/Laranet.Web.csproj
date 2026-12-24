@@ -7,7 +7,7 @@
 
     <!-- Package metadata -->
     <PackageId>Laranet.Web</PackageId>
-    <Version>0.4.8</Version>
+    <Version>0.4.9</Version>
     <Description>
       Optional Laravel-style route declarations for ASP.NET Core, built on native endpoint routing.
     </Description>
