@@ -4,6 +4,23 @@ All notable changes to Laranet will be documented in this file.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+
+- Tailwind CSS v4 from the `laranet` template: the pinned standalone CLI, its
+  `scripts/tailwind.sh` and `scripts/tailwind.ps1` scripts, the `Styles/app.css` entry,
+  the `LaranetTailwindCss` MSBuild target, the `~/.laranet/tools` cache, and the
+  `LARANET_TAILWIND_DIR` / `LaranetTailwindSkip` knobs.
+
+### Changed
+
+- `wwwroot/css/app.css` is now versioned plain vanilla CSS with semantic selectors and
+  no build step. `Welcome.cshtml` uses those semantic classes instead of utility classes.
+- The `mvc` template now generates `wwwroot/css/app.css` and `wwwroot/favicon.svg` too,
+  so its shared `Welcome.cshtml` is styled.
+- Generated `.gitignore` no longer ignores `wwwroot/css/app.css` or `.laranet/tools/`.
+
 ## [0.4.9] - 2026-12-23
 
 This release turns the `laranet` template into a self-sufficient web project: real

@@ -35,7 +35,7 @@ laranet new my-tool --template console --layout project
 
 | Template | Structure |
 | --- | --- |
-| `laranet` (default) | One Web SDK project with `Config/`, Identity + JWT, EF Core with an initial migration, error handling, Tailwind CSS v4, `wwwroot/` + `Storage/`, Docker Compose, and stub domain classes marked `STUB — replace`. |
+| `laranet` (default) | One Web SDK project with `Config/`, Identity + JWT, EF Core with an initial migration, error handling, plain vanilla CSS, `wwwroot/` + `Storage/`, Docker Compose, and stub domain classes marked `STUB — replace`. |
 | `minimal-api` | One Web SDK project with endpoints in `Program.cs`. |
 | `mvc` | One Web SDK project with controllers and Razor views. |
 | `layered` | Domain, application, infrastructure, and web projects. |
@@ -69,17 +69,12 @@ string; the other providers expect one through user-secrets or
 
 ## Web assets, storage, and Docker
 
-The `laranet` template builds its CSS without Node.js: `dotnet build` compiles
-`Styles/app.css` into `wwwroot/css/app.css` with the pinned Tailwind CSS v4 standalone
-CLI before compiling C#. The binary is checksum-verified and cached in
-`~/.laranet/tools` (override with `LARANET_TAILWIND_DIR`); `scripts/tailwind.sh --watch`
-(`scripts/tailwind.ps1 --watch` on Windows) rebuilds on change. The MSBuild target is
-incremental, and `LaranetTailwindSkip=true` skips it.
-
-`wwwroot/` is the native web root (`/css/app.css`, `/favicon.svg`). `Storage/` holds
-uploads and logs outside the web root; it is ignored by git except for `.gitkeep`, and
-uploads must be served through an endpoint that resolves `UploadConfig.ResolveUploadsPath`
-rather than static-file middleware.
+`wwwroot/` is the native web root (`/css/app.css`, `/favicon.svg`). `wwwroot/css/app.css`
+is versioned plain vanilla CSS: edit it directly with no CSS build step, no Node.js, and
+no external CLI. Both `laranet` and `mvc` generate it for their `Welcome.cshtml`.
+`Storage/` holds uploads and logs outside the web root; it is ignored by git except for
+`.gitkeep`, and uploads must be served through an endpoint that resolves
+`UploadConfig.ResolveUploadsPath` rather than static-file middleware.
 
 `docker-compose.yml` uses `.env` (copy `.env.example` first; `.env` is ignored by git and
 ships generated development-only secrets) as the single source of variables:

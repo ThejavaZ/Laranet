@@ -6,7 +6,7 @@ namespace Laranet.Tests.Integration.Cli;
 public class FlagshipWebTemplateTests
 {
     [Fact]
-    public void New_ShouldGenerateTailwindWebRootStorageAndCompose()
+    public void New_ShouldGenerateVanillaCssWebRootStorageAndCompose()
     {
         using var directory = new TemporaryDirectory();
 
@@ -22,9 +22,7 @@ public class FlagshipWebTemplateTests
 
         foreach (var relativePath in new[]
         {
-            "Styles/app.css",
-            "scripts/tailwind.sh",
-            "scripts/tailwind.ps1",
+            "wwwroot/css/app.css",
             "wwwroot/favicon.svg",
             "Storage/.gitkeep",
             "AGENTS.md",
@@ -37,19 +35,37 @@ public class FlagshipWebTemplateTests
         }
 
         Assert.False(Directory.Exists(Path.Combine(project, "Public")));
+        Assert.False(Directory.Exists(Path.Combine(project, "Styles")));
+        Assert.False(Directory.Exists(Path.Combine(project, "scripts")));
 
         var projectFile = File.ReadAllText(Path.Combine(project, "shop-api.csproj"));
-        Assert.Contains("LaranetTailwindCss", projectFile);
-        Assert.Contains("v4.3.5", projectFile);
-        Assert.Contains("Styles/app.css", projectFile);
+        Assert.DoesNotContain("Tailwind", projectFile, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("<Target ", projectFile, StringComparison.Ordinal);
 
         var welcome = File.ReadAllText(
             Path.Combine(project, "Views", "Home", "Welcome.cshtml"));
         Assert.Contains("/css/app.css", welcome);
-        Assert.Contains("bg-gradient-to-br", welcome);
-        Assert.Contains("max-w-2xl", welcome);
+        Assert.Contains("class=\"card\"", welcome);
+        Assert.Contains("class=\"brand\"", welcome);
+        Assert.Contains("class=\"status\"", welcome);
+        Assert.Contains("class=\"nav\"", welcome);
         Assert.DoesNotContain("<style>", welcome);
-        Assert.DoesNotContain("cdn.tailwindcss.com", welcome);
+        Assert.DoesNotContain("tailwind", welcome, StringComparison.OrdinalIgnoreCase);
+
+        var stylesheet = File.ReadAllText(
+            Path.Combine(project, "wwwroot", "css", "app.css"));
+        Assert.Contains(".card {", stylesheet);
+        Assert.Contains(".status {", stylesheet);
+        Assert.Contains(".nav {", stylesheet);
+        Assert.Contains("@media", stylesheet);
+        Assert.DoesNotContain("@import \"tailwindcss\"", stylesheet);
+
+        var readme = File.ReadAllText(Path.Combine(project, "README.md"));
+        Assert.Contains("plain vanilla CSS", readme);
+        Assert.DoesNotContain("tailwind", readme, StringComparison.OrdinalIgnoreCase);
+
+        var agents = File.ReadAllText(Path.Combine(project, "AGENTS.md"));
+        Assert.DoesNotContain("tailwind", agents, StringComparison.OrdinalIgnoreCase);
 
         var uploadConfig = File.ReadAllText(
             Path.Combine(project, "Config", "UploadConfig.cs"));
@@ -61,7 +77,8 @@ public class FlagshipWebTemplateTests
         Assert.Contains("!.env.example", gitIgnore);
         Assert.Contains("Storage/*", gitIgnore);
         Assert.Contains("!Storage/.gitkeep", gitIgnore);
-        Assert.Contains("wwwroot/css/app.css", gitIgnore);
+        Assert.DoesNotContain("wwwroot/css/app.css", gitIgnore);
+        Assert.DoesNotContain(".laranet", gitIgnore);
 
         var compose = File.ReadAllText(Path.Combine(project, "docker-compose.yml"));
         Assert.Contains("profiles: [\"full\"]", compose);
@@ -69,6 +86,33 @@ public class FlagshipWebTemplateTests
         Assert.Contains("axllent/mailpit:", compose);
         Assert.Contains("condition: service_healthy", compose);
         Assert.DoesNotContain("{{", compose);
+    }
+
+    [Fact]
+    public void New_ShouldGenerateVanillaCssForMvcWelcomePage()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            "new",
+            "shop-mvc",
+            "--template",
+            "mvc",
+            "--output",
+            directory.Root);
+
+        Assert.Equal(0, result.ExitCode);
+
+        var project = directory.GetPath("shop-mvc");
+
+        Assert.True(File.Exists(Path.Combine(project, "wwwroot", "css", "app.css")));
+        Assert.True(File.Exists(Path.Combine(project, "wwwroot", "favicon.svg")));
+
+        var welcome = File.ReadAllText(
+            Path.Combine(project, "Views", "Home", "Welcome.cshtml"));
+        Assert.Contains("/css/app.css", welcome);
+        Assert.Contains("class=\"card\"", welcome);
+        Assert.DoesNotContain("tailwind", welcome, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

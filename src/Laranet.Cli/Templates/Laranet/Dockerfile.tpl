@@ -1,8 +1,6 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY . .
-# Compiles /css/app.css with the pinned Tailwind v4 standalone CLI, so the image
-# never depends on CSS compiled on the host.
 RUN dotnet publish "{{ProjectName}}.csproj" --configuration Release --output /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

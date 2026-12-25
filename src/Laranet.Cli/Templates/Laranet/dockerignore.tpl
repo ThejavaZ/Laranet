@@ -8,4 +8,3 @@ obj/
 .env.*
 Storage/*
 !Storage/.gitkeep
-.laranet/

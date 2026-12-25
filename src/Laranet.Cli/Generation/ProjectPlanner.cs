@@ -208,8 +208,6 @@ internal sealed class ProjectPlanner : IGenerator
             ".env",
             ".env.*",
             "!.env.example",
-            ".laranet/tools/",
-            "wwwroot/css/app.css",
             "Storage/*",
             "!Storage/.gitkeep",
         };

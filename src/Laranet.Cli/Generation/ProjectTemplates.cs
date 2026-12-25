@@ -320,29 +320,6 @@ internal static class ProjectTemplates
 
         """;
 
-    internal const string TailwindTarget = """
-          <PropertyGroup>
-            <TailwindVersion>v4.3.5</TailwindVersion>
-          </PropertyGroup>
-
-          <ItemGroup>
-            <LaranetTailwindInputs Include="$(MSBuildProjectDirectory)/Styles/app.css" />
-            <LaranetTailwindInputs Include="$(MSBuildProjectDirectory)/Views/**/*.cshtml" />
-            <LaranetTailwindInputs Include="$(MSBuildProjectDirectory)/Routes/**/*.cs" />
-          </ItemGroup>
-
-          <Target Name="LaranetTailwindCss"
-                  BeforeTargets="BeforeBuild"
-                  Condition="'$(LaranetTailwindSkip)' != 'true' and '$(DesignTimeBuild)' != 'true'"
-                  Inputs="@(LaranetTailwindInputs)"
-                  Outputs="$(MSBuildProjectDirectory)/wwwroot/css/app.css">
-            <Exec Command="bash &quot;$(MSBuildProjectDirectory)/scripts/tailwind.sh&quot;"
-                  Condition="'$(OS)' == 'Unix'" />
-            <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/scripts/tailwind.ps1&quot;"
-                  Condition="'$(OS)' == 'Windows_NT'" />
-          </Target>
-        """;
-
     internal const string ReadmeTemplate = """
         # {{ProjectName}}
 
@@ -478,8 +455,7 @@ internal static class ProjectTemplates
             merged,
             definition.UsesUserSecrets
                 ? CreateUserSecretsId(projectName, rootNamespace)
-                : null,
-            template == ProjectTemplate.Laranet ? TailwindTarget : null);
+                : null);
     }
 
     /// <summary>
@@ -643,8 +619,7 @@ internal static class ProjectTemplates
         bool isExecutable,
         IReadOnlyList<string> projectReferences,
         IReadOnlyList<ProjectPackage> packages,
-        string? userSecretsId = null,
-        string? extraProjectContent = null)
+        string? userSecretsId = null)
     {
         var lines = new List<string>
         {
@@ -717,12 +692,6 @@ internal static class ProjectTemplates
             }
 
             lines.Add("  </ItemGroup>");
-        }
-
-        if (extraProjectContent is not null)
-        {
-            lines.Add("");
-            lines.Add(extraProjectContent);
         }
 
         lines.Add("");

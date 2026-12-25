@@ -11,15 +11,13 @@ Database provider: `{{DatabaseProviderName}}`.
 - `Common/` — entity and paging base types (`PagedQuery`).
 - `Database/` — `AppDbContext`, entity configurations, design-time factory, seeders, migrations.
 - `Routes/` — `Api.cs` and `Web.cs` endpoint maps.
-- `wwwroot/` — static assets served by ASP.NET Core, including the compiled `/css/app.css`.
+- `wwwroot/` — static assets served by ASP.NET Core, including `css/app.css` (plain CSS).
 - `Storage/` — uploads and logs; outside the web root and never served as static files.
-- `Styles/app.css` — Tailwind CSS v4 entry compiled by MSBuild before C#.
 
 ## Commands
 
 ```bash
-dotnet build                       # compiles /css/app.css incrementally, then C#
-scripts/tailwind.sh --watch        # watch CSS (scripts/tailwind.ps1 --watch on Windows)
+dotnet build                       # no CSS build step; edit wwwroot/css/app.css directly
 dotnet tool restore                # pins the EF CLI locally
 dotnet ef database update          # applies migrations
 docker compose up                  # default dependencies only
