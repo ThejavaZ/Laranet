@@ -75,6 +75,16 @@ internal static partial class MigrationPlanner
         _ => string.Empty,
     };
 
+    private static string ContextFolder(string context)
+    {
+        var typeName = context[(context.LastIndexOf('.') + 1)..];
+        var folder = typeName.EndsWith("Context", StringComparison.Ordinal)
+            ? typeName[..^"Context".Length]
+            : typeName;
+
+        return folder.Length == 0 ? typeName : folder;
+    }
+
     private static bool Contains(string value, string keyword) =>
         value.Contains(keyword, StringComparison.OrdinalIgnoreCase);
 
@@ -82,14 +92,27 @@ internal static partial class MigrationPlanner
     /// Builds the steps for adding a migration with the native output directory.
     /// </summary>
     /// <param name="name">The migration name.</param>
+    /// <param name="context">The optional fully qualified DbContext type.</param>
     /// <returns>The steps, in execution order.</returns>
-    public static IReadOnlyList<MigrationStep> CreateMigration(string name)
+    public static IReadOnlyList<MigrationStep> CreateMigration(
+        string name,
+        string? context = null)
     {
+        var outputDirectory = context is null
+            ? "Database/Migrations"
+            : $"Database/Migrations/{ContextFolder(context)}";
+        var arguments = $"ef migrations add {name} --output-dir {outputDirectory}";
+
+        if (context is not null)
+        {
+            arguments += $" --context \"{context}\"";
+        }
+
         return
         [
             new MigrationStep("restore"),
             new MigrationStep("tool restore"),
-            new MigrationStep($"ef migrations add {name} --output-dir Database/Migrations"),
+            new MigrationStep(arguments),
         ];
     }
 
@@ -99,12 +122,14 @@ internal static partial class MigrationPlanner
     /// <param name="fresh">Whether to drop the database before applying migrations.</param>
     /// <param name="seed">Whether to run the administrator seeder afterwards.</param>
     /// <param name="supportsSeed">Whether the project handles <c>--laranet-seed</c>.</param>
+    /// <param name="context">The optional fully qualified DbContext type.</param>
     /// <returns>The steps, in execution order.</returns>
     /// <exception cref="CliException">Seeding was requested but the project cannot do it.</exception>
     public static IReadOnlyList<MigrationStep> Create(
         bool fresh,
         bool seed,
-        bool supportsSeed)
+        bool supportsSeed,
+        string? context = null)
     {
         var steps = new List<MigrationStep>
         {
@@ -112,12 +137,16 @@ internal static partial class MigrationPlanner
             new("tool restore"),
         };
 
+        var contextArgument = context is null
+            ? string.Empty
+            : $" --context \"{context}\"";
+
         if (fresh)
         {
-            steps.Add(new MigrationStep("ef database drop --force"));
+            steps.Add(new MigrationStep($"ef database drop --force{contextArgument}"));
         }
 
-        steps.Add(new MigrationStep("ef database update"));
+        steps.Add(new MigrationStep($"ef database update{contextArgument}"));
 
         if (seed)
         {

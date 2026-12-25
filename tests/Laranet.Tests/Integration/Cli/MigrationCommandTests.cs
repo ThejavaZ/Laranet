@@ -48,6 +48,39 @@ public class MigrationCommandTests
         Assert.Contains("does not use the generated EF Core conventions", result.Error, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void MigrationCommands_ShouldExposeContextOption()
+    {
+        foreach (var command in new[] { "migrate", "migrate:fresh", "make:migration" })
+        {
+            var result = Run(command, "--help");
+
+            Assert.Equal(0, result.ExitCode);
+            Assert.Contains("--context", result.Output, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void MigrateFresh_ShouldRejectSeedWithContext()
+    {
+        using var directory = new TemporaryDirectory();
+        File.WriteAllText(
+            Path.Combine(directory.Root, "App.csproj"),
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup>" +
+            "<TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
+
+        var result = Run(
+            "migrate:fresh",
+            "--path",
+            directory.Root,
+            "--context",
+            "Test.App.AuditContext",
+            "--seed");
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("--seed cannot be combined with --context", result.Error, StringComparison.Ordinal);
+    }
+
     private static CommandResult Run(params string[] args)
     {
         using var output = new StringWriter();

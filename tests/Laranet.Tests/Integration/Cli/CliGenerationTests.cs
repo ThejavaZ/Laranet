@@ -638,9 +638,9 @@ public class CliGenerationTests
         Assert.True(
             File.Exists(directory.GetPath("DbContexts", "CatalogContext.cs")));
         Assert.True(
-            File.Exists(directory.GetPath("Configurations", "ProductConfiguration.cs")));
+            File.Exists(directory.GetPath("Configurations", "Catalog", "ProductConfiguration.cs")));
         Assert.True(
-            File.Exists(directory.GetPath("Configurations", "OrderConfiguration.cs")));
+            File.Exists(directory.GetPath("Configurations", "Catalog", "OrderConfiguration.cs")));
         Assert.True(
             File.Exists(directory.GetPath("Factories", "CatalogContextFactory.cs")));
 
@@ -1046,6 +1046,141 @@ public class CliGenerationTests
         Directory.CreateDirectory(directory.GetPath("App"));
         File.WriteAllText(directory.GetPath("Config", "DatabaseConfig.cs"), string.Empty);
         File.WriteAllText(directory.GetPath("Test.App.csproj"), "<Project />");
+    }
+
+    [Fact]
+    public void MakeDbContext_ShouldGenerateIsolatedRegistrationFactoryAndConfigurations()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            "make:dbcontext",
+            "audit",
+            "--provider",
+            "postgres",
+            "--connection",
+            "AuditDb",
+            "--entities",
+            "EventLog",
+            "--output",
+            directory.Root,
+            "--namespace",
+            "Test.App");
+
+        Assert.Equal(0, result.ExitCode);
+
+        var context = File.ReadAllText(directory.GetPath("DbContexts", "AuditContext.cs"));
+        Assert.Contains("Test.App.Configurations.Audit", context);
+        Assert.Contains("DbSet<EventLog>", context);
+
+        var registration = File.ReadAllText(
+            directory.GetPath("Configuration", "AuditDatabaseConfig.cs"));
+        Assert.Contains("public static class AuditDatabaseConfig", registration);
+        Assert.Contains("AddAuditDatabaseConfiguration", registration);
+        Assert.Contains("GetConnectionString(\"AuditDb\")", registration);
+        Assert.Contains("AddDbContext<AuditContext>", registration);
+
+        var factory = File.ReadAllText(directory.GetPath("Factories", "AuditContextFactory.cs"));
+        Assert.Contains("IDesignTimeDbContextFactory<AuditContext>", factory);
+        Assert.Contains("ConnectionStrings__AuditDb", factory);
+
+        var configuration = File.ReadAllText(
+            directory.GetPath("Configurations", "Audit", "EventLogConfiguration.cs"));
+        Assert.Contains("namespace Test.App.Configurations.Audit;", configuration);
+    }
+
+    [Fact]
+    public void MakeDbContext_ShouldAddProviderPackageOnce()
+    {
+        using var directory = new TemporaryDirectory();
+        var projectFile = directory.GetPath("App.csproj");
+        File.WriteAllText(
+            projectFile,
+            "<Project Sdk=\"Microsoft.NET.Sdk.Web\">\n" +
+            "  <ItemGroup>\n" +
+            "    <PackageReference Include=\"Microsoft.EntityFrameworkCore.Sqlite\" Version=\"10.0.16\" />\n" +
+            "  </ItemGroup>\n" +
+            "</Project>\n");
+
+        var arguments = new[]
+        {
+            "make:dbcontext", "audit", "--provider", "postgres",
+            "--output", directory.Root, "--namespace", "Test.App",
+        };
+
+        Assert.Equal(0, Run(arguments).ExitCode);
+        Assert.Equal(0, Run([.. arguments, "--force"]).ExitCode);
+
+        var content = File.ReadAllText(projectFile);
+
+        Assert.Equal(
+            1,
+            content.Split("Npgsql.EntityFrameworkCore.PostgreSQL", StringSplitOptions.None).Length - 1);
+    }
+
+    [Fact]
+    public void MakeDbContext_ShouldUseMySqlProviderOfTheTargetProject()
+    {
+        using var directory = new TemporaryDirectory();
+        File.WriteAllText(
+            directory.GetPath("App.csproj"),
+            "<Project Sdk=\"Microsoft.NET.Sdk.Web\">\n" +
+            "  <ItemGroup>\n" +
+            "    <PackageReference Include=\"MySql.EntityFrameworkCore\" Version=\"10.0.12\" />\n" +
+            "  </ItemGroup>\n" +
+            "</Project>\n");
+
+        var result = Run(
+            "make:dbcontext",
+            "audit",
+            "--provider",
+            "mysql",
+            "--output",
+            directory.Root,
+            "--namespace",
+            "Test.App");
+
+        Assert.Equal(0, result.ExitCode);
+
+        var factory = File.ReadAllText(directory.GetPath("Factories", "AuditContextFactory.cs"));
+        var registration = File.ReadAllText(
+            directory.GetPath("Configuration", "AuditDatabaseConfig.cs"));
+
+        Assert.Contains("UseMySQL(connectionString)", factory);
+        Assert.Contains("UseMySQL(connectionString)", registration);
+        Assert.Contains("MySql.EntityFrameworkCore", File.ReadAllText(directory.GetPath("App.csproj")));
+    }
+
+    [Fact]
+    public void MakeDbContext_ShouldIncludeLaranetConventions_WhenProjectReferencesThem()
+    {
+        using var directory = new TemporaryDirectory();
+        File.WriteAllText(
+            directory.GetPath("App.csproj"),
+            "<Project Sdk=\"Microsoft.NET.Sdk.Web\">\n" +
+            "  <ItemGroup>\n" +
+            "    <PackageReference Include=\"Laranet.EntityFrameworkCore\" Version=\"0.4.9\" />\n" +
+            "  </ItemGroup>\n" +
+            "</Project>\n");
+
+        var result = Run(
+            "make:dbcontext",
+            "audit",
+            "--provider",
+            "sqlite",
+            "--output",
+            directory.Root,
+            "--namespace",
+            "Test.App");
+
+        Assert.Equal(0, result.ExitCode);
+
+        var registration = File.ReadAllText(
+            directory.GetPath("Configuration", "AuditDatabaseConfig.cs"));
+
+        Assert.Contains("using Laranet.EntityFrameworkCore.Extensions;", registration);
+        Assert.Contains(".AddLaranetAuditing()", registration);
+        Assert.Contains(".AddLaranetSoftDelete()", registration);
     }
 
     private static CommandResult Run(params string[] args)

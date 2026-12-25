@@ -1,23 +1,30 @@
 namespace Laranet.Cli.Generation;
 
+/// <summary>
+/// Builds a self-contained EF Core context, design-time factory, configurations,
+/// and an additive dependency-injection registration for one database.
+/// </summary>
 internal static class DatabaseTemplates
 {
     public static string Context(
         GenerationContext context,
         string @namespace,
         string contextName,
-        IReadOnlyList<string> entities)
+        IReadOnlyList<string> entities,
+        string configurationNamespace,
+        string modelsNamespace)
     {
         var sets = entities.Count == 0
             ? string.Empty
             : string.Join(
                 Environment.NewLine,
                 entities.Select(entity =>
-                    $"    public DbSet<{entity}> {CrudNames.PluralizeType(entity)} => Set<{entity}>();"));
+                    $"    public DbSet<{entity}> {CrudNames.PluralizeType(entity)} => Set<{entity}>();")) +
+                "\n";
 
         var entityUsing = entities.Count == 0
             ? string.Empty
-            : $"using {context.BaseNamespace}.Models;\n\n";
+            : $"using {modelsNamespace};\n\n";
 
         return $$"""
             using Microsoft.EntityFrameworkCore;
@@ -34,7 +41,11 @@ internal static class DatabaseTemplates
                 protected override void OnModelCreating(ModelBuilder modelBuilder)
                 {
                     base.OnModelCreating(modelBuilder);
-                    modelBuilder.ApplyConfigurationsFromAssembly(typeof({{contextName}}).Assembly);
+                    // Only configurations in this context's namespace are applied, so
+                    // additional contexts in the same project stay isolated.
+                    modelBuilder.ApplyConfigurationsFromAssembly(
+                        typeof({{contextName}}).Assembly,
+                        type => type.Namespace == "{{configurationNamespace}}");
                 }
             }
 
@@ -42,14 +53,14 @@ internal static class DatabaseTemplates
     }
 
     public static string Configuration(
-        GenerationContext context,
         string @namespace,
-        string entity)
+        string entity,
+        string modelsNamespace)
     {
         return $$"""
             using Microsoft.EntityFrameworkCore;
             using Microsoft.EntityFrameworkCore.Metadata.Builders;
-            using {{context.BaseNamespace}}.Models;
+            using {{modelsNamespace}};
 
             namespace {{@namespace}};
 
@@ -66,78 +77,137 @@ internal static class DatabaseTemplates
     }
 
     public static string Factory(
-        GenerationContext context,
         string @namespace,
         string contextNamespace,
         string contextName,
-        DatabaseProvider provider)
+        DatabaseProvider provider,
+        string connectionKey,
+        bool usesPomeloMySql)
     {
-        var providerUsing = ProviderUsing(provider);
-        var configure = string.Join(
-            "\n",
-            ProviderConfiguration(provider, contextName)
-                .Split('\n')
-                .Select(line => string.IsNullOrWhiteSpace(line) ? line : "        " + line));
-        var providerUsingLine = string.IsNullOrWhiteSpace(providerUsing)
-            ? string.Empty
-            : providerUsing + "\n";
-
-        return $@"using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Design;
-using {contextNamespace};
-
-{providerUsingLine}namespace {@namespace};
-
-public sealed class {contextName}Factory
-    : IDesignTimeDbContextFactory<{contextName}>
-{{
-    public {contextName} CreateDbContext(string[] args)
-    {{
-        var optionsBuilder = new DbContextOptionsBuilder<{contextName}>();
-{configure}
-
-        return new {contextName}(optionsBuilder.Options);
-    }}
-}}
-";
-
-    }
-
-    private static string ProviderUsing(DatabaseProvider provider)
-    {
-        return provider switch
+        var usings = new List<string>
         {
-            DatabaseProvider.SqlServer => string.Empty,
-            DatabaseProvider.Postgres => "using Npgsql.EntityFrameworkCore.PostgreSQL;",
-            DatabaseProvider.MySql or DatabaseProvider.MariaDb =>
-                "using Pomelo.EntityFrameworkCore.MySql.Infrastructure;",
-            DatabaseProvider.Sqlite => string.Empty,
-            _ => throw new ArgumentOutOfRangeException(nameof(provider)),
-        };
-    }
-
-    private static string ProviderConfiguration(DatabaseProvider provider, string contextName)
-    {
-        var method = provider switch
-        {
-            DatabaseProvider.SqlServer => "UseSqlServer",
-            DatabaseProvider.Postgres => "UseNpgsql",
-            DatabaseProvider.MySql or DatabaseProvider.MariaDb => "UseMySql",
-            DatabaseProvider.Sqlite => "UseSqlite",
-            _ => throw new ArgumentOutOfRangeException(nameof(provider)),
+            "using Microsoft.EntityFrameworkCore;",
+            "using Microsoft.EntityFrameworkCore.Design;",
+            "using Microsoft.Extensions.Configuration;",
+            $"using {contextNamespace};",
         };
 
-        var mySqlSuffix = provider is DatabaseProvider.MySql or DatabaseProvider.MariaDb
-            ? ", ServerVersion.AutoDetect(connectionString)"
+        if (usesPomeloMySql && provider is DatabaseProvider.MySql or DatabaseProvider.MariaDb)
+        {
+            usings.Add("using Pomelo.EntityFrameworkCore.MySql.Infrastructure;");
+        }
+
+        var call = ProviderCall(provider, usesPomeloMySql);
+
+        return $$"""
+            {{string.Join('\n', usings)}}
+
+            namespace {{@namespace}};
+
+            /// <summary>Design-time factory for {{contextName}}.</summary>
+            public sealed class {{contextName}}Factory
+                : IDesignTimeDbContextFactory<{{contextName}}>
+            {
+                public {{contextName}} CreateDbContext(string[] args)
+                {
+                    var connectionString = Environment.GetEnvironmentVariable(
+                        "ConnectionStrings__{{connectionKey}}")
+                        ?? new ConfigurationBuilder()
+                            .SetBasePath(Directory.GetCurrentDirectory())
+                            .AddJsonFile("appsettings.json", optional: true)
+                            .AddJsonFile("appsettings.Development.json", optional: true)
+                            .AddUserSecrets(typeof({{contextName}}).Assembly, optional: true)
+                            .AddEnvironmentVariables()
+                            .Build()
+                            .GetConnectionString("{{connectionKey}}")
+                        ?? throw new InvalidOperationException(
+                            "No connection string '{{connectionKey}}' found. Set " +
+                            "ConnectionStrings__{{connectionKey}} or use 'dotnet user-secrets set " +
+                            "\"ConnectionStrings:{{connectionKey}}\" \"<value>\"'.");
+
+                    var optionsBuilder = new DbContextOptionsBuilder<{{contextName}}>();
+                    optionsBuilder.{{call}};
+
+                    return new {{contextName}}(optionsBuilder.Options);
+                }
+            }
+
+            """;
+    }
+
+    public static string Registration(
+        string @namespace,
+        string contextNamespace,
+        string contextName,
+        string shortName,
+        string connectionKey,
+        DatabaseProvider provider,
+        bool usesLaranetConventions,
+        bool usesPomeloMySql)
+    {
+        var usings = new List<string>
+        {
+            $"using {contextNamespace};",
+            "using Microsoft.EntityFrameworkCore;",
+        };
+
+        if (usesLaranetConventions)
+        {
+            usings.Add("using Laranet.EntityFrameworkCore.Extensions;");
+        }
+
+        var call = ProviderCall(provider, usesPomeloMySql);
+        var conventions = usesLaranetConventions
+            ? "\n            .AddLaranetAuditing()\n            .AddLaranetSoftDelete()"
             : string.Empty;
 
         return $$"""
-        var connectionString = Environment.GetEnvironmentVariable(
-            "ConnectionStrings__{{contextName}}")
-            ?? throw new InvalidOperationException(
-                "Set the ConnectionStrings__{{contextName}} environment variable before running design-time commands.");
+            {{string.Join('\n', usings)}}
 
-        optionsBuilder.{{method}}(connectionString{{mySqlSuffix}});
-        """;
+            namespace {{@namespace}};
+
+            /// <summary>
+            /// Registers <see cref="{{contextName}}"/> with its own connection string.
+            /// Call <c>builder.Services.Add{{shortName}}DatabaseConfiguration(builder.Configuration)</c>
+            /// once in Program.cs to enable this database.
+            /// </summary>
+            public static class {{shortName}}DatabaseConfig
+            {
+                /// <summary>
+                /// Adds {{contextName}} to the service collection using
+                /// <c>ConnectionStrings:{{connectionKey}}</c>.
+                /// </summary>
+                public static IServiceCollection Add{{shortName}}DatabaseConfiguration(
+                    this IServiceCollection services,
+                    IConfiguration configuration)
+                {
+                    var connectionString = configuration.GetConnectionString("{{connectionKey}}")
+                        ?? throw new InvalidOperationException(
+                            "No connection string '{{connectionKey}}' found. Set " +
+                            "ConnectionStrings__{{connectionKey}} or use 'dotnet user-secrets set " +
+                            "\"ConnectionStrings:{{connectionKey}}\" \"<value>\"'.");
+
+                    services.AddDbContext<{{contextName}}>(options => options
+                        .{{call}}{{conventions}});
+
+                    return services;
+                }
+            }
+
+            """;
+    }
+
+    private static string ProviderCall(DatabaseProvider provider, bool usesPomeloMySql)
+    {
+        return provider switch
+        {
+            DatabaseProvider.Sqlite => "UseSqlite(connectionString)",
+            DatabaseProvider.SqlServer => "UseSqlServer(connectionString)",
+            DatabaseProvider.Postgres => "UseNpgsql(connectionString)",
+            DatabaseProvider.MySql or DatabaseProvider.MariaDb => usesPomeloMySql
+                ? "UseMySql(connectionString, ServerVersion.AutoDetect(connectionString))"
+                : "UseMySQL(connectionString)",
+            _ => throw new ArgumentOutOfRangeException(nameof(provider), provider, null),
+        };
     }
 }

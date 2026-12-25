@@ -69,6 +69,42 @@ public class MigrationPlannerTests
     }
 
     [Fact]
+    public void CreateMigration_ShouldTargetContextDirectory_WhenContextIsProvided()
+    {
+        var steps = MigrationPlanner.CreateMigration(
+            "AddEventLog",
+            "MyApp.Database.DbContexts.AuditContext");
+
+        Assert.Equal(
+            [
+                "restore",
+                "tool restore",
+                "ef migrations add AddEventLog --output-dir Database/Migrations/Audit " +
+                    "--context \"MyApp.Database.DbContexts.AuditContext\"",
+            ],
+            steps.Select(step => step.Arguments));
+    }
+
+    [Fact]
+    public void Create_ShouldPassContextToEfCommands()
+    {
+        var steps = MigrationPlanner.Create(
+            fresh: true,
+            seed: false,
+            supportsSeed: true,
+            context: "MyApp.Database.DbContexts.AuditContext");
+
+        Assert.Equal(
+            [
+                "restore",
+                "tool restore",
+                "ef database drop --force --context \"MyApp.Database.DbContexts.AuditContext\"",
+                "ef database update --context \"MyApp.Database.DbContexts.AuditContext\"",
+            ],
+            steps.Select(step => step.Arguments));
+    }
+
+    [Fact]
     public void DetectProvider_ShouldReadGeneratedDatabaseConfig()
     {
         using var directory = new TemporaryDirectory();

@@ -181,9 +181,9 @@ Pages in `Routes/Web.cs`. Requests generate a DTO plus a validator that runs thr
 | `make:command <name>` | `Commands/<Name>Command.cs`, optionally a handler |
 | `make:query <name>` | `Queries/<Name>Query.cs`, optionally a handler; with `--list`, the HTTP `App/Http/Queries/<Name>Query.cs` |
 | `make:handler <name>` | `Handlers/<Name>Handler.cs` for a command or query |
-| `make:dbcontext <name>` | EF Core context, configurations, and design-time factory |
-| `migrate` | Applies pending migrations with the pinned EF Core tool |
-| `migrate:fresh` | Drops the database and reapplies every migration |
+| `make:dbcontext <name>` | EF Core context, isolated configurations, design-time factory, and additive DI registration |
+| `migrate` | Applies pending migrations with the pinned EF Core tool (`--context` for multiple contexts) |
+| `migrate:fresh` | Drops the database and reapplies every migration (`--context` for multiple contexts) |
 | `migrate:fresh --seed` | Recreates the database and seeds the administrator |
 | `make:config <name>` | Options class and native registration extension |
 | `make:admin-resource <name>` | Admin resource class with typed metadata |
@@ -210,6 +210,40 @@ server is not started. The connection string and seed password are resolved the 
 way as at runtime: environment variables, user-secrets, then `appsettings.json`. If the
 connection string does not match the provider configured in `DatabaseConfig.cs`, the
 command stops with an actionable error instead of a raw EF Core stack trace.
+
+### Multiple databases and contexts
+
+A project can have as many databases and `DbContext` types as it needs. Add another one
+with `make:dbcontext`, selecting its provider and connection string key:
+
+```bash
+laranet make:dbcontext Audit --provider postgres --connection AuditDb --entities "EventLog"
+```
+
+This generates `AuditContext`, its design-time factory, configurations under
+`Configurations/Audit/` (scoped to that context's namespace so configurations do not
+leak between contexts), and an additive `Config/AuditDatabaseConfig.cs` with
+`AddAuditDatabaseConfiguration(...)`. Register that one line in `Program.cs`:
+
+```csharp
+builder.Services.AddAuditDatabaseConfiguration(builder.Configuration);
+```
+
+The command also adds the EF Core provider package to the nearest `.csproj` when it is
+missing. When the project references `Laranet.EntityFrameworkCore`, the registration
+applies `AddLaranetAuditing()` and `AddLaranetSoftDelete()` to the new context too.
+
+Work with a specific context using `--context <fully-qualified-type>`:
+
+```bash
+laranet make:migration AddEventLog --context MyApp.Database.DbContexts.AuditContext
+laranet migrate --context MyApp.Database.DbContexts.AuditContext
+```
+
+Migrations for a named context are placed under `Database/Migrations/<Context>` so each
+context keeps an independent history. `--seed` only applies to the default `AppDbContext`
+and cannot be combined with `--context`. `make:crud` also accepts `--context` when
+several `DbContext` types exist.
 
 ## Route list
 
@@ -342,15 +376,19 @@ This creates:
 
 ```text
 DbContexts/CatalogContext.cs
-Configurations/ProductConfiguration.cs
-Configurations/OrderConfiguration.cs
+Configurations/Catalog/ProductConfiguration.cs
+Configurations/Catalog/OrderConfiguration.cs
 Factories/CatalogContextFactory.cs
+Config/CatalogDatabaseConfig.cs
 ```
 
-The context uses `DbSet<T>` and `ApplyConfigurationsFromAssembly`. The factory
-uses the selected provider (`sqlserver`, `postgres`, `mysql`, or `sqlite`;
-`sqlserver` is the default). Install the matching provider package in the
-generated application; the CLI remains provider-independent.
+The context uses `DbSet<T>` and `ApplyConfigurationsFromAssembly` scoped to its own
+configuration namespace. The factory uses the selected provider (`sqlserver`,
+`postgres`, `mysql`, `mariadb`, or `sqlite`; `sqlserver` is the default) and resolves
+`ConnectionStrings:<ContextName>` (or `--connection <key>`) from environment variables,
+`appsettings.json`, and user-secrets. The additive registration method is called once
+from `Program.cs`. If the nearest `.csproj` does not reference the provider package, the
+command adds it.
 
 `--entities` is a comma-separated list. `--output`, `--namespace`, `--force`,
 `--dry-run`, `--flat`, and `--interactive` work as with other generators.

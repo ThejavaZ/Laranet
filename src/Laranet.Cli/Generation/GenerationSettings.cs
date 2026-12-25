@@ -15,7 +15,8 @@ internal sealed record GenerationSettings(
     ProjectGenerationSettings? Project = null,
     ControllerProfile ControllerProfile = ControllerProfile.Api,
     bool WithInterface = false,
-    bool ListQuery = false);
+    bool ListQuery = false,
+    string? ConnectionName = null);
 
 /// <summary>
 /// Settings used when generating a new project.

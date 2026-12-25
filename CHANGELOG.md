@@ -10,6 +10,22 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 - `wwwroot/js/app.js` as a default plain JavaScript entry point (no bundler or build
   step), loaded with `defer` by `Welcome.cshtml` in both `laranet` and `mvc`.
+- Multi-database support: `make:dbcontext` now emits an additive
+  `Config/<Context>DatabaseConfig.cs` registration (with `Laranet.EntityFrameworkCore`
+  conventions when available), isolated `Configurations/<Context>/` configurations,
+  a design-time factory that resolves `ConnectionStrings:<key>` from configuration,
+  and adds the missing EF provider package to the `.csproj`.
+- `--context` on `make:migration`, `migrate`, and `migrate:fresh` to work with any
+  number of `DbContext` types, keeping named-context migrations under
+  `Database/Migrations/<Context>`.
+
+### Changed
+
+- `make:dbcontext` places entity configurations under `Configurations/<Context>/` and
+  scopes `ApplyConfigurationsFromAssembly` to that namespace, so multiple contexts in
+  the same project stay isolated.
+- `DbContextResolver` now also discovers `IdentityDbContext<T>` contexts, so `make:crud`
+  reports ambiguity when a project has both the default and an additional context.
 
 ### Removed
 

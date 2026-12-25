@@ -69,12 +69,19 @@ internal static class GeneratorRunner
             settingsFactory?.Invoke(parseResult));
 
         var plan = GeneratorRegistry.Create(kind, context);
-
-        return new GenerationWriter(output, error, outputDirectory, interaction).Write(
+        var dryRun = parseResult.GetValue(arguments.DryRun);
+        var exitCode = new GenerationWriter(output, error, outputDirectory, interaction).Write(
             plan,
-            new GenerationOptions(
-                parseResult.GetValue(arguments.Force),
-                parseResult.GetValue(arguments.DryRun)));
+            new GenerationOptions(parseResult.GetValue(arguments.Force), dryRun));
+
+        if (exitCode == 0 && !dryRun && kind == GeneratorKind.DbContext &&
+            context.Settings is { } settings &&
+            DatabasePackageInstaller.EnsureProvider(outputDirectory, settings.Provider) is { } package)
+        {
+            output.WriteLine($"added      PackageReference {package}");
+        }
+
+        return exitCode;
     }
 }
 

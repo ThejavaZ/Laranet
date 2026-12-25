@@ -35,6 +35,12 @@ internal static class DatabaseCommands
             {
                 Description = "Comma-separated entity type names.",
             },
+            new Option<string?>("--connection")
+            {
+                Description =
+                    "The ConnectionStrings:<key> name used by this context. " +
+                    "Defaults to the context name, e.g. CatalogContext.",
+            },
             CommandSymbols.Force(),
             CommandSymbols.DryRun(),
             CommandSymbols.Flat("Places files directly in the output directory."),
@@ -54,7 +60,8 @@ internal static class DatabaseCommands
                 error,
                 parse => new GenerationSettings(
                     Provider: ParseProvider(parse.GetValue(arguments.Provider)),
-                    Entities: ParseEntities(parse.GetValue(arguments.Entities)))));
+                    Entities: ParseEntities(parse.GetValue(arguments.Entities)),
+                    ConnectionName: ParseConnectionName(parse.GetValue(arguments.Connection)))));
 
         return command;
     }
@@ -107,6 +114,7 @@ internal static class DatabaseCommands
         {
             command.Options.Add(dbContext.Provider);
             command.Options.Add(dbContext.Entities);
+            command.Options.Add(dbContext.Connection);
         }
         else if (arguments is ConfigArguments config)
         {
@@ -128,6 +136,26 @@ internal static class DatabaseCommands
             _ => throw new CliException(
                 "The provider must be one of: sqlserver, postgres, mysql, mariadb, sqlite."),
         };
+    }
+
+    private static string? ParseConnectionName(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        var key = value.Trim();
+
+        if (!char.IsLetter(key[0]) && key[0] != '_' ||
+            !key.All(character => char.IsLetterOrDigit(character) || character == '_'))
+        {
+            throw new CliException(
+                $"'{value}' is not a valid connection string key. " +
+                "Use letters, digits, and underscores.");
+        }
+
+        return key;
     }
 
     private static IReadOnlyList<string> ParseEntities(string? value)
@@ -152,6 +180,7 @@ internal sealed record DbContextArguments(
     Option<string?> Namespace,
     Option<string> Provider,
     Option<string?> Entities,
+    Option<string?> Connection,
     Option<bool> Force,
     Option<bool> DryRun,
     Option<bool> Flat,

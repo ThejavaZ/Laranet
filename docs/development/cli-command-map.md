@@ -19,8 +19,11 @@ flags, and the overlaps that were resolved during the CLI audit.
 | `make:command` | `Commands/<Name>Command.cs` and optional handler. | `--mediator`, `--profile`, `--with-handler`, `--with-tests`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `make:query` | `Queries/<Name>Query.cs` and optional handler; `--list` writes the HTTP `App/Http/Queries/<Name>Query.cs` instead. | `--mediator`, `--profile`, `--with-handler`, `--with-tests`, `--list`, `--fields`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `make:handler` | `Handlers/<Name>Handler.cs`. | `--profile`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
-| `make:dbcontext` | `DbContexts/`, `Configurations/`, `Factories/`. | `--provider`, `--entities`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
+| `make:dbcontext` | `DbContexts/`, `Configurations/<Context>/`, `Factories/`, and an additive `Config/<Context>DatabaseConfig.cs`; adds the EF provider package when missing. | `--provider`, `--entities`, `--connection`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `make:config` | `Configuration/<Name>Options.cs` and registration. | `--section`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
+| `make:migration <name>` | Adds a migration under `Database/Migrations` (or `Database/Migrations/<Context>`). | `-p`, `--context` |
+| `migrate` | Applies pending migrations. | `-p`, `--context` |
+| `migrate:fresh` | Drops and reapplies migrations. | `-p`, `--context`, `--seed` |
 | `doctor` | No files. Diagnostics only. | `--path`, `--json`, `--strict`, `--check-pagination`, `--check-controller-dbcontext`, `--check-dto-entities` |
 | `admin:install` | `Admin/README.md` installation guide. | `-o`, `-n`, `-f`, `--dry-run` |
 | `admin:resource` | `Admin/Resources/<Name>Resource.cs`. | `-o`, `-n`, `--fields`, `--policy`, `-f`, `--dry-run`, `--flat`, `-i` |

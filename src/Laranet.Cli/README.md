@@ -284,9 +284,10 @@ other properties that require human judgment.
 | `laranet make:command <name>` | A command record, optionally with a handler |
 | `laranet make:query <name>` | A query record, optionally with a handler; with `--list`, an HTTP list query object |
 | `laranet make:handler <name>` | A handler for an existing command or query |
-| `laranet make:dbcontext <name>` | A native EF Core context, configurations, and design-time factory |
-| `laranet migrate` | Applies pending migrations through the pinned EF Core tool |
-| `laranet migrate:fresh` | Drops the database and reapplies every migration |
+| `laranet make:dbcontext <name>` | A native EF Core context, isolated configurations, design-time factory, and additive DI registration |
+| `laranet make:migration <name>` | Adds a migration through the pinned EF Core tool (`--context` for multiple contexts) |
+| `laranet migrate` | Applies pending migrations through the pinned EF Core tool (`--context` for multiple contexts) |
+| `laranet migrate:fresh` | Drops the database and reapplies every migration (`--context` for multiple contexts) |
 | `laranet migrate:fresh --seed` | Recreates the database and seeds the administrator |
 | `laranet make:config <name>` | Native options and dependency-injection registration |
 | `laranet make:admin-resource <name>` | Admin resource class with typed metadata |
@@ -518,25 +519,45 @@ The generated files are:
 
 ```text
 DbContexts/CatalogContext.cs
-Configurations/ProductConfiguration.cs
-Configurations/OrderConfiguration.cs
+Configurations/Catalog/ProductConfiguration.cs
+Configurations/Catalog/OrderConfiguration.cs
 Factories/CatalogContextFactory.cs
+Config/CatalogDatabaseConfig.cs
 ```
 
-The context has `DbSet<T>` properties and calls
-`ApplyConfigurationsFromAssembly`. The factory implements
-`IDesignTimeDbContextFactory<T>` and uses the selected provider:
-`sqlserver`, `postgres`, `mysql`, or `sqlite` (default: `sqlserver`). Add the
-corresponding EF Core provider package to the generated application; the CLI
-does not install it.
+The context has `DbSet<T>` properties and calls `ApplyConfigurationsFromAssembly`
+scoped to its own configuration namespace, so multiple contexts in the same project
+do not share configurations. The factory implements `IDesignTimeDbContextFactory<T>`
+and resolves `ConnectionStrings:CatalogContext` (or `--connection <key>`) from
+environment variables, `appsettings.json`, and user-secrets. `Config/CatalogDatabaseConfig.cs`
+exposes `AddCatalogDatabaseConfiguration(...)` for one line in `Program.cs`; it applies
+`AddLaranetAuditing()` and `AddLaranetSoftDelete()` when the project references
+`Laranet.EntityFrameworkCore`. The command also adds the EF Core provider package to the
+nearest `.csproj` if it is missing.
 
 Options:
 
 | Option | Description |
 | --- | --- |
-| `--provider` | `sqlserver` (default), `postgres`, `mysql`, or `sqlite`. |
+| `--provider` | `sqlserver` (default), `postgres`, `mysql`, `mariadb`, or `sqlite`. |
 | `--entities` | Comma-separated entity type names used for `DbSet<T>` and configurations. |
+| `--connection` | The `ConnectionStrings:<key>` name; defaults to the context name. |
 | `--output`, `--namespace`, `--force`, `--dry-run`, `--flat`, `--interactive` | Common generation options. |
+
+### Multiple databases
+
+Repeat `make:dbcontext` with a different name, provider, and connection key to add as many
+databases as you need. Then select a context for migrations with `--context`:
+
+```bash
+laranet make:dbcontext Audit --provider postgres --connection AuditDb --entities "EventLog"
+laranet make:migration AddEventLog --context MyApp.Database.DbContexts.AuditContext
+laranet migrate --context MyApp.Database.DbContexts.AuditContext
+```
+
+Migrations for a named context go to `Database/Migrations/<Context>` so each context keeps
+its own history. `--seed` is only for the default `AppDbContext` and cannot be combined
+with `--context`.
 
 ## Generate configuration
 

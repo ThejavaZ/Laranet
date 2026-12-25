@@ -129,7 +129,7 @@ internal static partial class DbContextResolver
     private static partial Regex NamespaceRegex();
 
     [GeneratedRegex(
-        @"\bclass\s+(?<name>[A-Za-z_][A-Za-z0-9_]*)\s*(?:\([^)]*\))?\s*:\s*(?:[A-Za-z_][A-Za-z0-9_]*\.)*DbContext\b",
+        @"\bclass\s+(?<name>[A-Za-z_][A-Za-z0-9_]*)\s*(?:\([^)]*\))?\s*:\s*(?:[A-Za-z_][A-Za-z0-9_]*\.)*(?:IdentityDbContext<[^>]+>|DbContext\b)",
         RegexOptions.Singleline)]
     private static partial Regex ContextRegex();
 }

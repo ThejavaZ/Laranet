@@ -8,7 +8,7 @@ namespace Laranet.Cli.Commands;
 internal static class MigrationCommands
 {
     /// <summary>
-    /// Creates the <c>migrate</c> command.
+    /// Creates the migrate command.
     /// </summary>
     /// <param name="output">The output writer.</param>
     /// <param name="error">The error writer.</param>
@@ -16,17 +16,19 @@ internal static class MigrationCommands
     public static Command CreateMigrate(TextWriter output, TextWriter error)
     {
         var path = CreatePathOption();
+        var context = CreateContextOption();
 
         var command = new Command("migrate", "Applies pending EF Core migrations.");
         command.Options.Add(path);
+        command.Options.Add(context);
         command.SetAction(parseResult =>
-            MigrationRunner.Run(parseResult, path, null, fresh: false, output, error));
+            MigrationRunner.Run(parseResult, path, null, fresh: false, output, error, contextOption: context));
 
         return command;
     }
 
     /// <summary>
-    /// Creates the <c>migrate:fresh</c> command.
+    /// Creates the migrate:fresh command.
     /// </summary>
     /// <param name="output">The output writer.</param>
     /// <param name="error">The error writer.</param>
@@ -34,6 +36,7 @@ internal static class MigrationCommands
     public static Command CreateMigrateFresh(TextWriter output, TextWriter error)
     {
         var path = CreatePathOption();
+        var context = CreateContextOption();
         var seed = new Option<bool>("--seed")
         {
             Description = "Runs the administrator seeder after recreating the database.",
@@ -43,15 +46,16 @@ internal static class MigrationCommands
             "migrate:fresh",
             "Drops the database, reapplies every migration and optionally seeds it.");
         command.Options.Add(path);
+        command.Options.Add(context);
         command.Options.Add(seed);
         command.SetAction(parseResult =>
-            MigrationRunner.Run(parseResult, path, seed, fresh: true, output, error));
+            MigrationRunner.Run(parseResult, path, seed, fresh: true, output, error, contextOption: context));
 
         return command;
     }
 
     /// <summary>
-    /// Creates the <c>make:migration</c> command.
+    /// Creates the make:migration command.
     /// </summary>
     /// <param name="output">The output writer.</param>
     /// <param name="error">The error writer.</param>
@@ -64,6 +68,7 @@ internal static class MigrationCommands
             Arity = ArgumentArity.ZeroOrOne,
         };
         var path = CreatePathOption();
+        var context = CreateContextOption();
 
         var command = new Command(
             "make:migration",
@@ -71,8 +76,9 @@ internal static class MigrationCommands
 
         command.Arguments.Add(name);
         command.Options.Add(path);
+        command.Options.Add(context);
         command.SetAction(parseResult =>
-            MigrationRunner.AddMigration(parseResult, name, path, output, error));
+            MigrationRunner.AddMigration(parseResult, name, path, output, error, contextOption: context));
 
         return command;
     }
@@ -81,5 +87,12 @@ internal static class MigrationCommands
     {
         Description = "The project directory to migrate. Defaults to the current directory.",
         DefaultValueFactory = _ => ".",
+    };
+
+    private static Option<string?> CreateContextOption() => new("--context", "-c")
+    {
+        Description =
+            "The fully qualified DbContext type when the project has multiple contexts. " +
+            "Migrations are kept under Database/Migrations/<Context>.",
     };
 }

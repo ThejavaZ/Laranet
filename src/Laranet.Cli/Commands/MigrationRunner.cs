@@ -18,6 +18,7 @@ internal static class MigrationRunner
     /// <param name="output">The output writer.</param>
     /// <param name="error">The error writer.</param>
     /// <param name="processes">An optional process runner for tests.</param>
+    /// <param name="contextOption">The optional DbContext selector.</param>
     /// <returns>The exit code.</returns>
     public static int Run(
         ParseResult parseResult,
@@ -26,10 +27,19 @@ internal static class MigrationRunner
         bool fresh,
         TextWriter output,
         TextWriter error,
-        IMigrationProcessRunner? processes = null)
+        IMigrationProcessRunner? processes = null,
+        Option<string?>? contextOption = null)
     {
         return CliGuard.Run(
-            () => Execute(parseResult, pathOption, seedOption, fresh, output, error, processes),
+            () => Execute(
+                parseResult,
+                pathOption,
+                seedOption,
+                fresh,
+                output,
+                error,
+                processes,
+                contextOption),
             error);
     }
 
@@ -42,6 +52,7 @@ internal static class MigrationRunner
     /// <param name="output">The output writer.</param>
     /// <param name="error">The error writer.</param>
     /// <param name="processes">An optional process runner for tests.</param>
+    /// <param name="contextOption">The optional DbContext selector.</param>
     /// <returns>The exit code.</returns>
     public static int AddMigration(
         ParseResult parseResult,
@@ -49,7 +60,8 @@ internal static class MigrationRunner
         Option<string> pathOption,
         TextWriter output,
         TextWriter error,
-        IMigrationProcessRunner? processes = null)
+        IMigrationProcessRunner? processes = null,
+        Option<string?>? contextOption = null)
     {
         return CliGuard.Run(
             () =>
@@ -58,7 +70,16 @@ internal static class MigrationRunner
                     parseResult.GetValue(pathOption) ?? ".");
                 var projectDirectory = Path.GetDirectoryName(projectFile)!;
                 var name = NameNormalizer.Normalize(parseResult.GetValue(nameArgument) ?? string.Empty);
-                var steps = MigrationPlanner.CreateMigration(name);
+                var context = contextOption is null
+                    ? null
+                    : parseResult.GetValue(contextOption);
+
+                if (context is not null)
+                {
+                    DbContextResolver.Validate(context);
+                }
+
+                var steps = MigrationPlanner.CreateMigration(name, context);
                 var runner = processes ?? new DotNetProcessRunner();
 
                 foreach (var step in steps)
@@ -88,38 +109,59 @@ internal static class MigrationRunner
         bool fresh,
         TextWriter output,
         TextWriter error,
-        IMigrationProcessRunner? processes)
+        IMigrationProcessRunner? processes,
+        Option<string?>? contextOption)
     {
         var projectFile = ProjectResolver.Resolve(parseResult.GetValue(pathOption) ?? ".");
         var projectDirectory = Path.GetDirectoryName(projectFile)!;
-        var provider = MigrationPlanner.DetectProvider(projectDirectory);
+        var context = contextOption is null
+            ? null
+            : parseResult.GetValue(contextOption);
 
-        if (provider is null)
+        if (context is not null)
         {
-            throw new CliException(
-                "This project does not use the generated EF Core conventions. " +
-                "Nothing to migrate.");
-        }
-
-        var connectionString = AppConfigurationResolver.Get(
-            projectDirectory,
-            "ConnectionStrings:DefaultConnection",
-            "ConnectionStrings__DefaultConnection");
-
-        if (!string.IsNullOrWhiteSpace(connectionString) &&
-            !MigrationPlanner.ConnectionStringMatches(provider, connectionString))
-        {
-            throw new CliException(
-                $"The connection string does not match {provider}. Expected something like " +
-                $"'{MigrationPlanner.ExpectedConnectionExample(provider)}' in " +
-                "ConnectionStrings:DefaultConnection. Check user-secrets and environment variables.");
+            DbContextResolver.Validate(context);
         }
 
         var seed = seedOption is not null && parseResult.GetValue(seedOption);
+
+        if (seed && context is not null)
+        {
+            throw new CliException(
+                "--seed cannot be combined with --context; the administrator seeder " +
+                "uses the default AppDbContext.");
+        }
+
+        if (context is null)
+        {
+            var provider = MigrationPlanner.DetectProvider(projectDirectory);
+
+            if (provider is null)
+            {
+                throw new CliException(
+                    "This project does not use the generated EF Core conventions. " +
+                    "Nothing to migrate.");
+            }
+
+            var connectionString = AppConfigurationResolver.Get(
+                projectDirectory,
+                "ConnectionStrings:DefaultConnection",
+                "ConnectionStrings__DefaultConnection");
+
+            if (!string.IsNullOrWhiteSpace(connectionString) &&
+                !MigrationPlanner.ConnectionStringMatches(provider, connectionString))
+            {
+                throw new CliException(
+                    $"The connection string does not match {provider}. Expected something like " +
+                    $"'{MigrationPlanner.ExpectedConnectionExample(provider)}' in " +
+                    "ConnectionStrings:DefaultConnection. Check user-secrets and environment variables.");
+            }
+        }
+
         var program = Path.Combine(projectDirectory, "Program.cs");
         var supportsSeed = File.Exists(program) &&
             File.ReadAllText(program).Contains("--laranet-seed", StringComparison.Ordinal);
-        var steps = MigrationPlanner.Create(fresh, seed, supportsSeed);
+        var steps = MigrationPlanner.Create(fresh, seed, supportsSeed, context);
         var runner = processes ?? new DotNetProcessRunner();
 
         foreach (var step in steps)
