@@ -116,8 +116,8 @@ surface until its real-application validation and API review are complete (see t
 7. Tag the commit and push the tag:
 
    ```bash
-   git tag v0.4.9
-   git push origin v0.4.9
+   git tag v0.4.10
+   git push origin v0.4.10
    ```
 
 The tag triggers `.github/workflows/release.yml`, which repeats the build, tests,
@@ -130,7 +130,7 @@ with a version input.
 
 The workflow:
 
-1. Resolves the version from the tag (`v0.4.9` becomes `0.4.9`).
+1. Resolves the version from the tag (`v0.4.10` becomes `0.4.10`).
 2. Verifies that every production project declares the same version.
 3. Restores, builds, and runs the full test suite.
 4. Packs the ten packages.
@@ -177,7 +177,7 @@ the roadmap rather than being closed.
 Verify a downloaded package against the recorded attestations:
 
 ```bash
-gh attestation verify Laranet.Data.0.4.9.nupkg -R TheJavaZ/Laranet
+gh attestation verify Laranet.Data.0.4.10.nupkg -R TheJavaZ/Laranet
 ```
 
 ### Trusted Publishing
@@ -215,7 +215,7 @@ NuGet.org API key. The temporary key from the workflow is not available outside
 GitHub Actions.
 
 ```bash
-dotnet nuget push artifacts/packages/Laranet.0.4.9.nupkg \
+dotnet nuget push artifacts/packages/Laranet.0.4.10.nupkg \
   --api-key "$NUGET_API_KEY" \
   --source https://api.nuget.org/v3/index.json
 
@@ -231,7 +231,7 @@ dotnet nuget push artifacts/packages/Laranet.0.4.9.nupkg \
 3. Confirm the CLI installs and reports the expected version:
 
    ```bash
-   dotnet tool install --global Laranet.Cli --version 0.4.9
+   dotnet tool install --global Laranet.Cli --version 0.4.10
    laranet --version
    ```
 

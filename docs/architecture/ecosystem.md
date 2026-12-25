@@ -61,7 +61,7 @@ Status legend:
 | `Laranet.AspNetCore` | ASP.NET Core pagination integration | Published | `Laranet.Data`, ASP.NET Core |
 | `Laranet.Cli` | Project creation and code generation | Published | — |
 | `Laranet.Http` | Optional convenience layer over `HttpClient` | Published (V3; Sprints 18.1–18.2) | BCL, `Microsoft.Extensions.Http` |
-| `Laranet.AspNetCore.Validation` | Optional FluentValidation integration for Minimal APIs and MVC | Published (`0.4.9`) | `FluentValidation`, ASP.NET Core |
+| `Laranet.AspNetCore.Validation` | Optional FluentValidation integration for Minimal APIs and MVC | Published (`0.4.10`) | `FluentValidation`, ASP.NET Core |
 | `Laranet.Analyzers` | Optional Roslyn diagnostics | Candidate | Roslyn |
 | `Laranet.Admin` | Provider-neutral admin resource and adapter contracts | Published (V4; Sprint 25) | — |
 | `Laranet.Admin.AspNetCore` | Optional Razor-based admin UI | Published (V4; Sprint 25) | `Laranet.Admin`, ASP.NET Core |
@@ -230,6 +230,7 @@ A new module enters the ecosystem only when it satisfies all of these:
 | `0.4.0` | Version 4, Sprints 22–25 | Admin ADR, core, Razor UI, and pilot | Candidate |
 | `0.4.8` | Version 5 preparation | Eleven packages, framework template, route facade, CLI migrations | Published |
 | `0.4.9` | Version 5 preparation | Tailwind web root, Docker Compose, controller profiles, list queries | Published |
+| `0.4.10` | Version 5 preparation | Vanilla CSS/JS, plain web root, multi-database contexts | Published |
 | `0.5.0` | Version 4, Sprints 26–28 | Web/Blazor templates, optional adapters, ecosystem hardening | Candidate |
 | `1.0.0` | Version 5 | API freeze, release integrity, data experience, diagnostics, enterprise template | Planned (admin excluded) |
 | `1.x` | Version 6 | Modules, API resources, events, jobs, permissions | Direction (not scheduled) |

@@ -1,6 +1,6 @@
 # Validation
 
-> **Status:** Implemented. `Laranet.AspNetCore.Validation` ships with `0.4.9` as an
+> **Status:** Implemented. `Laranet.AspNetCore.Validation` ships with `0.4.10` as an
 > optional, independently consumable package for Minimal APIs and MVC controllers.
 > Native ASP.NET Core
 > validation remains the default; see the [roadmap](../roadmap/v3.md).

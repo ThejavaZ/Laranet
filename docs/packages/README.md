@@ -17,7 +17,7 @@ application uses.
 | `Laranet.Admin.EntityFrameworkCore` | EF Core admin data adapter | `dotnet add package Laranet.Admin.EntityFrameworkCore` | [README](../../src/Laranet.Admin.EntityFrameworkCore/README.md) |
 | `Laranet` | Core package reserved for shared abstractions | `dotnet add package Laranet` | [README](../../src/Laranet/README.md) |
 
-The `0.4.9` line has eleven production packages, including `Laranet.Web`. The Admin
+The `0.4.10` line has eleven production packages, including `Laranet.Web`. The Admin
 packages are published but remain experimental.
 
 ## Dependency boundaries

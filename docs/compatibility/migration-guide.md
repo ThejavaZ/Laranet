@@ -11,18 +11,31 @@ documented in the [changelog](../../CHANGELOG.md) and in this guide.
 
 ## Current release status
 
-The current release is `0.4.9`. It turns the default template into a self-sufficient
-web project — Tailwind CSS v4 compiled without Node.js, a native `wwwroot/` with
-private `Storage/`, and a Docker Compose stack whose application is opt-in — and adds
+The current release is `0.4.10`. It removes Tailwind CSS from the generated web
+projects in favour of versioned plain vanilla CSS (`wwwroot/css/app.css`) and plain
+JavaScript (`wwwroot/js/app.js`) with no CSS build step, and lets a project declare
+0..N databases and `DbContext` types with `--context` on migration commands. The
+previous release, `0.4.9`, turned the default template into a self-sufficient web
+project — Tailwind CSS v4 compiled without Node.js, a native `wwwroot/` with private
+`Storage/`, and a Docker Compose stack whose application is opt-in — and added
 controller profiles, optional service/repository interfaces, and HTTP list-query
-generation to the CLI. The previous release, `0.4.8`, added ASP.NET Core Identity and
-JWT to the default template, provider-selectable EF Core with SQLite by default,
-`Laranet.Web`, CLI route and migration commands, entity/migration/persistence
-generators, configuration-aware `doctor` checks, and FluentValidation support for
-both Minimal APIs and MVC controllers. The new APIs are additive; the experimental
-Admin packages are published but remain outside the compatibility promise.
+generation to the CLI. All public library APIs are additive; the experimental Admin
+packages remain outside the compatibility promise.
 
 This page is the place where each published migration will be recorded.
+
+### Upgrading to 0.4.10
+
+- Regenerate an existing `laranet` or `mvc` project with `laranet new <name> --force`
+  to replace Tailwind with `wwwroot/css/app.css` and `wwwroot/js/app.js`. Note that
+  generated `.gitignore` no longer ignores `wwwroot/css/app.css` or `.laranet/tools/`,
+  and `Styles/`, `scripts/tailwind.sh`, and `scripts/tailwind.ps1` are gone.
+- `make:dbcontext` now writes entity configurations under
+  `Configurations/<Context>/` (scoped by namespace), adds an additive
+  `Config/<Context>DatabaseConfig.cs`, and adds the missing EF provider package to
+  the project. Register the new context with one line in `Program.cs` and pass
+  `--context <type>` to `make:migration`, `migrate`, and `migrate:fresh`. `--seed`
+  continues to apply only to the default `AppDbContext`.
 
 ## Upgrading between versions
 
