@@ -4,7 +4,12 @@ All notable changes to Laranet will be documented in this file.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.10] - 2026-12-25
+
+This release removes the Tailwind CLI from generated projects in favour of plain
+versioned CSS and JavaScript, and makes the CLI multi-database ready: any number of
+`DbContext` types with isolated configurations, additive DI registration, and
+per-context migrations.
 
 ### Added
 

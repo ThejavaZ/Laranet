@@ -17,7 +17,7 @@
   -->
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Laranet' or '$(MSBuildProjectName)' == 'Laranet.Data' or '$(MSBuildProjectName)' == 'Laranet.EntityFrameworkCore' or '$(MSBuildProjectName)' == 'Laranet.AspNetCore' or '$(MSBuildProjectName)' == 'Laranet.AspNetCore.Validation' or '$(MSBuildProjectName)' == 'Laranet.Cli' or '$(MSBuildProjectName)' == 'Laranet.Http'">
     <EnablePackageValidation>true</EnablePackageValidation>
-    <PackageValidationBaselineVersion Condition="'$(PackageValidationBaselineVersion)' == ''">0.4.6</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion Condition="'$(PackageValidationBaselineVersion)' == ''">0.4.9</PackageValidationBaselineVersion>
   </PropertyGroup>
 
 </Project>
