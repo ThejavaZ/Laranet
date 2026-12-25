@@ -69,9 +69,10 @@ string; the other providers expect one through user-secrets or
 
 ## Web assets, storage, and Docker
 
-`wwwroot/` is the native web root (`/css/app.css`, `/favicon.svg`). `wwwroot/css/app.css`
-is versioned plain vanilla CSS: edit it directly with no CSS build step, no Node.js, and
-no external CLI. Both `laranet` and `mvc` generate it for their `Welcome.cshtml`.
+`wwwroot/` is the native web root (`/css/app.css`, `/js/app.js`, `/favicon.svg`).
+`wwwroot/css/app.css` is versioned plain vanilla CSS and `wwwroot/js/app.js` is plain
+JavaScript loaded with `defer` by `Welcome.cshtml`: edit both directly with no CSS build
+step, no bundler, no Node.js, and no external CLI. Both `laranet` and `mvc` generate them.
 `Storage/` holds uploads and logs outside the web root; it is ignored by git except for
 `.gitkeep`, and uploads must be served through an endpoint that resolves
 `UploadConfig.ResolveUploadsPath` rather than static-file middleware.

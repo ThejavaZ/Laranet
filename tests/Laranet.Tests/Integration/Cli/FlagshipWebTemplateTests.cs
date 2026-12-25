@@ -23,6 +23,7 @@ public class FlagshipWebTemplateTests
         foreach (var relativePath in new[]
         {
             "wwwroot/css/app.css",
+            "wwwroot/js/app.js",
             "wwwroot/favicon.svg",
             "Storage/.gitkeep",
             "AGENTS.md",
@@ -45,12 +46,19 @@ public class FlagshipWebTemplateTests
         var welcome = File.ReadAllText(
             Path.Combine(project, "Views", "Home", "Welcome.cshtml"));
         Assert.Contains("/css/app.css", welcome);
+        Assert.Contains("<script src=\"/js/app.js\" defer></script>", welcome);
         Assert.Contains("class=\"card\"", welcome);
         Assert.Contains("class=\"brand\"", welcome);
         Assert.Contains("class=\"status\"", welcome);
         Assert.Contains("class=\"nav\"", welcome);
         Assert.DoesNotContain("<style>", welcome);
         Assert.DoesNotContain("tailwind", welcome, StringComparison.OrdinalIgnoreCase);
+
+        var script = File.ReadAllText(
+            Path.Combine(project, "wwwroot", "js", "app.js"));
+        Assert.Contains("DOMContentLoaded", script);
+        Assert.DoesNotContain("import ", script);
+        Assert.DoesNotContain("require(", script);
 
         var stylesheet = File.ReadAllText(
             Path.Combine(project, "wwwroot", "css", "app.css"));
@@ -106,11 +114,13 @@ public class FlagshipWebTemplateTests
         var project = directory.GetPath("shop-mvc");
 
         Assert.True(File.Exists(Path.Combine(project, "wwwroot", "css", "app.css")));
+        Assert.True(File.Exists(Path.Combine(project, "wwwroot", "js", "app.js")));
         Assert.True(File.Exists(Path.Combine(project, "wwwroot", "favicon.svg")));
 
         var welcome = File.ReadAllText(
             Path.Combine(project, "Views", "Home", "Welcome.cshtml"));
         Assert.Contains("/css/app.css", welcome);
+        Assert.Contains("<script src=\"/js/app.js\" defer></script>", welcome);
         Assert.Contains("class=\"card\"", welcome);
         Assert.DoesNotContain("tailwind", welcome, StringComparison.OrdinalIgnoreCase);
     }

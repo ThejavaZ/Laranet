@@ -6,6 +6,11 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+### Added
+
+- `wwwroot/js/app.js` as a default plain JavaScript entry point (no bundler or build
+  step), loaded with `defer` by `Welcome.cshtml` in both `laranet` and `mvc`.
+
 ### Removed
 
 - Tailwind CSS v4 from the `laranet` template: the pinned standalone CLI, its

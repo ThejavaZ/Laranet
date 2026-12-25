@@ -79,7 +79,8 @@ connection string through user-secrets instead of `.env`.
 ## Static files and storage
 
 - `wwwroot/` is the native web root: `/css/app.css` (versioned plain CSS),
-  `/favicon.svg`, and any static assets you add are served directly by ASP.NET Core.
+  `/js/app.js` (plain JavaScript loaded with `defer`), `/favicon.svg`, and any static
+  assets you add are served directly by ASP.NET Core.
 - `Storage/` is outside the web root (`Storage/uploads`, `Storage/logs`) and ignored
   by git except for `.gitkeep`. Never serve `Storage/` with static-file middleware;
   expose uploads through an authorized endpoint using `UploadConfig.ResolveUploadsPath`.
@@ -92,5 +93,6 @@ connection string through user-secrets instead of `.env`.
 - `Database/` — `AppDbContext`, configurations, design-time factory, seeders, migrations.
 - `Routes/` — endpoint registration split between API and web.
 - `wwwroot/css/app.css` — plain vanilla stylesheet, versioned and served directly.
+- `wwwroot/js/app.js` — plain JavaScript entry point, loaded by `Welcome.cshtml`.
 
 Files marked `STUB — replace` are examples meant to be replaced by your domain.
