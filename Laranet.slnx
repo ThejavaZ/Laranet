@@ -7,6 +7,7 @@
     <Project Path="src/Laranet.Admin.EntityFrameworkCore/Laranet.Admin.EntityFrameworkCore.csproj" />
     <Project Path="src/Laranet.Cli/Laranet.Cli.csproj" />
     <Project Path="src/Laranet.Data/Laranet.Data.csproj" />
+    <Project Path="src/Laranet.DependencyInjection/Laranet.DependencyInjection.csproj" />
     <Project Path="src/Laranet.EntityFrameworkCore/Laranet.EntityFrameworkCore.csproj" />
     <Project Path="src/Laranet.Http/Laranet.Http.csproj" />
     <Project Path="src/Laranet/Laranet.csproj" />
