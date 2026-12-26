@@ -27,6 +27,20 @@ No changes yet.
   Lara's lantern with the official Laranet palette.
 - NuGet package branding now uses `assets/branding/laranet-app-icon.png`.
 
+### Framework features
+
+- `Laranet.DependencyInjection`: opt-in convention-based registration with explicit
+  registrations winning, scoped repositories/services, ambiguity detection, and safety
+  exclusions.
+- Optional `Laranet.AspNetCore` response envelopes: `ApiResponse<T>`,
+  `LaranetResponse`, `LaranetResults`, paged `data`/`meta`, preserved pagination
+  headers, and opt-in 422 validation mapping.
+- `Laranet.Permission`: Identity-based permissions with `[Permission]`, role grants,
+  direct user grants/denials, native Authorization policies, and cache invalidation.
+- `laranet install:permission`: idempotent package/config generation with `--dry-run`,
+  `--force`, and migration scaffolding that never applies migrations automatically.
+- `make:dbcontext` and migration commands support multiple databases and contexts.
+
 ## [0.4.10] - 2026-12-25
 
 This release removes the Tailwind CLI from generated projects in favour of plain
