@@ -15,10 +15,13 @@ Packages in a release:
 - `Laranet.EntityFrameworkCore`
 - `Laranet.AspNetCore`
 - `Laranet.AspNetCore.Validation`
+- `Laranet.DependencyInjection`
 - `Laranet.Admin`
 - `Laranet.Admin.AspNetCore`
 - `Laranet.Admin.EntityFrameworkCore`
 - `Laranet.Http`
+- `Laranet.Permission`
+- `Laranet.Web`
 - `Laranet.Cli`
 
 The release workflow fails when the tag does not match every declared version.
@@ -109,7 +112,8 @@ surface until its real-application validation and API review are complete (see t
    bash .github/scripts/verify-packages.sh artifacts/packages "$version"
    ```
 
-   The loop picks up all ten packages, including the three `Laranet.Admin.*` ones;
+   The loop picks up all thirteen packages, including the two optional framework
+   integrations and the three experimental `Laranet.Admin.*` packages;
    `verify-packages.sh` fails if any is missing.
 
 6. Commit the version and changelog changes.
@@ -133,7 +137,7 @@ The workflow:
 1. Resolves the version from the tag (`v0.4.11` becomes `0.4.11`).
 2. Verifies that every production project declares the same version.
 3. Restores, builds, and runs the full test suite.
-4. Packs the ten packages.
+4. Packs the thirteen packages.
 5. Verifies that exactly ten `.nupkg` files were produced with the expected
    version and valid metadata.
 6. Generates an SPDX 2.2 SBOM over the packed files and uploads it as a
