@@ -122,12 +122,14 @@ This position is recorded in the [ecosystem architecture](../architecture/ecosys
 ### Proposed opt-in HTTP response envelope
 
 [ADR-0021](../architecture/decisions/0021-optional-http-response-envelope.md)
-(Accepted; implementation pending) considers an **optional** HTTP transport contract with
-`success`, `code`, `message`, `data`, `meta`, and `errors`, exposed through
-`LaranetResponse` helpers. It is not a domain `Result<T>` in Core: native `Ok`,
-`ProblemDetails`, `ValidationProblemDetails`, `PagedResult<T>`, and its `X-*`
-pagination headers remain the default and continue working untouched. Validation errors
-stay 400 unless the opt-in envelope mapping is explicitly enabled (422).
+introduces an **optional** HTTP transport contract with `success`, `code`, `message`,
+`data`, `meta`, and `errors`, exposed through `LaranetResponse` (MVC),
+`LaranetResults` (Minimal APIs), and the optional `LaranetControllerBase`. It is not a
+domain `Result<T>` in Core: native `Ok`, `ProblemDetails`,
+`ValidationProblemDetails`, `PagedResult<T>`, and its `X-*` pagination headers remain
+the default and continue working untouched. Validation errors stay 400 unless
+`AddLaranetResponses(options => options.MapValidationErrors = true)` is explicitly
+enabled (422 by default).
 
 ## Logging
 

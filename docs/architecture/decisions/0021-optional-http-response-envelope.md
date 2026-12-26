@@ -103,9 +103,16 @@ return LaranetResponse.Create(data, statusCode: 202, message: "...");
 - Default validation errors remain native 400 `ValidationProblemDetails`; an opt-in
   filter/middleware may map exceptions and validation failures to the envelope, with
   422 as an opt-in status (not a global replacement).
-- An optional `LaranetControllerBase : ControllerBase` exposes
-  `Success`, `Created`, `NotFound`, `ValidationError`, and `NoContent` helpers delegating
-  to `LaranetResponse`. It is never required and generates no CRUD behaviour.
+- An optional `LaranetControllerBase : ControllerBase` exposes `Success`, `OkResponse`,
+  `CreatedResponse`, `NotFoundResponse`, `ValidationErrorResponse`,
+  `NoContentResponse`, and `PagedResponse` delegating to `LaranetResponse`. Names avoid
+  hiding native `ControllerBase` members; the base class is never required and generates
+  no CRUD behaviour.
+- `AddLaranetResponses(...)` registers an opt-in MVC action filter
+  (`LaranetValidationResponseFilter`) that maps native `ValidationProblemDetails` 400
+  results to the envelope (422 by default). Global exception mapping remains with the
+  application's `ErrorHandlingMiddleware`, which can optionally delegate to
+  `LaranetResponse.Fail`.
 
 ### Relationship to prior decisions
 

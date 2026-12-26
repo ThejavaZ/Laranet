@@ -441,7 +441,7 @@ Deferred (do **not** implement now, per "commands only for features that already
    `AddLaranet()`/`AddLaranet(options)`, `PackageCatalog`, `--with di`, template
    `ServicesConfig.cs` simplification (keeping explicit registrations for non-convention
    types), validate on `NexoSchool`.
-3. **Phase 2 — HTTP responses:** `ApiResponse<T>`, `PagedApiResponse<T>`,
+3. **Phase 2 — HTTP responses (COMPLETED):** `ApiResponse<T>`, `PagedApiResponse<T>`,
    `LaranetResponse`/`LaranetResults`, optional `LaranetControllerBase`, opt-in global
    mapping, tests, docs and examples.
 4. **Phase 3 — Permissions:** `Laranet.Permission` (entities, EF configuration,
