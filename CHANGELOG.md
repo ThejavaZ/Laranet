@@ -8,6 +8,9 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ### Added
 
+- `laranet install:admin` configures the experimental Admin panel with idempotent packages, configuration, routes, and optional standalone authentication scaffolding.
+
+
 - `laranet install:permission --endpoints` generates optional authenticated role and
   permission endpoints plus `GET /api/audit/identity`, a read-only inspection of
   Identity and permission tables with masked token values.

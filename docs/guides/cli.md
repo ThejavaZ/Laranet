@@ -301,6 +301,29 @@ The command is idempotent and leaves the project compiling:
 `install:auth` and `install:pagination` are not implemented: Identity/JWT and pagination
 are already part of the flagship template.
 
+## Install the experimental Admin panel
+
+`laranet install:admin` configures the optional Admin integration without overwriting
+`Program.cs`:
+
+```bash
+laranet install:admin [--output <dir>] [--dry-run] [--force]
+laranet install:admin --standalone-auth
+```
+
+It adds the three Admin packages, generates `Config/AdminConfig.cs`,
+`Routes/Admin.cs`, and `Admin/README.md`, and leaves the application with two explicit
+lines to add:
+
+```csharp
+builder.Services.AddAdminConfiguration(builder.Configuration);
+app.MapAdminRoutes();
+```
+
+`--standalone-auth` additionally generates the EF design-time factory and configures the
+experimental Admin authentication store. It requires `ConnectionStrings:AdminAuth` and
+its own migration. Admin remains experimental and is never part of the default template.
+
 ## Route list
 
 List the routes declared in `Routes/Web.cs` and `Routes/Api.cs` without building or

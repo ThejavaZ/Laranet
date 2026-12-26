@@ -1,5 +1,4 @@
 using System.CommandLine;
-using System.Text.RegularExpressions;
 using Laranet.Cli.Generation;
 
 namespace Laranet.Cli.Commands;
@@ -7,7 +6,7 @@ namespace Laranet.Cli.Commands;
 /// <summary>
 /// Executes <c>laranet install:permission</c> idempotently, leaving the project compiling.
 /// </summary>
-internal static partial class InstallPermissionRunner
+internal static class InstallPermissionRunner
 {
     private const string PermissionPackage = "Laranet.Permission";
 
@@ -57,7 +56,7 @@ internal static partial class InstallPermissionRunner
         var baseNamespace = NamespaceResolver.Resolve(
             outputDirectory,
             parseResult.GetValue(namespaceOption));
-        var contextName = ResolveContextName(projectDirectory);
+        var contextName = ProjectContextResolver.ResolveContextName(projectDirectory);
         var force = parseResult.GetValue(forceOption);
         var dryRun = parseResult.GetValue(dryRunOption);
         var scaffoldMigration = parseResult.GetValue(migrationOption);
@@ -271,23 +270,4 @@ internal static partial class InstallPermissionRunner
         }
     }
 
-    private static string ResolveContextName(string projectDirectory)
-    {
-        var databaseConfig = Path.Combine(projectDirectory, "Config", "DatabaseConfig.cs");
-
-        if (File.Exists(databaseConfig))
-        {
-            var match = ContextRegex().Match(File.ReadAllText(databaseConfig));
-
-            if (match.Success)
-            {
-                return match.Groups["name"].Value;
-            }
-        }
-
-        return "AppDbContext";
-    }
-
-    [GeneratedRegex(@"AddDbContext<(?<name>[A-Za-z_][A-Za-z0-9_]*)>")]
-    private static partial Regex ContextRegex();
 }

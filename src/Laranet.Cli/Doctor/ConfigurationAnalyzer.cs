@@ -83,6 +83,88 @@ internal static class ConfigurationAnalyzer
                 CheckToolsManifest(projectDirectory, project, settingsPath, diagnostics);
             }
         }
+
+        CheckFeatureIntegrations(rootPath, projectDirectory, diagnostics);
+    }
+
+    private static void CheckFeatureIntegrations(
+        string rootPath,
+        string projectDirectory,
+        List<DoctorDiagnostic> diagnostics)
+    {
+        var sources = Directory
+            .EnumerateFiles(rootPath, "*.cs", SearchOption.AllDirectories)
+            .Where(path => !IsBuildDirectory(path))
+            .ToArray();
+        var allSource = string.Join(
+            '\n',
+            sources.Select(path => File.ReadAllText(path)));
+
+        if (CountOccurrences(allSource, "AddLaranetPermissions") > 0 &&
+            CountOccurrences(allSource, "AddLaranetAdmin") > 0)
+        {
+            diagnostics.Add(new DoctorDiagnostic(
+                "LARANET016",
+                DoctorSeverity.Warning,
+                "Both Laranet.Permission and Laranet.Admin register an " +
+                "IAuthorizationPolicyProvider with add-if-absent semantics. Register " +
+                "AddPermissionConfiguration() before AddAdminConfiguration() if permission " +
+                "policies should win, or define explicit AuthorizationOptions policies.",
+                Path.Combine(projectDirectory, "Program.cs")));
+        }
+
+        if (CountOccurrences(allSource, "AddPermissionConfiguration") > 0 &&
+            CountOccurrences(allSource, "ApplyLaranetPermissions()") == 0)
+        {
+            diagnostics.Add(new DoctorDiagnostic(
+                "LARANET017",
+                DoctorSeverity.Warning,
+                "Permissions are registered but no DbContext calls ApplyLaranetPermissions(). " +
+                "Re-run 'laranet install:permission' or add it to OnModelCreating.",
+                Path.Combine(projectDirectory, "Config", "PermissionConfig.cs")));
+        }
+
+        var projectFile = Directory
+            .EnumerateFiles(projectDirectory, "*.csproj", SearchOption.TopDirectoryOnly)
+            .FirstOrDefault();
+        var projectContent = projectFile is null
+            ? string.Empty
+            : File.ReadAllText(projectFile);
+
+        if (projectContent.Contains("Laranet.Admin.AspNetCore", StringComparison.Ordinal) &&
+            CountOccurrences(allSource, "AddLaranetAdmin") == 0)
+        {
+            diagnostics.Add(new DoctorDiagnostic(
+                "LARANET018",
+                DoctorSeverity.Warning,
+                "Laranet.Admin.AspNetCore is referenced but AddLaranetAdmin(...) was not " +
+                "found. Run 'laranet install:admin' or call AddAdminConfiguration(...).",
+                Path.Combine(projectDirectory, "Program.cs")));
+        }
+
+        if (CountOccurrences(allSource, "AddDbContext<") > 1)
+        {
+            diagnostics.Add(new DoctorDiagnostic(
+                "LARANET019",
+                DoctorSeverity.Warning,
+                "Multiple DbContext registrations were found. Use 'laranet make:migration' " +
+                "and 'laranet migrate' with --context <Type> for each additional context.",
+                Path.Combine(projectDirectory, "Config", "DatabaseConfig.cs")));
+        }
+    }
+
+    private static int CountOccurrences(string content, string token)
+    {
+        var count = 0;
+        var index = 0;
+
+        while ((index = content.IndexOf(token, index, StringComparison.Ordinal)) >= 0)
+        {
+            count++;
+            index += token.Length;
+        }
+
+        return count;
     }
 
     private static void CheckConnectionString(

@@ -45,6 +45,7 @@ internal static class ListCommand
         ("Administration", new[]
         {
             "install:permission",
+            "install:admin",
             "admin:install",
             "admin:resource",
             "admin:user",
@@ -77,6 +78,7 @@ internal static class ListCommand
         ["make:handler"] = "Generates a handler for a command or query.",
         ["make:config"] = "Generates options and registration code.",
         ["install:permission"] = "Installs the optional roles and permissions integration.",
+        ["install:admin"] = "Installs the experimental admin panel with EF Core adapter.",
         ["admin:install"] = "Installs the admin panel in the application.",
         ["admin:resource"] = "Generates an AdminResource class for an entity.",
         ["admin:user"] = "Generates a seeder for the first admin user.",
