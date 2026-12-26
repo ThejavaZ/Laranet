@@ -21,9 +21,8 @@ where the wordmark would not be legible.
 
 ![Laranet app icon](../assets/branding/laranet-app-icon.png)
 
-NuGet packages currently publish `laranet_icon_out_wallpaper.png` (legacy icon).
-Switching to `laranet-app-icon.png` requires updating `Directory.Build.props` and
-`.github/scripts/verify-packages.sh` as part of a documented release.
+NuGet packages publish `laranet-app-icon.png`, configured in `Directory.Build.props`
+and validated by `.github/scripts/verify-packages.sh`.
 
 ## Current assets
 
@@ -64,7 +63,7 @@ brand; do not use it for new surfaces.
 | --- | --- |
 | [`README.md`](../README.md) | `laranet-banner-dark-remake.webp` (dark mode) and `laranet-logo-horizontal-on-white.png` (light mode) |
 | [`docs/README.md`](README.md) | `laranet-logo-horizontal-on-white.png` |
-| NuGet packages | `laranet_icon_out_wallpaper.png` (legacy, pending switch) |
+| NuGet packages | `laranet-app-icon.png` |
 | This page | New logo, banner, icon, and asset inventory |
 
 ## Changing the brand

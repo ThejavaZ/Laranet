@@ -13,7 +13,14 @@ internal static class CliStyle
 {
     private static bool ColorEnabled =>
         !Console.IsOutputRedirected
+        && !string.Equals(Environment.GetEnvironmentVariable("TERM"), "dumb", StringComparison.Ordinal)
         && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("NO_COLOR"));
+
+    // Official Laranet palette.
+    public const string Indigo = "#13194B";
+    public const string Coral = "#FF4136";
+    public const string Orange = "#FF9E2A";
+    public const string Amber = "#FFD55A";
 
     /// <summary>
     /// Initializes console output for Unicode tree characters.
@@ -28,6 +35,31 @@ internal static class CliStyle
         {
             // Some hosts do not allow changing the output encoding.
         }
+    }
+
+    /// <summary>
+    /// Writes the Lara lantern banner used at the start of an interactive setup.
+    /// </summary>
+    public static void WriteBanner(TextWriter output)
+    {
+        WriteBrand(output, "  ╭─╮", Indigo);
+        WriteBrand(output, "  │L│  Laranet", Amber);
+        WriteBrand(output, "  ╰─╯  Software framework", Coral);
+        output.WriteLine();
+    }
+
+    private static void WriteBrand(TextWriter output, string text, string hex)
+    {
+        if (!ColorEnabled)
+        {
+            output.WriteLine(text);
+            return;
+        }
+
+        var r = Convert.ToInt32(hex[1..3], 16);
+        var g = Convert.ToInt32(hex[3..5], 16);
+        var b = Convert.ToInt32(hex[5..7], 16);
+        output.WriteLine($"\u001b[38;2;{r};{g};{b}m{text}\u001b[0m");
     }
 
     /// <summary>

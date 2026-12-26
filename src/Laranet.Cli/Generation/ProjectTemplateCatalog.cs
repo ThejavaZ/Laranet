@@ -33,11 +33,13 @@ internal sealed record ProjectPackage(
 /// <param name="RootNamespace">The root namespace of the application.</param>
 /// <param name="Layer">The layer, for multi-project templates.</param>
 /// <param name="Database">The database provider used by the generated project.</param>
+/// <param name="IncludeDockerCompose">Whether to include Docker Compose files.</param>
 internal sealed record ProjectGenerationValues(
     string ProjectName,
     string RootNamespace,
     ProjectLayer? Layer = null,
-    DatabaseProvider Database = DatabaseProvider.Sqlite);
+    DatabaseProvider Database = DatabaseProvider.Sqlite,
+    bool IncludeDockerCompose = true);
 
 /// <summary>
 /// One project in a multi-project template, declared once and built per application.
@@ -227,18 +229,28 @@ internal static class ProjectTemplateCatalog
                     LaranetFile("global.json", "global"),
                     LaranetFile(".config/dotnet-tools.json", "dotnet-tools"),
                     LaranetFile("Views/Home/Welcome.cshtml", "Views/Home/Welcome.cshtml"),
+                    LaranetFile("Views/Shared/_Layout.cshtml", "Views/Shared/_Layout.cshtml"),
+                    LaranetFile("Views/Shared/_Topbar.cshtml", "Views/Shared/_Topbar.cshtml"),
+                    LaranetFile("Views/Shared/_Navbar.cshtml", "Views/Shared/_Navbar.cshtml"),
+                    LaranetFile("Views/Shared/_Footer.cshtml", "Views/Shared/_Footer.cshtml"),
                     LaranetFile("wwwroot/css/app.css", "wwwroot/css/app.css"),
                     LaranetFile("wwwroot/js/app.js", "wwwroot/js/app.js"),
                     LaranetFile("wwwroot/favicon.svg", "wwwroot/favicon.svg"),
                     LaranetFile("Storage/.gitkeep", "Storage/gitkeep"),
-                    LaranetFile("docker-compose.yml", "Compose/compose", tokenFactory: ComposeTokens),
+                    LaranetFile(
+                        "docker-compose.yml",
+                        "Compose/compose",
+                        include: values => values.IncludeDockerCompose,
+                        tokenFactory: ComposeTokens),
                     LaranetFile(
                         ".env.example",
                         "Compose/env",
+                        include: values => values.IncludeDockerCompose,
                         tokenFactory: values => EnvTokens(values, generateSecrets: false)),
                     LaranetFile(
                         ".env",
                         "Compose/env",
+                        include: values => values.IncludeDockerCompose,
                         tokenFactory: values => EnvTokens(values, generateSecrets: true)),
                     LaranetFile("AGENTS.md", "agents"),
                     LaranetFile("Dockerfile", "Dockerfile"),

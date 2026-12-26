@@ -24,6 +24,30 @@ dotnet tool install --local Laranet.Cli
 laranet new my-api
 ```
 
+On a real interactive terminal, `laranet new` opens a wizard by default. It also works
+with a pre-filled name:
+
+```bash
+laranet new
+laranet new my-api
+```
+
+The wizard presents the template, database provider, optional packages, Docker Compose,
+and git initialization choices, then shows a summary before writing files. Press Enter
+to accept a visible default. Use `--no-interaction` in scripts and CI; redirected
+terminals automatically use that mode. Use `--interactive` to force the wizard when
+testing it with a custom input stream.
+
+```bash
+laranet new my-api --no-interaction
+laranet new my-api --template laranet --database postgres --no-docker --git
+```
+
+`--docker`/`--no-docker` control the flagship Compose files (Docker is enabled by
+default), and `--git` initializes a repository after generation. The wizard uses the
+five providers already supported by the CLI: SQLite, SQL Server, PostgreSQL, MySQL,
+and MariaDB.
+
 Choose a template and a layout:
 
 ```bash

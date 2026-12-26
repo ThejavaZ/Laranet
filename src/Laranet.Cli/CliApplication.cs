@@ -43,6 +43,7 @@ internal static class CliApplication
         TextWriter? error = null,
         TextReader? input = null)
     {
+        ConsoleInteraction.ResetCancellation();
         output ??= Console.Out;
         error ??= Console.Error;
         input ??= Console.In;
@@ -90,6 +91,15 @@ internal static class CliApplication
                     $"did you mean `{suggestion}`?");
                 return 1;
             }
+        }
+
+        if (!Console.IsInputRedirected && !Console.IsOutputRedirected)
+        {
+            Console.CancelKeyPress += (_, eventArgs) =>
+            {
+                eventArgs.Cancel = true;
+                ConsoleInteraction.RequestCancellation();
+            };
         }
 
         var configuration = new InvocationConfiguration

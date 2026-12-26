@@ -27,9 +27,22 @@ internal static class NewProjectRunner
         TextWriter output,
         TextWriter error)
     {
-        var interaction = parseResult.GetValue(arguments.Interactive)
-                ? new ConsoleInteraction(input, output)
-                : null;
+        var noInteraction = parseResult.GetValue(arguments.NoInteraction);
+        var forceInteractive = parseResult.GetValue(arguments.Interactive);
+        var interactive = !noInteraction &&
+            (forceInteractive || (!Console.IsInputRedirected && !Console.IsOutputRedirected));
+
+        if (parseResult.GetValue(arguments.Docker) && parseResult.GetValue(arguments.NoDocker))
+        {
+            throw new CliException("Use either --docker or --no-docker, not both.");
+        }
+
+        var interaction = interactive ? new ConsoleInteraction(input, output) : null;
+
+        if (interactive)
+        {
+            CliStyle.WriteBanner(output);
+        }
 
         var rawName = parseResult.GetValue(arguments.Name);
         var projectName = interaction is not null && string.IsNullOrWhiteSpace(rawName)
@@ -38,7 +51,7 @@ internal static class NewProjectRunner
 
         var templateValue = parseResult.GetValue(arguments.Template);
         var template = interaction is not null && string.IsNullOrWhiteSpace(templateValue)
-            ? interaction.AskTemplate()
+            ? NewProjectWizard.AskTemplate(interaction)
             : ProjectTemplates.Parse(templateValue);
 
         var layoutValue = parseResult.GetValue(arguments.Layout);
@@ -46,26 +59,27 @@ internal static class NewProjectRunner
             ? interaction.AskLayout()
             : ProjectLayoutParser.Parse(layoutValue);
 
+        var definition = ProjectTemplateCatalog.Resolve(template);
         var databaseValue = parseResult.GetValue(arguments.Database);
-        var database = DatabaseProviderCatalog.Parse(databaseValue);
+        var database = interaction is not null
+                && string.IsNullOrWhiteSpace(databaseValue)
+                && definition.UsesDatabase
+            ? NewProjectWizard.AskDatabase(interaction)
+            : DatabaseProviderCatalog.Parse(databaseValue);
 
-        if (interaction is not null
-            && string.IsNullOrWhiteSpace(databaseValue)
-            && ProjectTemplateCatalog.Resolve(template).UsesDatabase)
-        {
-            database = interaction.AskDatabase();
-        }
+        var withValues = parseResult.GetValue(arguments.With);
+        IReadOnlyList<string> packages = withValues is { Length: > 0 }
+            ? PackageCatalog.Parse(withValues)
+            : interaction is not null && template == ProjectTemplate.Laranet
+                ? NewProjectWizard.AskPackages(interaction)
+                : [];
 
-        IReadOnlyList<string> packages = PackageCatalog.Parse(
-            parseResult.GetValue(arguments.With));
+        var includeDockerCompose = template == ProjectTemplate.Laranet &&
+            ResolveDocker(parseResult, arguments, interaction);
+        var initGit = template == ProjectTemplate.Laranet &&
+            ResolveGit(parseResult, arguments, interaction);
 
-        if (interaction is not null && packages.Count == 0)
-        {
-            packages = interaction.AskPackages();
-        }
-
-        var outputRoot = Path.GetFullPath(
-            parseResult.GetValue(arguments.Output) ?? ".");
+        var outputRoot = Path.GetFullPath(parseResult.GetValue(arguments.Output) ?? ".");
         var projectDirectory = Path.Combine(outputRoot, projectName);
         var force = parseResult.GetValue(arguments.Force);
         var dryRun = parseResult.GetValue(arguments.DryRun);
@@ -93,6 +107,26 @@ internal static class NewProjectRunner
             force = true;
         }
 
+        if (interaction is not null)
+        {
+            NewProjectWizard.PrintSummary(
+                output,
+                projectName,
+                template,
+                layout,
+                database,
+                packages,
+                includeDockerCompose,
+                initGit);
+
+            if (!interaction.ConfirmDefaultYes("Create this project? [Y/n] "))
+            {
+                error.WriteLine("error: cancelled.");
+
+                return 1;
+            }
+        }
+
         var explicitNamespace = parseResult.GetValue(arguments.Namespace);
         var rootNamespace = string.IsNullOrWhiteSpace(explicitNamespace)
             ? ProjectName.Namespace(projectName)
@@ -112,40 +146,73 @@ internal static class NewProjectRunner
                     layout,
                     parseResult.GetValue(arguments.Sln),
                     packages,
-                    database)));
+                    database,
+                    includeDockerCompose)));
 
         var plan = GeneratorRegistry.Create(GeneratorKind.Project, context);
+
+        if (interactive)
+        {
+            CliStyle.WriteHeader(output, $"Creating {projectName}...");
+            output.WriteLine();
+        }
 
         var exitCode = new GenerationWriter(output, error, outputRoot, interaction).Write(
             plan,
             new GenerationOptions(force, dryRun));
 
-        if (exitCode == 0 && !dryRun)
+        if (exitCode != 0)
         {
-            output.WriteLine();
-            output.WriteLine("Next steps:");
-            output.WriteLine($"  cd \"{projectDirectory}\"");
-
-            var hostProjectPath = ProjectTemplates.HostProjectPath(
-                template,
-                projectName);
-
-            if (hostProjectPath is not null)
-            {
-                output.WriteLine($"  dotnet run --project {hostProjectPath}");
-            }
-            else if (layout == ProjectLayout.Repository)
-            {
-                output.WriteLine(
-                    $"  dotnet run --project src/{projectName}/{projectName}.csproj");
-            }
-            else
-            {
-                output.WriteLine("  dotnet run");
-            }
+            return exitCode;
         }
 
-        return exitCode;
+        if (initGit && !dryRun)
+        {
+            NewProjectWizard.InitGit(projectDirectory, output, error);
+        }
+
+        NewProjectWizard.PrintNextSteps(
+            output,
+            projectDirectory,
+            projectName,
+            template,
+            layout,
+            dryRun);
+
+        return 0;
+    }
+
+    private static bool ResolveDocker(
+        ParseResult parseResult,
+        NewProjectArguments arguments,
+        ConsoleInteraction? interaction)
+    {
+        if (parseResult.GetValue(arguments.NoDocker))
+        {
+            return false;
+        }
+
+        if (parseResult.GetValue(arguments.Docker))
+        {
+            return true;
+        }
+
+        return interaction is null
+            || interaction.ConfirmDefaultYes("Generate docker-compose.yml? [Y/n] ");
+    }
+
+    private static bool ResolveGit(
+        ParseResult parseResult,
+        NewProjectArguments arguments,
+        ConsoleInteraction? interaction)
+    {
+        if (parseResult.GetValue(arguments.Git))
+        {
+            return true;
+        }
+
+        return interaction is not null
+            && interaction.Confirm("Initialize a git repository? [y/N] ");
     }
 }
 
@@ -161,6 +228,10 @@ internal sealed record NewProjectArguments(
     Option<string?> Database,
     Option<bool> Sln,
     Option<string[]> With,
+    Option<bool> Docker,
+    Option<bool> NoDocker,
+    Option<bool> Git,
+    Option<bool> NoInteraction,
     Option<bool> Force,
     Option<bool> DryRun,
     Option<bool> Interactive);

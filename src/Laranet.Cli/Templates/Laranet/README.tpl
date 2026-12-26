@@ -94,5 +94,6 @@ connection string through user-secrets instead of `.env`.
 - `Routes/` — endpoint registration split between API and web.
 - `wwwroot/css/app.css` — plain vanilla stylesheet, versioned and served directly.
 - `wwwroot/js/app.js` — plain JavaScript entry point, loaded by `Welcome.cshtml`.
+- `Views/Shared/` — `_Layout`, `_Topbar`, `_Navbar`, and `_Footer` presentation components; delete or customize them freely.
 
 Files marked `STUB — replace` are examples meant to be replaced by your domain.

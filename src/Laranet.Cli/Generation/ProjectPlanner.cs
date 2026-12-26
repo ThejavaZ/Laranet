@@ -21,7 +21,8 @@ internal sealed class ProjectPlanner : IGenerator
             settings.Layout,
             settings.IncludeSolution,
             settings.Packages,
-            settings.Database);
+            settings.Database,
+            settings.IncludeDockerCompose);
     }
 
     /// <summary>
@@ -35,6 +36,7 @@ internal sealed class ProjectPlanner : IGenerator
     /// <param name="includeSolution">Whether to create a solution in the project layout.</param>
     /// <param name="packages">The Laranet packages to reference.</param>
     /// <param name="database">The database provider used by the generated project.</param>
+    /// <param name="includeDockerCompose">Whether to include Docker Compose files.</param>
     /// <returns>The generation plan.</returns>
     private static GenerationPlan Create(
         string projectName,
@@ -44,7 +46,8 @@ internal sealed class ProjectPlanner : IGenerator
         ProjectLayout layout,
         bool includeSolution,
         IReadOnlyList<string> packages,
-        DatabaseProvider database)
+        DatabaseProvider database,
+        bool includeDockerCompose)
     {
         return ProjectTemplates.IsMultiProject(template)
             ? CreateMultiProject(
@@ -61,7 +64,8 @@ internal sealed class ProjectPlanner : IGenerator
                 layout,
                 includeSolution,
                 packages,
-                database);
+                database,
+                includeDockerCompose);
     }
 
     private static GenerationPlan CreateSingleProject(
@@ -72,7 +76,8 @@ internal sealed class ProjectPlanner : IGenerator
         ProjectLayout layout,
         bool includeSolution,
         IReadOnlyList<string> packages,
-        DatabaseProvider database)
+        DatabaseProvider database,
+        bool includeDockerCompose)
     {
         var isRepository = layout == ProjectLayout.Repository;
         var sourceDirectory = isRepository
@@ -99,7 +104,8 @@ internal sealed class ProjectPlanner : IGenerator
             template,
             projectName,
             rootNamespace,
-            database))
+            database,
+            includeDockerCompose))
         {
             files.Add(new GeneratedFile(
                 Path.Combine(sourceDirectory, relativePath),
@@ -117,7 +123,7 @@ internal sealed class ProjectPlanner : IGenerator
             Path.Combine(projectDirectory, ".gitignore"),
             ProjectTemplates.GitIgnore(
                 template == ProjectTemplate.Laranet
-                    ? LaranetGitIgnoreEntries(database)
+                    ? LaranetGitIgnoreEntries(database, includeDockerCompose)
                     : null)));
 
         if (template != ProjectTemplate.Console && !definition.OwnsProjectShell)
@@ -201,16 +207,20 @@ internal sealed class ProjectPlanner : IGenerator
         return new GenerationPlan(projectName, files);
     }
 
-    private static IReadOnlyList<string> LaranetGitIgnoreEntries(DatabaseProvider database)
+    private static IReadOnlyList<string> LaranetGitIgnoreEntries(
+        DatabaseProvider database,
+        bool includeDockerCompose)
     {
         var entries = new List<string>
         {
-            ".env",
-            ".env.*",
-            "!.env.example",
             "Storage/*",
             "!Storage/.gitkeep",
         };
+
+        if (includeDockerCompose)
+        {
+            entries.AddRange([".env", ".env.*", "!.env.example"]);
+        }
 
         if (database == DatabaseProvider.Sqlite)
         {

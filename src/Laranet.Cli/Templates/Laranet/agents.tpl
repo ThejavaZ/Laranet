@@ -13,6 +13,7 @@ Database provider: `{{DatabaseProviderName}}`.
 - `Routes/` — `Api.cs` and `Web.cs` endpoint maps.
 - `wwwroot/` — static assets served by ASP.NET Core, including `css/app.css` (plain CSS)
   and `js/app.js` (plain JavaScript, no bundler).
+- `Views/Shared/` — the optional topbar, navbar, footer, and layout presentation components.
 - `Storage/` — uploads and logs; outside the web root and never served as static files.
 
 ## Commands

@@ -230,13 +230,13 @@ for nuspec in "$core_nuspec" "$data_nuspec" "$ef_nuspec" "$aspnet_nuspec" "$vali
   require_nuspec_field "$nuspec" "$package_id" '<repository ' 'the repository URL'
   require_nuspec_field "$nuspec" "$package_id" '<projectUrl>https://github.com/TheJavaZ/Laranet</projectUrl>' 'the project URL'
   require_nuspec_field "$nuspec" "$package_id" '<releaseNotes>https://github.com/TheJavaZ/Laranet/blob/main/CHANGELOG.md</releaseNotes>' 'the release-notes URL'
-  require_nuspec_field "$nuspec" "$package_id" '<icon>laranet_icon_out_wallpaper.png</icon>' 'the package icon'
+  require_nuspec_field "$nuspec" "$package_id" '<icon>laranet-app-icon.png</icon>' 'the package icon'
   require_nuspec_field "$nuspec" "$package_id" '<description>' 'a description'
   require_nuspec_field "$nuspec" "$package_id" '<tags>' 'tags'
 done
 
 for package in "$core_package" "$data_package" "$ef_package" "$aspnet_package" "$validation_package" "$cli_package" "$http_package" "$admin_package" "$admin_aspnet_package" "$admin_ef_package"; do
-  if ! unzip -Z1 "$package" | grep 'laranet_icon_out_wallpaper.png' >/dev/null; then
+  if ! unzip -Z1 "$package" | grep 'laranet-app-icon.png' >/dev/null; then
     echo "::error::$package does not contain the Laranet package icon."
     exit 1
   fi

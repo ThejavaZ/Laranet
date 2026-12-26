@@ -1,20 +1,24 @@
 /* Plain CSS for the generated application. Edit freely; there is no CSS build step. */
 :root {
     color-scheme: light;
+    --laranet-indigo: #13194b;
+    --laranet-coral: #ff4136;
+    --laranet-orange: #ff9e2a;
+    --laranet-amber: #ffd55a;
     --bg-start: #f8fafc;
     --bg-end: #e0f2fe;
     --surface: #ffffff;
     --border: #e2e8f0;
     --ink: #1f2937;
     --muted: #64748b;
-    --accent: #0284c7;
-    --accent-hover: #0369a1;
+    --accent: var(--laranet-indigo);
+    --accent-hover: #242d7d;
     --panel: #f1f5f9;
     --secondary: #e2e8f0;
     --secondary-hover: #cbd5e1;
     --secondary-ink: #334155;
-    --running-bg: #ecfdf5;
-    --running-ink: #065f46;
+    --running-bg: #fff8e6;
+    --running-ink: #7a4b00;
 }
 
 * {
@@ -154,4 +158,73 @@ p {
     .card {
         padding: 1.5rem;
     }
+}
+
+.site-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    padding: 0.6rem 1.5rem;
+    background: var(--laranet-indigo, #13194b);
+    color: #ffffff;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.site-navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem clamp(1rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.96);
+}
+
+.site-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.site-brand .logo { width: 2rem; height: 2rem; font-size: 1rem; }
+
+.site-nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.site-nav-links a {
+    color: var(--secondary-ink);
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.site-nav-links a:hover { color: var(--accent); }
+
+.site-main {
+    flex: 1;
+    width: min(72rem, 100%);
+    margin: 0 auto;
+    padding: 2rem clamp(1rem, 5vw, 4rem);
+}
+
+.site-footer {
+    padding: 1.5rem clamp(1rem, 5vw, 4rem);
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+@media (max-width: 640px) {
+    .site-navbar { align-items: flex-start; flex-direction: column; }
 }

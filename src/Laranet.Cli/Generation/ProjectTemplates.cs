@@ -483,14 +483,20 @@ internal static class ProjectTemplates
     /// <param name="projectName">The project folder name.</param>
     /// <param name="rootNamespace">The root namespace of the application.</param>
     /// <param name="database">The database provider used by the generated project.</param>
+    /// <param name="includeDockerCompose">Whether to include Docker Compose files.</param>
     /// <returns>The relative paths and contents.</returns>
     public static IReadOnlyList<(string Path, string Content)> SingleProjectContents(
         ProjectTemplate template,
         string projectName,
         string rootNamespace,
-        DatabaseProvider database)
+        DatabaseProvider database,
+        bool includeDockerCompose = true)
     {
-        var values = new ProjectGenerationValues(projectName, rootNamespace, Database: database);
+        var values = new ProjectGenerationValues(
+            projectName,
+            rootNamespace,
+            Database: database,
+            IncludeDockerCompose: includeDockerCompose);
 
         return
         [

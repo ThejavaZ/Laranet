@@ -42,6 +42,22 @@ internal static class NewCommand
                     $"{string.Join(", ", PackageCatalog.Names)}, or a Laranet package identifier.",
                 Arity = ArgumentArity.ZeroOrMore,
             },
+            new Option<bool>("--docker")
+            {
+                Description = "Generates docker-compose.yml (default).",
+            },
+            new Option<bool>("--no-docker")
+            {
+                Description = "Skips docker-compose.yml and .env files.",
+            },
+            new Option<bool>("--git")
+            {
+                Description = "Initializes a git repository in the new project.",
+            },
+            new Option<bool>("--no-interaction")
+            {
+                Description = "Never prompts; uses flags and defaults. Ideal for scripts and CI.",
+            },
             CommandSymbols.Force(
                 "Writes into an existing non-empty directory and overwrites generated files."),
             CommandSymbols.DryRun(),
@@ -57,6 +73,10 @@ internal static class NewCommand
         command.Options.Add(arguments.Database);
         command.Options.Add(arguments.Sln);
         command.Options.Add(arguments.With);
+        command.Options.Add(arguments.Docker);
+        command.Options.Add(arguments.NoDocker);
+        command.Options.Add(arguments.Git);
+        command.Options.Add(arguments.NoInteraction);
         command.Options.Add(arguments.Force);
         command.Options.Add(arguments.DryRun);
         command.Options.Add(arguments.Interactive);

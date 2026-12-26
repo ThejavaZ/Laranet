@@ -26,12 +26,14 @@ internal sealed record GenerationSettings(
 /// <param name="IncludeSolution">Whether to create a solution file.</param>
 /// <param name="Packages">The Laranet packages to reference.</param>
 /// <param name="Database">The database provider used by the generated project.</param>
+/// <param name="IncludeDockerCompose">Whether to generate docker-compose.yml and .env files.</param>
 internal sealed record ProjectGenerationSettings(
     ProjectTemplate Template,
     ProjectLayout Layout,
     bool IncludeSolution,
     IReadOnlyList<string> Packages,
-    DatabaseProvider Database = DatabaseProvider.Sqlite);
+    DatabaseProvider Database = DatabaseProvider.Sqlite,
+    bool IncludeDockerCompose = true);
 
 /// <summary>
 /// Identifies the external mediator contract emitted by a generator.

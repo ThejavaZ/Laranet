@@ -4,6 +4,25 @@ All notable changes to Laranet will be documented in this file.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `laranet new` now opens an interactive project wizard by default on a real terminal,
+  with `--no-interaction` for scripts/CI and `--interactive` to force it. The wizard
+  shows templates, the five supported database providers, optional packages, Docker
+  Compose, git initialization, a summary, and exact next steps.
+- `--docker`, `--no-docker`, and `--git` project creation flags.
+- Optional flagship Razor components: `Views/Shared/_Layout.cshtml`, `_Topbar.cshtml`,
+  `_Navbar.cshtml`, and `_Footer.cshtml`, backed by plain CSS/JS and ready to delete or
+  customize.
+
+### Changed
+
+- CLI command listings are now consistently in English and the terminal branding uses
+  Lara's lantern with the official Laranet palette.
+- NuGet package branding now uses `assets/branding/laranet-app-icon.png`.
+
 ## [0.4.10] - 2026-12-25
 
 This release removes the Tailwind CLI from generated projects in favour of plain

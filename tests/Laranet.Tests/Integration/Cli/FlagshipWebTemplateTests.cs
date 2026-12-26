@@ -45,14 +45,22 @@ public class FlagshipWebTemplateTests
 
         var welcome = File.ReadAllText(
             Path.Combine(project, "Views", "Home", "Welcome.cshtml"));
-        Assert.Contains("/css/app.css", welcome);
-        Assert.Contains("<script src=\"/js/app.js\" defer></script>", welcome);
         Assert.Contains("class=\"card\"", welcome);
         Assert.Contains("class=\"brand\"", welcome);
         Assert.Contains("class=\"status\"", welcome);
         Assert.Contains("class=\"nav\"", welcome);
         Assert.DoesNotContain("<style>", welcome);
         Assert.DoesNotContain("tailwind", welcome, StringComparison.OrdinalIgnoreCase);
+
+        var layout = File.ReadAllText(
+            Path.Combine(project, "Views", "Shared", "_Layout.cshtml"));
+        Assert.Contains("/css/app.css", layout);
+        Assert.Contains("<script src=\"/js/app.js\" defer></script>", layout);
+        Assert.Contains("_Topbar", layout);
+        Assert.Contains("_Navbar", layout);
+        Assert.Contains("_Footer", layout);
+        Assert.Contains("Home", File.ReadAllText(
+            Path.Combine(project, "Views", "Shared", "_Navbar.cshtml")));
 
         var script = File.ReadAllText(
             Path.Combine(project, "wwwroot", "js", "app.js"));
@@ -119,10 +127,8 @@ public class FlagshipWebTemplateTests
 
         var welcome = File.ReadAllText(
             Path.Combine(project, "Views", "Home", "Welcome.cshtml"));
-        Assert.Contains("/css/app.css", welcome);
-        Assert.Contains("<script src=\"/js/app.js\" defer></script>", welcome);
-        Assert.Contains("class=\"card\"", welcome);
-        Assert.DoesNotContain("tailwind", welcome, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Layout = \"_Layout\"", welcome);
+        Assert.True(File.Exists(Path.Combine(project, "Views", "Shared", "_Layout.cshtml")));
     }
 
     [Fact]

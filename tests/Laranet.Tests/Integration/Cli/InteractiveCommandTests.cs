@@ -20,7 +20,7 @@ public class InteractiveCommandTests
         Assert.Equal(0, result.ExitCode);
         Assert.Contains("Project name:", result.Output);
         Assert.Contains("Template [laranet/minimal-api/mvc/layered/hexagonal/modular/console]", result.Output);
-        Assert.Contains("Packages [", result.Output);
+        Assert.DoesNotContain("Packages [", result.Output);
 
         var projectDirectory = directory.GetPath("my-api");
         var project = File.ReadAllText(Path.Combine(projectDirectory, "my-api.csproj"));
@@ -109,7 +109,7 @@ public class InteractiveCommandTests
         File.WriteAllText(existingFile, "keep me");
 
         var result = Run(
-            "\ny\n",
+            "y\n",
             "new",
             "my-api",
             "--template",
@@ -377,6 +377,81 @@ public class InteractiveCommandTests
 
         Assert.Equal(1, result.ExitCode);
         Assert.Contains("Interactive input ended unexpectedly", result.Error);
+    }
+
+    [Fact]
+    public void New_ShouldRunWizardWithDefaults_WhenForcedInteractive()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            "wizard-app\n1\n\n\n\n\n\n\n",
+            "new",
+            "--interactive",
+            "--output",
+            directory.Root);
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("Laranet", result.Output);
+        Assert.Contains("Select a template:", result.Output);
+        Assert.Contains("Summary:", result.Output);
+        Assert.True(File.Exists(directory.GetPath("wizard-app", "wizard-app.csproj")));
+        Assert.True(File.Exists(directory.GetPath("wizard-app", "docker-compose.yml")));
+    }
+
+    [Fact]
+    public void New_ShouldUseDefaultsWithoutPrompts_WhenNoInteractionIsRequested()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            string.Empty,
+            "new",
+            "scripted-app",
+            "--no-interaction",
+            "--output",
+            directory.Root);
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.DoesNotContain("Select a template:", result.Output);
+        Assert.True(File.Exists(directory.GetPath("scripted-app", "docker-compose.yml")));
+    }
+
+    [Fact]
+    public void New_ShouldSkipCompose_WhenNoDockerIsSelected()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            string.Empty,
+            "new",
+            "no-docker-app",
+            "--no-interaction",
+            "--no-docker",
+            "--output",
+            directory.Root);
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.False(File.Exists(directory.GetPath("no-docker-app", "docker-compose.yml")));
+        Assert.False(File.Exists(directory.GetPath("no-docker-app", ".env")));
+        Assert.True(File.Exists(directory.GetPath("no-docker-app", "wwwroot", "css", "app.css")));
+    }
+
+    [Fact]
+    public void New_ShouldCancelWizardWithoutCreatingProject()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            "cancel-app\n1\n\n\n\n\n\nn\n",
+            "new",
+            "--interactive",
+            "--output",
+            directory.Root);
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("cancelled", result.Error);
+        Assert.False(Directory.Exists(directory.GetPath("cancel-app")));
     }
 
     private static CommandResult Run(string input, params string[] args)

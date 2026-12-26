@@ -26,6 +26,12 @@ internal static class CliGuard
         {
             return action();
         }
+        catch (OperationCanceledException)
+        {
+            error.WriteLine("error: cancelled.");
+
+            return 130;
+        }
         catch (CliException exception)
         {
             error.WriteLine($"error: {exception.Message}");
