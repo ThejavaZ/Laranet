@@ -20,6 +20,10 @@ application uses.
 The `0.4.10` line has eleven production packages, including `Laranet.Web`. The Admin
 packages are published but remain experimental.
 
+Two additional optional packages (`Laranet.DependencyInjection` and `Laranet.Permission`)
+are implemented on `main` and awaiting the next release; their source READMEs describe
+the public APIs.
+
 ## Dependency boundaries
 
 ```text

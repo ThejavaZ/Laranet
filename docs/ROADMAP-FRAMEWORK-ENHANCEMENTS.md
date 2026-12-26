@@ -444,7 +444,7 @@ Deferred (do **not** implement now, per "commands only for features that already
 3. **Phase 2 — HTTP responses (COMPLETED):** `ApiResponse<T>`, `PagedApiResponse<T>`,
    `LaranetResponse`/`LaranetResults`, optional `LaranetControllerBase`, opt-in global
    mapping, tests, docs and examples.
-4. **Phase 3 — Permissions:** `Laranet.Permission` (entities, EF configuration,
+4. **Phase 3 — Permissions (COMPLETED):** `Laranet.Permission` (entities, EF configuration,
    `IPermissionService`, `[Permission]`, handler, policy provider, cache), tests,
    Identity integration.
 5. **Phase 4 — CLI & templates:** `install:permission`, generalized idempotent

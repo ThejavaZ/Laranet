@@ -58,7 +58,10 @@ Status legend:
 | `Laranet` | Core contracts and shared primitives | Published (intentionally empty) | — |
 | `Laranet.Data` | Provider-neutral query search, sorting, filtering, pagination | Published | — |
 | `Laranet.EntityFrameworkCore` | EF Core integration, query execution, and optional conventions | Published | `Laranet.Data`, EF Core |
-| `Laranet.AspNetCore` | ASP.NET Core pagination integration | Published | `Laranet.Data`, ASP.NET Core |
+| `Laranet.AspNetCore` | ASP.NET Core pagination and optional standardized responses | Published | `Laranet.Data`, ASP.NET Core |
+| `Laranet.DependencyInjection` | Optional convention-based service registration | Implemented (pending release) | `Microsoft.Extensions.DependencyInjection.Abstractions` |
+| `Laranet.Permission` | Optional Identity-based permissions over ASP.NET Core Authorization | Implemented (pending release) | ASP.NET Core, Identity EF Core, EF Core |
+| `Laranet.Web` | Laravel-style route facade over native endpoint routing | Published | ASP.NET Core |
 | `Laranet.Cli` | Project creation and code generation | Published | — |
 | `Laranet.Http` | Optional convenience layer over `HttpClient` | Published (V3; Sprints 18.1–18.2) | BCL, `Microsoft.Extensions.Http` |
 | `Laranet.AspNetCore.Validation` | Optional FluentValidation integration for Minimal APIs and MVC | Published (`0.4.10`) | `FluentValidation`, ASP.NET Core |
