@@ -6,7 +6,13 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
-No changes yet.
+### Added
+
+- `laranet install:permission --endpoints` generates optional authenticated role and
+  permission endpoints plus `GET /api/audit/identity`, a read-only inspection of
+  Identity and permission tables with masked token values.
+- `install:permission` now patches the Identity `DbContext` idempotently so the project
+  compiles right after installation.
 
 ## [0.4.11] - 2026-12-25
 

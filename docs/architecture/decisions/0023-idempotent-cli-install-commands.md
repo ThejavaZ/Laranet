@@ -73,6 +73,13 @@ mutation**, built on the existing CLI foundation.
   from `LaranetVersion.Current`; no duplicate entries on repeated runs.
 - `Program.cs` and `Config/DatabaseConfig.cs` are **not** edited automatically; the
   developer adds the documented line, matching the "one line per concern" convention.
+- The Identity `DbContext` **is** patched with targeted, idempotent insertions
+  (`IPermissionDbContext`, three `DbSet` properties, and
+  `modelBuilder.ApplyLaranetPermissions()`) so the generated `PermissionConfig.cs`
+  never leaves the project in a non-compiling state.
+- `--endpoints` generates optional authenticated role/permission endpoints and a
+  read-only Identity inspection endpoint (`/api/audit/identity`, tokens masked),
+  built on native `RoleManager<IdentityRole>` and `IPermissionService`.
 - `PackageCatalog` is updated with `Laranet.Web` and the new packages
   (`Laranet.DependencyInjection`, `Laranet.Permission`).
 

@@ -21,6 +21,13 @@ public sealed class EfCorePermissionStore<TContext>(TContext db) : IPermissionSt
             .FirstOrDefaultAsync(permission => permission.Name == name, cancellationToken);
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<Entities.Permission>> GetAllAsync(
+        CancellationToken cancellationToken = default) =>
+        await db.Permissions.AsNoTracking()
+            .OrderBy(permission => permission.Name)
+            .ToArrayAsync(cancellationToken);
+
+    /// <inheritdoc />
     public async Task<Entities.Permission> CreateAsync(
         string name,
         string? description,

@@ -136,6 +136,50 @@ public class InstallPermissionTests
         Assert.Contains("does not reference ASP.NET Core Identity", result.Error, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void InstallPermission_ShouldPatchDbContextIdempotently()
+    {
+        using var directory = new TemporaryDirectory();
+        CreateIdentityProject(directory);
+        var contextPath = directory.GetPath("DbContexts", "AppDbContext.cs");
+
+        var first = Run("install:permission", "--output", directory.Root);
+        var second = Run("install:permission", "--output", directory.Root);
+
+        Assert.Equal(0, first.ExitCode);
+        Assert.Equal(0, second.ExitCode);
+
+        var context = File.ReadAllText(contextPath);
+        Assert.Contains("IPermissionDbContext", context);
+        Assert.Contains("Set<RolePermission>()", context);
+        Assert.Contains("Set<UserPermission>()", context);
+        Assert.Contains("modelBuilder.ApplyLaranetPermissions();", context);
+        Assert.Equal(
+            1,
+            context.Split("modelBuilder.ApplyLaranetPermissions();", StringSplitOptions.None).Length - 1);
+        Assert.Equal(
+            1,
+            context.Split("using Laranet.Permission;", StringSplitOptions.None).Length - 1);
+    }
+
+    [Fact]
+    public void InstallPermission_ShouldGenerateOptionalEndpoints()
+    {
+        using var directory = new TemporaryDirectory();
+        CreateIdentityProject(directory);
+
+        var result = Run("install:permission", "--output", directory.Root, "--endpoints");
+
+        Assert.Equal(0, result.ExitCode);
+
+        var endpoints = File.ReadAllText(directory.GetPath("Routes", "PermissionEndpoints.cs"));
+        Assert.Contains("MapLaranetPermissionEndpoints()", endpoints);
+
+        var docs = File.ReadAllText(directory.GetPath("docs", "PERMISSION.md"));
+        Assert.Contains("/api/audit/identity", docs);
+        Assert.Contains("Read-only", docs);
+    }
+
     private static void CreateIdentityProject(TemporaryDirectory directory)
     {
         File.WriteAllText(
@@ -146,6 +190,26 @@ public class InstallPermissionTests
             "    <PackageReference Include=\"Microsoft.AspNetCore.Identity.EntityFrameworkCore\" Version=\"10.0.16\" />\n" +
             "  </ItemGroup>\n" +
             "</Project>\n");
+
+        Directory.CreateDirectory(directory.GetPath("DbContexts"));
+        File.WriteAllText(
+            directory.GetPath("DbContexts", "AppDbContext.cs"),
+            """
+            using Microsoft.AspNetCore.Identity;
+            using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+            using Microsoft.EntityFrameworkCore;
+
+            namespace Test.App.DbContexts;
+
+            public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
+                : IdentityDbContext<IdentityUser, IdentityRole, string>(options)
+            {
+                protected override void OnModelCreating(ModelBuilder modelBuilder)
+                {
+                    base.OnModelCreating(modelBuilder);
+                }
+            }
+            """);
     }
 
     private static CommandResult Run(params string[] args)

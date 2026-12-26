@@ -507,11 +507,14 @@ or `Query` suffix.
 
 ## Install optional capabilities
 
-`laranet install:permission [--output <dir>] [--dry-run] [--force] [--migration]` adds
-`Laranet.Permission`, `Config/PermissionConfig.cs`, and `docs/PERMISSION.md` to an
-existing .NET 10 Identity project. It is idempotent, protects edited files through the
-generation manifest, never edits `Program.cs`, and never applies migrations.
-`--migration` only scaffolds an `AddPermissions` migration.
+`laranet install:permission [--output <dir>] [--dry-run] [--force] [--migration] [--endpoints]`
+adds `Laranet.Permission`, patches the Identity `DbContext` (`IPermissionDbContext`,
+three `DbSet`s, `ApplyLaranetPermissions()`), and generates `Config/PermissionConfig.cs`
+and `docs/PERMISSION.md` in an existing .NET 10 Identity project, leaving it compiling.
+It is idempotent, protects generated files through the manifest, never edits
+`Program.cs`, and never applies migrations. `--migration` only scaffolds an
+`AddPermissions` migration; `--endpoints` generates optional role/permission endpoints
+and read-only Identity inspection (`/api/audit/identity`, tokens masked).
 
 ## Generate a DbContext
 

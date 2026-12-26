@@ -48,6 +48,7 @@ public static class PermissionServiceCollectionExtensions
             ServiceDescriptor.Scoped<IAuthorizationHandler, PermissionAuthorizationHandler>());
         services.TryAddScoped<IPermissionStore, EfCorePermissionStore<TContext>>();
         services.TryAddScoped<IPermissionService, PermissionService>();
+        services.TryAddScoped<IPermissionInspectionService, EfCorePermissionInspectionService<TContext>>();
 
         return services;
     }

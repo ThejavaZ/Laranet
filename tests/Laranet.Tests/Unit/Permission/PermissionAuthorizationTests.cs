@@ -129,6 +129,10 @@ public class PermissionAuthorizationTests
 
     private sealed class FakePermissionService : IPermissionService
     {
+        public Task<IReadOnlyList<PermissionEntity>> GetAllPermissionsAsync(
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<PermissionEntity>>([]);
+
         public Task<PermissionEntity> CreatePermissionAsync(
             string name, string? description = null, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();

@@ -21,6 +21,11 @@ public sealed class PermissionService(
     private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(10);
 
     /// <inheritdoc />
+    public Task<IReadOnlyList<Entities.Permission>> GetAllPermissionsAsync(
+        CancellationToken cancellationToken = default) =>
+        store.GetAllAsync(cancellationToken);
+
+    /// <inheritdoc />
     public async Task<Entities.Permission> CreatePermissionAsync(
         string name,
         string? description = null,

@@ -277,20 +277,26 @@ several `DbContext` types exist.
 existing .NET 10 project:
 
 ```bash
-laranet install:permission [--output <dir>] [--dry-run] [--force] [--migration]
+laranet install:permission [--output <dir>] [--dry-run] [--force] [--migration] [--endpoints]
 ```
 
-The command is idempotent and never edits `Program.cs` or `Config/DatabaseConfig.cs`:
+The command is idempotent and leaves the project compiling:
 
 - Adds `PackageReference Include="Laranet.Permission" Version="<CLI version>"` once.
+- Patches the Identity `DbContext` with `IPermissionDbContext`, the three permission
+  `DbSet` properties, and `modelBuilder.ApplyLaranetPermissions()` (targeted, idempotent
+  insertions that preserve the rest of the file).
 - Generates `Config/PermissionConfig.cs` and `docs/PERMISSION.md` through
   `GenerationWriter` and `.laranet/manifest.json`, protecting edited files unless
   `--force` is supplied.
+- `--endpoints` generates `Routes/PermissionEndpoints.cs` exposing optional role/permission
+  management endpoints and a read-only Identity inspection endpoint
+  (`GET /api/audit/identity`, tokens masked) with native authentication required.
 - `--migration` scaffolds an `AddPermissions` migration but **never applies** migrations.
 - Requires a project targeting `net10.0` with ASP.NET Core Identity.
 
-`docs/PERMISSION.md` lists the three `DbSet` properties, `ApplyLaranetPermissions()`,
-and the single `AddPermissionConfiguration()` line to add to `Program.cs`.
+`docs/PERMISSION.md` lists the single `AddPermissionConfiguration()` line (and
+`app.MapPermissionEndpoints();` with `--endpoints`) to add to `Program.cs`.
 
 `install:auth` and `install:pagination` are not implemented: Identity/JWT and pagination
 are already part of the flagship template.

@@ -68,6 +68,29 @@ Effective permissions are cached in `IMemoryCache` under an in-process version e
 invalidated on every mutation. Multi-node cache invalidation is not provided in this
 version.
 
+### Optional HTTP endpoints
+
+`MapLaranetPermissionEndpoints()` in `Laranet.Permission` maps authenticated routes
+under `/api` for the permission catalog, Identity roles, role/user assignments, and
+read-only inspection:
+
+```csharp
+app.MapLaranetPermissionEndpoints();
+// or require a specific policy:
+app.MapLaranetPermissionEndpoints(requiredPolicy: "permissions.manage");
+```
+
+| Route | Purpose |
+| --- | --- |
+| `GET/POST /api/permissions`, `DELETE /api/permissions/{name}` | Permission catalog (`IPermissionService`). |
+| `GET/POST /api/roles`, `DELETE /api/roles/{name}` | Identity roles (`RoleManager<IdentityRole>`). |
+| `GET/POST/DELETE /api/roles/{roleName}/permissions[/{permissionName}]` | Role permission assignments. |
+| `GET/POST/DELETE /api/users/{userId}/permissions[/{permissionName}]` | Direct grants, `.../deny` for explicit denials, and effective permissions. |
+| `GET /api/audit/identity` | **Read-only** inspection of Identity and permission tables, capped at 200 rows per table, with token values masked (`***`). |
+
+`laranet install:permission --endpoints` generates `Routes/PermissionEndpoints.cs`
+and documents these routes in `docs/PERMISSION.md`.
+
 ## Tables
 
 | Table | Responsibility |

@@ -11,6 +11,9 @@ public interface IPermissionStore
     /// <summary>Finds a permission by its unique name.</summary>
     Task<Entities.Permission?> FindByNameAsync(string name, CancellationToken cancellationToken = default);
 
+    /// <summary>Gets the full permission catalog.</summary>
+    Task<IReadOnlyList<Entities.Permission>> GetAllAsync(CancellationToken cancellationToken = default);
+
     /// <summary>Creates a new permission.</summary>
     Task<Entities.Permission> CreateAsync(string name, string? description, CancellationToken cancellationToken = default);
 

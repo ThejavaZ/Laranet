@@ -5,7 +5,7 @@ using Laranet.Cli.Generation;
 namespace Laranet.Cli.Commands;
 
 /// <summary>
-/// Executes <c>laranet install:permission</c> idempotently.
+/// Executes <c>laranet install:permission</c> idempotently, leaving the project compiling.
 /// </summary>
 internal static partial class InstallPermissionRunner
 {
@@ -18,6 +18,7 @@ internal static partial class InstallPermissionRunner
         Option<bool> forceOption,
         Option<bool> dryRunOption,
         Option<bool> migrationOption,
+        Option<bool> endpointsOption,
         TextWriter output,
         TextWriter error)
     {
@@ -29,6 +30,7 @@ internal static partial class InstallPermissionRunner
                 forceOption,
                 dryRunOption,
                 migrationOption,
+                endpointsOption,
                 output,
                 error),
             error);
@@ -41,6 +43,7 @@ internal static partial class InstallPermissionRunner
         Option<bool> forceOption,
         Option<bool> dryRunOption,
         Option<bool> migrationOption,
+        Option<bool> endpointsOption,
         TextWriter output,
         TextWriter error)
     {
@@ -58,7 +61,20 @@ internal static partial class InstallPermissionRunner
         var force = parseResult.GetValue(forceOption);
         var dryRun = parseResult.GetValue(dryRunOption);
         var scaffoldMigration = parseResult.GetValue(migrationOption);
+        var includeEndpoints = parseResult.GetValue(endpointsOption);
         var version = LaranetVersion.Current;
+
+        var contextFile = PermissionDbContextPatcher.FindContextFile(projectDirectory, contextName)
+            ?? throw new CliException(
+                $"Could not find '{contextName}' in the project. " +
+                "Add the IPermissionDbContext interface, the three permission DbSets, and " +
+                "modelBuilder.ApplyLaranetPermissions() manually, then run install:permission again.");
+
+        // Patch the DbContext first so PermissionConfig.cs never leaves the project broken.
+        foreach (var change in PermissionDbContextPatcher.Patch(contextFile, dryRun))
+        {
+            output.WriteLine($"{(dryRun ? "would patch" : "patched     ")} {Path.GetFileName(contextFile)}: {change}");
+        }
 
         var files = new List<GeneratedFile>
         {
@@ -89,57 +105,34 @@ internal static partial class InstallPermissionRunner
                     """),
             new(
                 Path.Combine(outputDirectory, "docs", "PERMISSION.md"),
-                $$"""
-                    # Laranet Permissions
-
-                    `install:permission` added `Laranet.Permission {{version}}` and
-                    `Config/PermissionConfig.cs`. Complete these steps:
-
-                    1. Implement `IPermissionDbContext` on `{{baseNamespace}}.DbContexts.{{contextName}}`,
-                       add the three `DbSet` properties, and call `modelBuilder.ApplyLaranetPermissions()`
-                       in `OnModelCreating`:
-
-                       ```csharp
-                       using Laranet.Permission;
-                       using Laranet.Permission.Entities;
-
-                       public sealed class {{contextName}}(...) : IdentityDbContext<User, IdentityRole, string>(...),
-                           IPermissionDbContext
-                       {
-                           public DbSet<Laranet.Permission.Entities.Permission> Permissions => Set<Laranet.Permission.Entities.Permission>();
-                           public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
-                           public DbSet<UserPermission> UserPermissions => Set<UserPermission>();
-
-                           protected override void OnModelCreating(ModelBuilder modelBuilder)
-                           {
-                               base.OnModelCreating(modelBuilder);
-                               modelBuilder.ApplyLaranetPermissions();
-                           }
-                       }
-                       ```
-
-                    2. Add `builder.Services.AddPermissionConfiguration();` once in `Program.cs`.
-                    3. Create the tables with `dotnet ef migrations add AddPermissions`
-                       (or re-run `laranet install:permission --migration`).
-                       Migrations are never applied automatically.
-
-                    ## Usage
-
-                    ```csharp
-                    [Permission("students.view")]
-                    [HttpGet]
-                    public IActionResult Index() => ...
-
-                    await permissions.CreatePermissionAsync("students.view");
-                    await permissions.AssignToRoleAsync("Administrator", "students.view");
-                    await permissions.AssignToUserAsync(userId, "students.delete");
-                    await permissions.DenyToUserAsync(userId, "students.delete");
-                    ```
-
-                    Effective precedence: direct user denial > direct user grant >
-                    role grants > deny by default. Roles remain owned by Identity.
-                    """),
+                BuildDocumentation(
+                    version,
+                    contextName,
+                    includeEndpoints)),
         };
+
+        if (includeEndpoints)
+        {
+            files.Add(new GeneratedFile(
+                Path.Combine(outputDirectory, "Routes", "PermissionEndpoints.cs"),
+                $$"""
+                    namespace {{baseNamespace}}.Routes;
+
+                    /// <summary>
+                    /// Optional role, permission, and read-only Identity inspection endpoints.
+                    /// Call <c>app.MapPermissionEndpoints();</c> once in Program.cs.
+                    /// </summary>
+                    public static class PermissionEndpoints
+                    {
+                        /// <summary>
+                        /// Maps the Laranet permission endpoints (all require authentication).
+                        /// </summary>
+                        public static IEndpointRouteBuilder MapPermissionEndpoints(
+                            this IEndpointRouteBuilder endpoints) =>
+                            endpoints.MapLaranetPermissionEndpoints();
+                    }
+                    """));
+        }
 
         var writer = new GenerationWriter(output, error, outputDirectory);
         var result = writer.Write(
@@ -191,10 +184,73 @@ internal static partial class InstallPermissionRunner
         CliStyle.WriteSuccess(output, "Permission integration installed.");
         CliStyle.WriteNextStep(
             output,
-            "Follow docs/PERMISSION.md, add AddPermissionConfiguration() to Program.cs, " +
-            "and run `dotnet ef migrations add AddPermissions`.");
+            "Add builder.Services.AddPermissionConfiguration();" +
+            (includeEndpoints ? " and app.MapPermissionEndpoints();" : string.Empty) +
+            " to Program.cs, then run `dotnet ef migrations add AddPermissions`.");
 
         return 0;
+    }
+
+    private static string BuildDocumentation(
+        string version,
+        string contextName,
+        bool includeEndpoints)
+    {
+        var endpointsSection = includeEndpoints
+            ? """
+
+              ## Optional HTTP endpoints
+
+              `install:permission --endpoints` generated `Routes/PermissionEndpoints.cs`.
+              Add `app.MapPermissionEndpoints();` once in `Program.cs`. All routes require
+              authentication:
+
+              | Route | Purpose |
+              | --- | --- |
+              | `GET/POST /api/permissions`, `DELETE /api/permissions/{name}` | Permission catalog (managed through `IPermissionService`). |
+              | `GET/POST /api/roles`, `DELETE /api/roles/{name}` | Identity roles (managed through `RoleManager<IdentityRole>`). |
+              | `GET/POST/DELETE /api/roles/{roleName}/permissions[/{permissionName}]` | Role permission assignments. |
+              | `GET/POST/DELETE /api/users/{userId}/permissions[/{permissionName}]` | Direct grants, `.../deny` for explicit denials, and effective permissions. |
+              | `GET /api/audit/identity` | **Read-only** inspection of Identity and permission tables (tokens masked). |
+
+              Edit `Routes/PermissionEndpoints.cs` to add authorization policies such as
+              `RequireAuthorization("permissions.manage")` before exposing management routes.
+
+              """
+            : string.Empty;
+
+        return $$"""
+            # Laranet Permissions
+
+            `install:permission` added `Laranet.Permission {{version}}`, patched
+            `{{contextName}}` to implement `IPermissionDbContext` with the three permission
+            `DbSet` properties and `modelBuilder.ApplyLaranetPermissions()`, and generated
+            `Config/PermissionConfig.cs`.
+
+            ## Remaining steps
+
+            1. Add `builder.Services.AddPermissionConfiguration();` once in `Program.cs`.
+            2. Create the tables with `dotnet ef migrations add AddPermissions`
+               (or re-run `laranet install:permission --migration`).
+               Migrations are never applied automatically.
+
+            ## Usage
+
+            ```csharp
+            [Permission("students.view")]
+            [HttpGet]
+            public IActionResult Index() => ...
+
+            await permissions.CreatePermissionAsync("students.view");
+            await permissions.AssignToRoleAsync("Administrator", "students.view");
+            await permissions.AssignToUserAsync(userId, "students.delete");
+            await permissions.DenyToUserAsync(userId, "students.delete");
+            ```
+
+            Effective precedence: direct user denial > direct user grant >
+            role grants > deny by default. Roles remain owned by Identity.
+            {{endpointsSection}}
+            """;
     }
 
     private static void ValidateProject(string projectContent, string projectFile)

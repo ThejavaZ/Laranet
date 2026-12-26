@@ -24,7 +24,7 @@ flags, and the overlaps that were resolved during the CLI audit.
 | `make:migration <name>` | Adds a migration under `Database/Migrations` (or `Database/Migrations/<Context>`). | `-p`, `--context` |
 | `migrate` | Applies pending migrations. | `-p`, `--context` |
 | `migrate:fresh` | Drops and reapplies migrations. | `-p`, `--context`, `--seed` |
-| `install:permission` | Adds `Laranet.Permission`, `Config/PermissionConfig.cs` and `docs/PERMISSION.md` idempotently. | `-o`, `-n`, `-f`, `--dry-run`, `--migration` |
+| `install:permission` | Adds `Laranet.Permission`, patches the Identity DbContext, and generates config/docs idempotently. | `-o`, `-n`, `-f`, `--dry-run`, `--migration`, `--endpoints` |
 | `doctor` | No files. Diagnostics only. | `--path`, `--json`, `--strict`, `--check-pagination`, `--check-controller-dbcontext`, `--check-dto-entities` |
 | `admin:install` | `Admin/README.md` installation guide. | `-o`, `-n`, `-f`, `--dry-run` |
 | `admin:resource` | `Admin/Resources/<Name>Resource.cs`. | `-o`, `-n`, `--fields`, `--policy`, `-f`, `--dry-run`, `--flat`, `-i` |

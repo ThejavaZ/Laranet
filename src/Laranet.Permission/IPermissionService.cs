@@ -7,6 +7,10 @@ namespace Laranet.Permission;
 /// </summary>
 public interface IPermissionService
 {
+    /// <summary>Gets the full permission catalog.</summary>
+    Task<IReadOnlyList<Entities.Permission>> GetAllPermissionsAsync(
+        CancellationToken cancellationToken = default);
+
     /// <summary>Creates a named permission.</summary>
     Task<Entities.Permission> CreatePermissionAsync(
         string name,

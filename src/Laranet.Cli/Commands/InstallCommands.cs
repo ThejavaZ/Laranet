@@ -20,6 +20,11 @@ internal static class InstallCommands
             Description =
                 "Scaffolds an 'AddPermissions' EF Core migration. Never applies migrations.",
         };
+        var endpointsOption = new Option<bool>("--endpoints")
+        {
+            Description =
+                "Generates optional role/permission HTTP endpoints and read-only Identity inspection.",
+        };
 
         var command = new Command(
             "install:permission",
@@ -30,6 +35,7 @@ internal static class InstallCommands
         command.Options.Add(forceOption);
         command.Options.Add(dryRunOption);
         command.Options.Add(migrationOption);
+        command.Options.Add(endpointsOption);
 
         command.SetAction(parseResult => InstallPermissionRunner.Run(
             parseResult,
@@ -38,6 +44,7 @@ internal static class InstallCommands
             forceOption,
             dryRunOption,
             migrationOption,
+            endpointsOption,
             output,
             error));
 
