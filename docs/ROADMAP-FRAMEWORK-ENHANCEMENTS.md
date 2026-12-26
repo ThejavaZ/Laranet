@@ -37,7 +37,7 @@ native conventions:
 
 ### 2.1 Packages and build gates
 
-Eleven production packages at `0.4.10`: `Laranet`, `Laranet.Data`,
+Eleven production packages at `0.4.11`: `Laranet`, `Laranet.Data`,
 `Laranet.EntityFrameworkCore`, `Laranet.AspNetCore`, `Laranet.AspNetCore.Validation`,
 `Laranet.Http`, `Laranet.Web`, `Laranet.Cli`, and three experimental `Laranet.Admin.*`.
 
@@ -133,7 +133,7 @@ rejects assembly scanning by default for modules.
     `<PackageReference>` into the nearest `.csproj` (used only by `make:dbcontext`;
     no `--dry-run` and no manifest tracking).
   - `ProjectResolver`, `NamespaceResolver`, `CommandSymbols`, `CliGuard`, `CliStyle`.
-  - `LaranetVersion.Current` reads the CLI assembly version (currently `0.4.10`).
+  - `LaranetVersion.Current` reads the CLI assembly version (currently `0.4.11`).
   - `PackageCatalog` maps aliases to package IDs for `--with` (missing `Laranet.Web`).
 - No `install:*` command exists. `docs/roadmap/v5.md` and v6 §2.7 require commands only
   for capabilities that already exist and forbid decorative commands.

@@ -27,7 +27,7 @@ your application uses.
 `Laranet.EntityFrameworkCore` and `Laranet.AspNetCore` reference `Laranet.Data`, so
 you do not need to install `Laranet.Data` separately when you use them.
 `Laranet.AspNetCore.Validation` is independent: it references only FluentValidation and
-the ASP.NET Core shared framework, and ships with `0.4.10`.
+the ASP.NET Core shared framework, and ships with `0.4.11`.
 
 ## Install the CLI
 
@@ -82,13 +82,13 @@ dotnet nuget add source "$(pwd)/artifacts/packages" --name laranet-local
 Then install packages with the version produced by the build:
 
 ```bash
-dotnet add package Laranet.Data --version 0.4.10
+dotnet add package Laranet.Data --version 0.4.11
 ```
 
 Install the locally built CLI:
 
 ```bash
-dotnet tool install --global Laranet.Cli --version 0.4.10 --add-source artifacts/packages
+dotnet tool install --global Laranet.Cli --version 0.4.11 --add-source artifacts/packages
 ```
 
 Alternatively, add project references directly to `src/` while working inside the
@@ -97,7 +97,7 @@ repository. The projects in [`samples/`](../../samples) use this approach.
 ## Documentation status
 
 Laranet is in initial development. The package identifiers and installation commands
-above describe the `0.4.10` release. If a package is not available from NuGet yet, use
+above describe the `0.4.11` release. If a package is not available from NuGet yet, use
 the from-source workflow.
 
 ## Next steps

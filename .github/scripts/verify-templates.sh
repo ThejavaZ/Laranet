@@ -25,10 +25,13 @@ for project in \
   Laranet.EntityFrameworkCore \
   Laranet.AspNetCore \
   Laranet.AspNetCore.Validation \
+  Laranet.DependencyInjection \
   Laranet.Admin \
   Laranet.Admin.AspNetCore \
   Laranet.Admin.EntityFrameworkCore \
-  Laranet.Http; do
+  Laranet.Http \
+  Laranet.Permission \
+  Laranet.Web; do
   dotnet pack "$repository_root/src/$project/$project.csproj" \
     --configuration Release \
     --output "$feed_directory" \

@@ -15,14 +15,13 @@ application uses.
 | `Laranet.Admin` | Provider-neutral admin metadata and adapter contracts | `dotnet add package Laranet.Admin` | [README](../../src/Laranet.Admin/README.md) |
 | `Laranet.Admin.AspNetCore` | Razor Pages admin integration | `dotnet add package Laranet.Admin.AspNetCore` | [README](../../src/Laranet.Admin.AspNetCore/README.md) |
 | `Laranet.Admin.EntityFrameworkCore` | EF Core admin data adapter | `dotnet add package Laranet.Admin.EntityFrameworkCore` | [README](../../src/Laranet.Admin.EntityFrameworkCore/README.md) |
+| `Laranet.DependencyInjection` | Opt-in convention-based service registration | `dotnet add package Laranet.DependencyInjection` | [README](../../src/Laranet.DependencyInjection/README.md) |
+| `Laranet.Permission` | Identity-based permissions over native Authorization | `dotnet add package Laranet.Permission` | [README](../../src/Laranet.Permission/README.md) |
 | `Laranet` | Core package reserved for shared abstractions | `dotnet add package Laranet` | [README](../../src/Laranet/README.md) |
 
-The `0.4.10` line has eleven production packages, including `Laranet.Web`. The Admin
+The `0.4.11` line has thirteen production packages, including
+`Laranet.DependencyInjection`, `Laranet.Permission`, and `Laranet.Web`. The Admin
 packages are published but remain experimental.
-
-Two additional optional packages (`Laranet.DependencyInjection` and `Laranet.Permission`)
-are implemented on `main` and awaiting the next release; their source READMEs describe
-the public APIs.
 
 ## Dependency boundaries
 

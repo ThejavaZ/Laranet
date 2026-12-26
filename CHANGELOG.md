@@ -6,6 +6,10 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+No changes yet.
+
+## [0.4.11] - 2026-12-25
+
 ### Added
 
 - `laranet new` now opens an interactive project wizard by default on a real terminal,

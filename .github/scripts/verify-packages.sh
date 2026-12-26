@@ -16,17 +16,19 @@ mapfile -t packages < <(
        -o -name 'Laranet.EntityFrameworkCore.[0-9]*.nupkg' \
        -o -name 'Laranet.AspNetCore.[0-9]*.nupkg' \
        -o -name 'Laranet.AspNetCore.Validation.[0-9]*.nupkg' \
+       -o -name 'Laranet.DependencyInjection.[0-9]*.nupkg' \
        -o -name 'Laranet.Admin.[0-9]*.nupkg' \
        -o -name 'Laranet.Admin.AspNetCore.[0-9]*.nupkg' \
        -o -name 'Laranet.Admin.EntityFrameworkCore.[0-9]*.nupkg' \
        -o -name 'Laranet.Cli.[0-9]*.nupkg' \
        -o -name 'Laranet.Http.[0-9]*.nupkg' \
+       -o -name 'Laranet.Permission.[0-9]*.nupkg' \
        -o -name 'Laranet.Web.[0-9]*.nupkg' \) \
     | sort
 )
 
-if [ "${#packages[@]}" -ne 11 ]; then
-  echo "::error::Expected exactly eleven production packages, found ${#packages[@]}."
+if [ "${#packages[@]}" -ne 13 ]; then
+  echo "::error::Expected exactly thirteen production packages, found ${#packages[@]}."
   exit 1
 fi
 
@@ -35,8 +37,11 @@ data_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.Data.[0-9]*.nupkg
 ef_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.EntityFrameworkCore.[0-9]*.nupkg')"
 aspnet_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.AspNetCore.[0-9]*.nupkg')"
 validation_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.AspNetCore.Validation.[0-9]*.nupkg')"
+di_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.DependencyInjection.[0-9]*.nupkg')"
 cli_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.Cli.[0-9]*.nupkg')"
 http_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.Http.[0-9]*.nupkg')"
+permission_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.Permission.[0-9]*.nupkg')"
+web_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.Web.[0-9]*.nupkg')"
 admin_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.Admin.[0-9]*.nupkg')"
 admin_aspnet_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.Admin.AspNetCore.[0-9]*.nupkg')"
 admin_ef_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.Admin.EntityFrameworkCore.[0-9]*.nupkg')"
@@ -46,8 +51,11 @@ data_nuspec="$(unzip -p "$data_package" '*.nuspec')"
 ef_nuspec="$(unzip -p "$ef_package" '*.nuspec')"
 aspnet_nuspec="$(unzip -p "$aspnet_package" '*.nuspec')"
 validation_nuspec="$(unzip -p "$validation_package" '*.nuspec')"
+di_nuspec="$(unzip -p "$di_package" '*.nuspec')"
 cli_nuspec="$(unzip -p "$cli_package" '*.nuspec')"
 http_nuspec="$(unzip -p "$http_package" '*.nuspec')"
+permission_nuspec="$(unzip -p "$permission_package" '*.nuspec')"
+web_nuspec="$(unzip -p "$web_package" '*.nuspec')"
 admin_nuspec="$(unzip -p "$admin_package" '*.nuspec')"
 admin_aspnet_nuspec="$(unzip -p "$admin_aspnet_package" '*.nuspec')"
 admin_ef_nuspec="$(unzip -p "$admin_ef_package" '*.nuspec')"
@@ -221,7 +229,7 @@ require_nuspec_field() {
   fi
 }
 
-for nuspec in "$core_nuspec" "$data_nuspec" "$ef_nuspec" "$aspnet_nuspec" "$validation_nuspec" "$cli_nuspec" "$http_nuspec" "$admin_nuspec" "$admin_aspnet_nuspec" "$admin_ef_nuspec"; do
+for nuspec in "$core_nuspec" "$data_nuspec" "$ef_nuspec" "$aspnet_nuspec" "$validation_nuspec" "$di_nuspec" "$cli_nuspec" "$http_nuspec" "$permission_nuspec" "$web_nuspec" "$admin_nuspec" "$admin_aspnet_nuspec" "$admin_ef_nuspec"; do
   package_id="$(grep -oP '(?<=<id>)[^<]+' <<< "$nuspec" | head -n 1)"
 
   require_nuspec_field "$nuspec" "$package_id" '<readme>README.md</readme>' 'the README'
@@ -235,7 +243,7 @@ for nuspec in "$core_nuspec" "$data_nuspec" "$ef_nuspec" "$aspnet_nuspec" "$vali
   require_nuspec_field "$nuspec" "$package_id" '<tags>' 'tags'
 done
 
-for package in "$core_package" "$data_package" "$ef_package" "$aspnet_package" "$validation_package" "$cli_package" "$http_package" "$admin_package" "$admin_aspnet_package" "$admin_ef_package"; do
+for package in "$core_package" "$data_package" "$ef_package" "$aspnet_package" "$validation_package" "$di_package" "$cli_package" "$http_package" "$permission_package" "$web_package" "$admin_package" "$admin_aspnet_package" "$admin_ef_package"; do
   if ! unzip -Z1 "$package" | grep 'laranet-app-icon.png' >/dev/null; then
     echo "::error::$package does not contain the Laranet package icon."
     exit 1

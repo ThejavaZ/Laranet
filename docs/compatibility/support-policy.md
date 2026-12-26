@@ -81,7 +81,7 @@ The current release line is `0.4.x`:
 | `0.4.7` | Eleven production packages, including `Laranet.Web` | Published |
 | `0.4.8` | Eleven production packages with the full CLI and framework template | Published |
 | `0.4.9` | Framework template with Tailwind CSS, Docker Compose, and generator profiles | Published |
-| `0.4.10` | Plain vanilla CSS/JS template, independent database contexts, and `--context` migrations | Published (current) |
+| `0.4.11` | Plain vanilla CSS/JS template, independent database contexts, and `--context` migrations | Published (current) |
 
 `Laranet.Http` was introduced in `0.2.1`. Within a version line, patch releases are
 backward compatible and keep package versions synchronized.
