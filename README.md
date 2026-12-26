@@ -1,6 +1,9 @@
 # Laranet
 
-![Laranet](assets/branding/laranet_horizontal_logo.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/branding/laranet-banner-dark-remake.webp">
+  <img src="assets/branding/laranet-logo-horizontal-on-white.png" alt="Laranet — Software Framework" width="1200">
+</picture>
 
 **A .NET application framework built on native conventions.**
 
@@ -34,10 +37,12 @@ conventions, query utilities, integrations, and code generation on top of them.
 | --- | --- |
 | `Laranet.Data` | Provider-neutral `IQueryable` search, sorting, filtering, and pagination. |
 | `Laranet.EntityFrameworkCore` | Asynchronous EF Core pagination and optional conventions. |
-| `Laranet.AspNetCore` | Pagination HTTP headers and Minimal API results. |
+| `Laranet.AspNetCore` | Pagination HTTP headers, Minimal API results, and optional standardized responses. |
 | `Laranet.AspNetCore.Validation` | FluentValidation integration for Minimal APIs and MVC controllers. |
 | `Laranet.Web` | Laravel-style route facade over native ASP.NET Core endpoint routing. |
-| `Laranet.Cli` | Project creation and code generation. |
+| `Laranet.DependencyInjection` | Opt-in convention-based service registration *(next release)*. |
+| `Laranet.Permission` | Identity-based roles and permissions with `[Permission]` policies *(next release)*. |
+| `Laranet.Cli` | Project creation, code generation, and `install:*` commands. |
 | `Laranet.Admin` | Experimental provider-neutral admin contracts. |
 | `Laranet.Admin.AspNetCore` | Experimental Razor Pages admin integration. |
 | `Laranet.Admin.EntityFrameworkCore` | Experimental EF Core admin data adapter. |

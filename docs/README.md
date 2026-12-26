@@ -1,6 +1,6 @@
 # Laranet Documentation
 
-![Laranet](../assets/branding/laranet_horizontal_logo.png)
+![Laranet](../assets/branding/laranet-logo-horizontal-on-white.png)
 
 Welcome to the official documentation of **Laranet**.
 
