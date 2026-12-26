@@ -1,6 +1,6 @@
 # ADR-0020: Add Opt-in Convention-Based Service Registration
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-25
 - **Related:** [ADR-0005](0005-intentionally-empty-core.md),
   [ADR-0006](0006-toolkit-with-framework-tooling.md),

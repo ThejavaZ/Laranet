@@ -24,7 +24,7 @@ Navigating the native container directly:
 
 A proposed opt-in `AddLaranet()` convention scanner for application repositories and
 services is documented in [ADR-0020](../architecture/decisions/0020-opt-in-convention-based-service-registration.md)
-(Proposed; not implemented yet). Explicit registrations would always win.
+(Accepted; implementation in progress). Explicit registrations would always win.
 
 ## Registering application services today
 

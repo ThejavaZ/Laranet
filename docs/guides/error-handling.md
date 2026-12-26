@@ -122,7 +122,7 @@ This position is recorded in the [ecosystem architecture](../architecture/ecosys
 ### Proposed opt-in HTTP response envelope
 
 [ADR-0021](../architecture/decisions/0021-optional-http-response-envelope.md)
-(Proposed; not implemented yet) considers an **optional** HTTP transport contract with
+(Accepted; implementation pending) considers an **optional** HTTP transport contract with
 `success`, `code`, `message`, `data`, `meta`, and `errors`, exposed through
 `LaranetResponse` helpers. It is not a domain `Result<T>` in Core: native `Ok`,
 `ProblemDetails`, `ValidationProblemDetails`, `PagedResult<T>`, and its `X-*`

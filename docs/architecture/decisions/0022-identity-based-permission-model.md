@@ -1,6 +1,6 @@
 # ADR-0022: Provide an Identity-Based Permission Model
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-25
 - **Related:** [ADR-0012](0012-admin-boundary-and-prototype.md),
   [ADR-0013](0013-admin-architecture-and-security.md),

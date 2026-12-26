@@ -122,7 +122,7 @@ that report the same property are merged into one array.
 - A configurable 422 status code. The default is native 400
   `ValidationProblemDetails`; an opt-in HTTP response envelope with 422 validation is
   proposed in [ADR-0021](../architecture/decisions/0021-optional-http-response-envelope.md)
-  (Proposed; not implemented yet).
+  (Accepted; implementation pending).
 
 ## Related
 

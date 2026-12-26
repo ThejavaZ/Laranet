@@ -88,5 +88,5 @@ files. The route syntax is demonstrated in the package README and the CLI guide.
 ## Amendments
 
 - [ADR-0023: Idempotent CLI `install:*` Commands](0023-idempotent-cli-install-commands.md)
-  (Proposed) applies the same "commands only for capabilities that already exist" rule
+  (Accepted; implementation pending) applies the same "commands only for capabilities that already exist" rule
   to `install:permission`, reusing `GenerationWriter` and `GenerationManifest`.

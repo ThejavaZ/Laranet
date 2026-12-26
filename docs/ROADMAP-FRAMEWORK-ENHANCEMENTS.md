@@ -431,13 +431,13 @@ Deferred (do **not** implement now, per "commands only for features that already
 ## 8. Implementation phases (only after approval)
 
 1. **Phase 0 — ADRs and doc alignment (no behavior change) — COMPLETED:** drafted
-   ADR-0020..0023 (status: Proposed, awaiting approval of the exact decisions), added
+   ADR-0020..0023 (all **Accepted** on 2026-12-25), added
    amendment notes to ADR-0005, 0011, 0012, 0013, 0014, 0017, 0019, and fixed drift in
    `docs/concepts/dependency-injection.md`, `docs/api/validation.md`,
    `docs/development/cli-command-map.md`, `docs/guides/error-handling.md`,
    `docs/architecture/ecosystem.md`, `docs/roadmap/v6.md`, and
    `src/Laranet.AspNetCore/README.md`.
-2. **Phase 1 — Automatic DI:** `Laranet.DependencyInjection`, tests,
+2. **Phase 1 — Automatic DI (IN PROGRESS):** `Laranet.DependencyInjection`, tests,
    `AddLaranet()`/`AddLaranet(options)`, `PackageCatalog`, `--with di`, template
    `ServicesConfig.cs` simplification (keeping explicit registrations for non-convention
    types), validate on `NexoSchool`.

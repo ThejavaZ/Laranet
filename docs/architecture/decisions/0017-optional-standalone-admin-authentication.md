@@ -113,6 +113,6 @@ published):
 ## Amendments
 
 - [ADR-0022: Provide an Identity-Based Permission Model](0022-identity-based-permission-model.md)
-  (Proposed) allows an optional permission catalog over Identity for applications that
+  (Accepted; implementation pending) allows an optional permission catalog over Identity for applications that
   need `[Permission(...)]` policies; the standalone Admin authentication flow still
   grants no permissions by itself and introduces no role system.

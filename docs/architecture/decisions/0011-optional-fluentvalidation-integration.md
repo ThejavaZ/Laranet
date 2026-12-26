@@ -189,5 +189,5 @@ This decision will be validated by:
   `FluentValidationActionFilter`, and `FluentValidation.DependencyInjectionExtensions`
   are part of the shipped package. `docs/api/validation.md` describes the actual API.
 - [ADR-0021: Offer an Optional Standardized HTTP Response Envelope](0021-optional-http-response-envelope.md)
-  (Proposed) considers opt-in 422 validation mapping; native 400
+  (Accepted; implementation pending) considers opt-in 422 validation mapping; native 400
   `ValidationProblemDetails` remains the default.

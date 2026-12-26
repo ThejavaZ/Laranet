@@ -105,5 +105,5 @@ Negative:
 ## Amendments
 
 - [ADR-0020: Add Opt-in Convention-Based Service Registration](0020-opt-in-convention-based-service-registration.md)
-  (Proposed) extends the explicit-wins principle to opt-in scanning of application
+  (Accepted; implementation pending) extends the explicit-wins principle to opt-in scanning of application
   repositories and services via `AddLaranet()`, explicitly rejecting "full magic".

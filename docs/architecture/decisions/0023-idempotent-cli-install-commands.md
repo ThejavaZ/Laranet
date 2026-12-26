@@ -1,6 +1,6 @@
 # ADR-0023: Idempotent CLI `install:*` Commands
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-25
 - **Related:** [ADR-0004](0004-editable-generated-code.md),
   [ADR-0019](0019-laravel-style-route-facade.md),

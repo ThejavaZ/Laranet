@@ -1,6 +1,6 @@
 # ADR-0021: Offer an Optional Standardized HTTP Response Envelope
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-25
 - **Related:** [ADR-0005](0005-intentionally-empty-core.md),
   [ADR-0006](0006-toolkit-with-framework-tooling.md),

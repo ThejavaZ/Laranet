@@ -114,5 +114,5 @@ behavior.
 ## Amendments
 
 - [ADR-0022: Provide an Identity-Based Permission Model](0022-identity-based-permission-model.md)
-  (Proposed) allows an optional permission integration over ASP.NET Core Identity and
+  (Accepted; implementation pending) allows an optional permission integration over ASP.NET Core Identity and
   Authorization. It does not make the Admin core own authentication, roles, or users.
