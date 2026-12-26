@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.AspNetCore.TestHost" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
@@ -41,6 +42,7 @@
     <ProjectReference Include="../../src/Laranet.DependencyInjection/Laranet.DependencyInjection.csproj" />
     <ProjectReference Include="../../src/Laranet.EntityFrameworkCore/Laranet.EntityFrameworkCore.csproj" />
     <ProjectReference Include="../../src/Laranet.Http/Laranet.Http.csproj" />
+    <ProjectReference Include="../../src/Laranet.Permission/Laranet.Permission.csproj" />
     <ProjectReference Include="../../src/Laranet.Web/Laranet.Web.csproj" />
     <ProjectReference Include="../../samples/Laranet.Samples.Admin/Laranet.Samples.Admin.csproj" />
   </ItemGroup>

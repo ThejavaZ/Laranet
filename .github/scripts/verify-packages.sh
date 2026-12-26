@@ -189,8 +189,8 @@ for package in "$ef_package" "$aspnet_package"; do
   fi
 done
 
-if ! grep -q '<dependency id="Microsoft.EntityFrameworkCore" version="10.0.14"' <<< "$ef_nuspec"; then
-  echo "::error::$ef_package must depend on Microsoft.EntityFrameworkCore 10.0.14."
+if ! grep -q '<dependency id="Microsoft.EntityFrameworkCore" version="10.0.16"' <<< "$ef_nuspec"; then
+  echo "::error::$ef_package must depend on Microsoft.EntityFrameworkCore 10.0.16."
   exit 1
 fi
 
