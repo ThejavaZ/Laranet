@@ -27,6 +27,7 @@ internal static class CliApplication
         rootCommand.Subcommands.Add(MigrationCommands.CreateMigrate(output, error));
         rootCommand.Subcommands.Add(MigrationCommands.CreateMigrateFresh(output, error));
         rootCommand.Subcommands.Add(MigrationCommands.CreateMakeMigration(output, error));
+        rootCommand.Subcommands.Add(InstallCommands.CreatePermission(output, error));
 
         foreach (var command in MakeCommands.Create(output, error, input))
         {

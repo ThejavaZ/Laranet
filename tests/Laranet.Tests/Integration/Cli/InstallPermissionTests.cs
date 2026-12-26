@@ -1,0 +1,162 @@
+using Laranet.Cli;
+using Laranet.Cli.Generation;
+using Laranet.Tests.TestSupport;
+
+namespace Laranet.Tests.Integration.Cli;
+
+public class InstallPermissionTests
+{
+    [Fact]
+    public void PackageInstaller_ShouldAddReferenceOnce()
+    {
+        using var directory = new TemporaryDirectory();
+        var projectFile = directory.GetPath("App.csproj");
+        File.WriteAllText(
+            projectFile,
+            "<Project Sdk=\"Microsoft.NET.Sdk.Web\">\n" +
+            "  <ItemGroup>\n" +
+            "    <PackageReference Include=\"Laranet.Data\" Version=\"0.4.10\" />\n" +
+            "  </ItemGroup>\n" +
+            "</Project>\n");
+
+        Assert.Equal(
+            "Laranet.Permission",
+            PackageInstaller.EnsurePackage(directory.Root, "Laranet.Permission", "0.4.10"));
+        Assert.Null(
+            PackageInstaller.EnsurePackage(directory.Root, "Laranet.Permission", "0.4.10"));
+
+        var content = File.ReadAllText(projectFile);
+
+        Assert.Equal(
+            1,
+            content.Split("Include=\"Laranet.Permission\"", StringSplitOptions.None).Length - 1);
+        Assert.Contains("Version=\"0.4.10\"", content);
+    }
+
+    [Fact]
+    public void PackageInstaller_ShouldCreateItemGroup_WhenNoneExists()
+    {
+        using var directory = new TemporaryDirectory();
+        var projectFile = directory.GetPath("App.csproj");
+        File.WriteAllText(
+            projectFile,
+            "<Project Sdk=\"Microsoft.NET.Sdk.Web\">\n</Project>\n");
+
+        PackageInstaller.EnsurePackage(directory.Root, "Laranet.Permission", "0.4.10");
+
+        Assert.Contains("<ItemGroup>", File.ReadAllText(projectFile));
+        Assert.Contains("Include=\"Laranet.Permission\"", File.ReadAllText(projectFile));
+    }
+
+    [Fact]
+    public void InstallPermission_ShouldExposeHelpWithMigrationOption()
+    {
+        var result = Run("install:permission", "--help");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("--migration", result.Output, StringComparison.Ordinal);
+        Assert.Contains("--dry-run", result.Output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void InstallPermission_ShouldDryRunWithoutWriting()
+    {
+        using var directory = new TemporaryDirectory();
+        CreateIdentityProject(directory);
+
+        var result = Run("install:permission", "--output", directory.Root, "--dry-run");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("PermissionConfig.cs", result.Output);
+        Assert.Contains("would add      PackageReference Laranet.Permission", result.Output);
+        Assert.False(File.Exists(directory.GetPath("Config", "PermissionConfig.cs")));
+        Assert.False(File.Exists(directory.GetPath("docs", "PERMISSION.md")));
+        Assert.DoesNotContain("Laranet.Permission", File.ReadAllText(directory.GetPath("App.csproj")));
+    }
+
+    [Fact]
+    public void InstallPermission_ShouldGenerateFilesAndPackageIdempotently()
+    {
+        using var directory = new TemporaryDirectory();
+        CreateIdentityProject(directory);
+
+        var first = Run("install:permission", "--output", directory.Root);
+        var second = Run("install:permission", "--output", directory.Root);
+
+        Assert.Equal(0, first.ExitCode);
+        Assert.Equal(0, second.ExitCode);
+
+        var config = File.ReadAllText(directory.GetPath("Config", "PermissionConfig.cs"));
+        Assert.Contains("AddLaranetPermissions<AppDbContext>()", config);
+        Assert.Contains("AddPermissionConfiguration", config);
+
+        var docs = File.ReadAllText(directory.GetPath("docs", "PERMISSION.md"));
+        Assert.Contains("ApplyLaranetPermissions()", docs);
+        Assert.Contains("[Permission(\"students.view\")]", docs);
+
+        var csproj = File.ReadAllText(directory.GetPath("App.csproj"));
+        Assert.Equal(
+            1,
+            csproj.Split("Include=\"Laranet.Permission\"", StringSplitOptions.None).Length - 1);
+    }
+
+    [Fact]
+    public void InstallPermission_ShouldProtectEditedFilesUnlessForced()
+    {
+        using var directory = new TemporaryDirectory();
+        CreateIdentityProject(directory);
+        Assert.Equal(0, Run("install:permission", "--output", directory.Root).ExitCode);
+
+        var configPath = directory.GetPath("Config", "PermissionConfig.cs");
+        File.WriteAllText(configPath, "// custom edit\n");
+
+        var blocked = Run("install:permission", "--output", directory.Root);
+        Assert.Equal(1, blocked.ExitCode);
+        Assert.Contains("Use --force to overwrite", blocked.Error);
+        Assert.Equal("// custom edit\n", File.ReadAllText(configPath));
+
+        var forced = Run("install:permission", "--output", directory.Root, "--force");
+        Assert.Equal(0, forced.ExitCode);
+        Assert.Contains("AddLaranetPermissions", File.ReadAllText(configPath));
+    }
+
+    [Fact]
+    public void InstallPermission_ShouldRejectProjectWithoutIdentity()
+    {
+        using var directory = new TemporaryDirectory();
+        File.WriteAllText(
+            directory.GetPath("App.csproj"),
+            "<Project Sdk=\"Microsoft.NET.Sdk.Web\">\n" +
+            "  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>\n" +
+            "</Project>\n");
+
+        var result = Run("install:permission", "--output", directory.Root);
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("does not reference ASP.NET Core Identity", result.Error, StringComparison.Ordinal);
+    }
+
+    private static void CreateIdentityProject(TemporaryDirectory directory)
+    {
+        File.WriteAllText(
+            directory.GetPath("App.csproj"),
+            "<Project Sdk=\"Microsoft.NET.Sdk.Web\">\n" +
+            "  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>\n" +
+            "  <ItemGroup>\n" +
+            "    <PackageReference Include=\"Microsoft.AspNetCore.Identity.EntityFrameworkCore\" Version=\"10.0.16\" />\n" +
+            "  </ItemGroup>\n" +
+            "</Project>\n");
+    }
+
+    private static CommandResult Run(params string[] args)
+    {
+        using var output = new StringWriter();
+        using var error = new StringWriter();
+
+        var exitCode = CliApplication.Execute(args, output, error);
+
+        return new CommandResult(exitCode, output.ToString(), error.ToString());
+    }
+
+    private sealed record CommandResult(int ExitCode, string Output, string Error);
+}

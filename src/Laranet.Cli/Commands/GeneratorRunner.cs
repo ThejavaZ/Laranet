@@ -76,7 +76,7 @@ internal static class GeneratorRunner
 
         if (exitCode == 0 && !dryRun && kind == GeneratorKind.DbContext &&
             context.Settings is { } settings &&
-            DatabasePackageInstaller.EnsureProvider(outputDirectory, settings.Provider) is { } package)
+            PackageInstaller.EnsureProvider(outputDirectory, settings.Provider) is { } package)
         {
             output.WriteLine($"added      PackageReference {package}");
         }

@@ -46,6 +46,7 @@ internal static class ListCommand
         }),
         ("Administración", new[]
         {
+            "install:permission",
             "admin:install",
             "admin:resource",
             "admin:user",
@@ -78,6 +79,7 @@ internal static class ListCommand
         ["make:handler"] = "Genera un handler para un comando o consulta.",
         ["make:config"] = "Genera opciones y registro de configuración.",
         ["admin:resource"] = "Genera una clase AdminResource para una entidad.",
+        ["install:permission"] = "Instala la integración opcional de roles y permisos.",
         ["admin:install"] = "Instala el panel admin en la aplicación.",
         ["admin:user"] = "Genera un seeder para el primer usuario admin.",
         ["admin:check"] = "Valida la instalación del panel admin.",
