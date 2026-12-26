@@ -447,11 +447,13 @@ Deferred (do **not** implement now, per "commands only for features that already
 4. **Phase 3 — Permissions (COMPLETED):** `Laranet.Permission` (entities, EF configuration,
    `IPermissionService`, `[Permission]`, handler, policy provider, cache), tests,
    Identity integration.
-5. **Phase 4 — CLI & templates:** `install:permission`, generalized idempotent
-   `PackageInstaller`, `PackageCatalog` updates, template/CLI docs, changelog, full
-   verification suite.
-6. **Phase 5 — Release:** version bump, docs update, tag/release only on explicit
-   instruction.
+5. **Phase 4 — CLI & templates (COMPLETED):** `install:permission`, generalized
+   idempotent `PackageInstaller`, CLI and guide docs, changelog, full verification suite.
+   `PackageCatalog`, CI, and release-manifest wiring for the three new packages
+   (`Laranet.DependencyInjection`, `Laranet.Permission`, `Laranet.Web`) are deferred to
+   the next release so generated projects keep referencing published versions.
+6. **Phase 5 — Release (PENDING):** version bump (`0.4.11`), catalog/CI wiring, docs
+   update, tag/release only on explicit instruction.
 
 Each phase is a small, reviewable commit/PR with `dotnet test`, `dotnet format
 --verify-no-changes`, and the relevant `verify-*.sh` scripts.

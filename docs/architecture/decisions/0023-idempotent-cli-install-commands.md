@@ -106,3 +106,9 @@ Integration tests run `install:permission` twice on a generated `laranet` projec
 (with and without `--dry-run`/`--force`) and assert package count, file hashes,
 `Program.cs` untouched, and no migration applied. Full `verify-generators.sh`,
 `verify-templates.sh`, and `verify-packages.sh` pass.
+
+## Implementation note
+
+`laranet install:permission` and the generalized `PackageInstaller` are implemented on
+`main` (seven new CLI tests). `PackageCatalog`, CI packing, and release workflows are
+wired at release time so generated projects only reference published versions.

@@ -24,6 +24,7 @@ flags, and the overlaps that were resolved during the CLI audit.
 | `make:migration <name>` | Adds a migration under `Database/Migrations` (or `Database/Migrations/<Context>`). | `-p`, `--context` |
 | `migrate` | Applies pending migrations. | `-p`, `--context` |
 | `migrate:fresh` | Drops and reapplies migrations. | `-p`, `--context`, `--seed` |
+| `install:permission` | Adds `Laranet.Permission`, `Config/PermissionConfig.cs` and `docs/PERMISSION.md` idempotently. | `-o`, `-n`, `-f`, `--dry-run`, `--migration` |
 | `doctor` | No files. Diagnostics only. | `--path`, `--json`, `--strict`, `--check-pagination`, `--check-controller-dbcontext`, `--check-dto-entities` |
 | `admin:install` | `Admin/README.md` installation guide. | `-o`, `-n`, `-f`, `--dry-run` |
 | `admin:resource` | `Admin/Resources/<Name>Resource.cs`. | `-o`, `-n`, `--fields`, `--policy`, `-f`, `--dry-run`, `--flat`, `-i` |
@@ -55,9 +56,9 @@ flags, and the overlaps that were resolved during the CLI audit.
 ## Notes
 
 - `about` and `env` are not implemented commands. `route:list` is implemented.
-- `install:permission` is proposed in
-  [ADR-0023](../architecture/decisions/0023-idempotent-cli-install-commands.md) and is
-  not implemented yet. `install:auth` and `install:pagination` are out of scope because
-  the flagship template already includes Identity/JWT and pagination.
+- `install:permission` is implemented on `main` (pending release) per
+  [ADR-0023](../architecture/decisions/0023-idempotent-cli-install-commands.md).
+  `install:auth` and `install:pagination` are out of scope because the flagship template
+  already includes Identity/JWT and pagination.
 - The CLI remains non-interactive by default and does not read from standard input unless `--interactive` is supplied.
 - No secrets or credentials are written to disk or printed by any command.

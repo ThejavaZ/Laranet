@@ -284,6 +284,7 @@ other properties that require human judgment.
 | `laranet make:command <name>` | A command record, optionally with a handler |
 | `laranet make:query <name>` | A query record, optionally with a handler; with `--list`, an HTTP list query object |
 | `laranet make:handler <name>` | A handler for an existing command or query |
+| `laranet install:permission` | Installs the optional Identity-based permission integration idempotently |
 | `laranet make:dbcontext <name>` | A native EF Core context, isolated configurations, design-time factory, and additive DI registration |
 | `laranet make:migration <name>` | Adds a migration through the pinned EF Core tool (`--context` for multiple contexts) |
 | `laranet migrate` | Applies pending migrations through the pinned EF Core tool (`--context` for multiple contexts) |
@@ -503,6 +504,14 @@ CQRS generators support `--output`, `--namespace`, `--profile`, `--mediator`,
 `--with-tests`, `--force`, `--dry-run`, `--flat`, and `--interactive`.
 `make:handler` infers whether the request is a command or query from the `Command`
 or `Query` suffix.
+
+## Install optional capabilities
+
+`laranet install:permission [--output <dir>] [--dry-run] [--force] [--migration]` adds
+`Laranet.Permission`, `Config/PermissionConfig.cs`, and `docs/PERMISSION.md` to an
+existing .NET 10 Identity project. It is idempotent, protects edited files through the
+generation manifest, never edits `Program.cs`, and never applies migrations.
+`--migration` only scaffolds an `AddPermissions` migration.
 
 ## Generate a DbContext
 
