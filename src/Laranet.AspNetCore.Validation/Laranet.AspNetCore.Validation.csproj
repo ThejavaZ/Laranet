@@ -7,7 +7,7 @@
 
     <!-- Package metadata -->
     <PackageId>Laranet.AspNetCore.Validation</PackageId>
-    <Version>0.4.11</Version>
+    <Version>0.4.12</Version>
     <Description>
       Optional FluentValidation integration for ASP.NET Core Minimal API endpoints and MVC controllers.
     </Description>

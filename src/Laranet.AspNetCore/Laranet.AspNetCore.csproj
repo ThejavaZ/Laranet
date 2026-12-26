@@ -7,7 +7,7 @@
 
     <!-- Package metadata -->
     <PackageId>Laranet.AspNetCore</PackageId>
-    <Version>0.4.11</Version>
+    <Version>0.4.12</Version>
     <Description>
       ASP.NET Core integration for Laranet.Data pagination and optional standardized HTTP responses.
     </Description>

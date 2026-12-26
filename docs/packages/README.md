@@ -19,7 +19,7 @@ application uses.
 | `Laranet.Permission` | Identity-based permissions over native Authorization | `dotnet add package Laranet.Permission` | [README](../../src/Laranet.Permission/README.md) |
 | `Laranet` | Core package reserved for shared abstractions | `dotnet add package Laranet` | [README](../../src/Laranet/README.md) |
 
-The `0.4.11` line has thirteen production packages, including
+The `0.4.12` line has thirteen production packages, including
 `Laranet.DependencyInjection`, `Laranet.Permission`, and `Laranet.Web`. The Admin
 packages are published but remain experimental.
 

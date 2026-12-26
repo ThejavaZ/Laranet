@@ -11,21 +11,18 @@ documented in the [changelog](../../CHANGELOG.md) and in this guide.
 
 ## Current release status
 
-The current release is `0.4.11`. It removes Tailwind CSS from the generated web
-projects in favour of versioned plain vanilla CSS (`wwwroot/css/app.css`) and plain
-JavaScript (`wwwroot/js/app.js`) with no CSS build step, and lets a project declare
-0..N databases and `DbContext` types with `--context` on migration commands. The
-previous release, `0.4.9`, turned the default template into a self-sufficient web
-project — Tailwind CSS v4 compiled without Node.js, a native `wwwroot/` with private
-`Storage/`, and a Docker Compose stack whose application is opt-in — and added
-controller profiles, optional service/repository interfaces, and HTTP list-query
-generation to the CLI. The previous `0.4.10` release added vanilla CSS/JS and
-multi-database context support. All public library APIs are additive; the experimental
-Admin packages remain outside the compatibility promise.
+The current release is `0.4.12`. It adds the idempotent `install:admin` command,
+Admin configuration and route scaffolding, `doctor` diagnostics for feature integration
+conflicts, and read-only Identity inspection endpoints. It also fixes
+`install:permission` so it patches the Identity `DbContext` and leaves the project
+compiling. The previous `0.4.11` release added the interactive project wizard,
+vanilla CSS/JS components, automatic DI, optional HTTP response envelopes,
+Identity-based permissions, and the initial `install:permission` command. The
+experimental Admin packages remain outside the compatibility promise.
 
 This page is the place where each published migration will be recorded.
 
-### Upgrading to 0.4.11
+### Upgrading to 0.4.12
 
 - Regenerate an existing `laranet` or `mvc` project with `laranet new <name> --force`
   to replace Tailwind with `wwwroot/css/app.css` and `wwwroot/js/app.js`. Note that

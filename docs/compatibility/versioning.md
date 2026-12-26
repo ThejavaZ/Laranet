@@ -88,22 +88,22 @@ For example:
 
 | Package                       | Version |
 | ----------------------------- | ------- |
-| Laranet                       | 0.4.11   |
-| Laranet.Data                  | 0.4.11   |
-| Laranet.EntityFrameworkCore   | 0.4.11   |
-| Laranet.AspNetCore            | 0.4.11   |
-| Laranet.AspNetCore.Validation | 0.4.11   |
-| Laranet.DependencyInjection | 0.4.11   |
-| Laranet.Web                   | 0.4.11   |
-| Laranet.Http                  | 0.4.11   |
-| Laranet.Permission            | 0.4.11   |
-| Laranet.Cli                   | 0.4.11   |
-| Laranet.Admin                 | 0.4.11   |
-| Laranet.Admin.AspNetCore      | 0.4.11   |
-| Laranet.Admin.EntityFrameworkCore | 0.4.11 |
+| Laranet                       | 0.4.12   |
+| Laranet.Data                  | 0.4.12   |
+| Laranet.EntityFrameworkCore   | 0.4.12   |
+| Laranet.AspNetCore            | 0.4.12   |
+| Laranet.AspNetCore.Validation | 0.4.12   |
+| Laranet.DependencyInjection | 0.4.12   |
+| Laranet.Web                   | 0.4.12   |
+| Laranet.Http                  | 0.4.12   |
+| Laranet.Permission            | 0.4.12   |
+| Laranet.Cli                   | 0.4.12   |
+| Laranet.Admin                 | 0.4.12   |
+| Laranet.Admin.AspNetCore      | 0.4.12   |
+| Laranet.Admin.EntityFrameworkCore | 0.4.12 |
 
 Packages that are not part of a particular release do not need to be published.
-`Laranet.AspNetCore.Validation` ships with `0.4.11` for Minimal APIs and MVC
+`Laranet.AspNetCore.Validation` ships with `0.4.12` for Minimal APIs and MVC
 controllers, and the experimental `Laranet.Admin` packages are published but remain
 outside the compatibility promise.
 

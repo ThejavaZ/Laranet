@@ -10,7 +10,7 @@ Laranet is a Laravel-inspired toolkit for .NET, bringing expressive APIs, develo
 
 > Don't make .NET look like Laravel. Make .NET feel better to work with.
 
-Laranet is a toolkit, not a framework. It must improve developer experience without replacing or fighting the native .NET ecosystem.
+Laranet is a toolkit by packages and a framework by template. It must improve developer experience without replacing or fighting the native .NET ecosystem.
 
 The project prioritizes:
 
@@ -34,6 +34,8 @@ The project prioritizes:
 
 Do not introduce patterns such as Repository, Unit of Work, CQRS, Result, or custom exception hierarchies simply because they are common architectural practices. Introduce them only when justified by a real use case.
 
+Optional, explicitly adopted exceptions are documented by ADR-0020 (convention-based DI), ADR-0021 (HTTP transport envelope), ADR-0022 (Identity-based permissions), and ADR-0023 (idempotent CLI installers). These do not place a Result/Error type in Core, replace Identity, or hide the application lifecycle.
+
 ## Architecture
 
 Laranet is organized into independent modules.
@@ -42,6 +44,10 @@ Current projects:
 
 - `Laranet`: Core toolkit.
 - `Laranet.Data`: Provider-neutral data and IQueryable utilities.
+- `Laranet.DependencyInjection`: Optional convention-based service registration.
+- `Laranet.Permission`: Optional Identity-based permissions over native Authorization.
+- `Laranet.AspNetCore`: Optional pagination and HTTP response integration.
+- `Laranet.Cli`: Project creation, generation, and idempotent install commands.
 
 Planned integrations may include:
 
@@ -59,7 +65,7 @@ These modules must remain optional and independently maintainable.
 - Avoid circular dependencies.
 - Do not add projects or modules without a concrete responsibility.
 
-Do not implement planned modules before their requirements and responsibilities have been established.
+Do not implement planned modules before their requirements and responsibilities have been established. Permission and Admin integrations remain optional; Admin is experimental and never part of the default template.
 
 ## Technology
 

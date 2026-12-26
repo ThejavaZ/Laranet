@@ -7,7 +7,7 @@
 
     <!-- Package metadata -->
     <PackageId>Laranet.Permission</PackageId>
-    <Version>0.4.11</Version>
+    <Version>0.4.12</Version>
     <Description>
       Optional Identity-based roles and permissions with ASP.NET Core Authorization policies for Laranet applications.
     </Description>

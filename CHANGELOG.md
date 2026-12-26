@@ -6,6 +6,10 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+No changes yet.
+
+## [0.4.12] - 2026-12-26
+
 ### Added
 
 - `laranet install:admin` configures the experimental Admin panel with idempotent packages, configuration, routes, and optional standalone authentication scaffolding.
@@ -16,6 +20,10 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
   Identity and permission tables with masked token values.
 - `install:permission` now patches the Identity `DbContext` idempotently so the project
   compiles right after installation.
+
+## [Unreleased]
+
+No changes yet.
 
 ## [0.4.11] - 2026-12-25
 
