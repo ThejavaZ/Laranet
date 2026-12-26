@@ -182,3 +182,12 @@ This decision will be validated by:
 - [ADR-0008: Keep Runtime and Tooling Packages on One Version Train by Default](0008-runtime-and-tooling-versioning.md)
 - [Module admission gates](../ecosystem.md#9-module-admission-gates)
 - [Version 3 roadmap](../../roadmap/v3.md)
+
+## Amendments
+
+- Implementation exceeded the original "Out of Scope" list: `AddLaranetValidation`,
+  `FluentValidationActionFilter`, and `FluentValidation.DependencyInjectionExtensions`
+  are part of the shipped package. `docs/api/validation.md` describes the actual API.
+- [ADR-0021: Offer an Optional Standardized HTTP Response Envelope](0021-optional-http-response-envelope.md)
+  (Proposed) considers opt-in 422 validation mapping; native 400
+  `ValidationProblemDetails` remains the default.

@@ -94,3 +94,10 @@ This decision is validated by:
 - [ADR-0002: Use Optional Framework Integrations](0002-optional-integrations.md)
 - [ADR-0003: Maintain Independent Project Versioning](0003-independent-versioning.md)
 - [ADR-0004: Generate Ordinary, Editable C#](0004-editable-generated-code.md)
+
+## Amendments
+
+- [ADR-0021: Offer an Optional Standardized HTTP Response Envelope](0021-optional-http-response-envelope.md)
+  (Proposed) considers an opt-in HTTP transport envelope in an integration package. It
+  does not place `ApiResponse<T>`, `Result<T>`, or `Error` in Core; this decision to keep
+  `Laranet` empty remains unchanged.

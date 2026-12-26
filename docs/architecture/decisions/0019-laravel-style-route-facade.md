@@ -84,3 +84,9 @@ Chosen option: **a new optional `Laranet.Web` package**.
 The package's route declarations are verified with unit tests and a TestHost request,
 and `route:list` is verified against generated `Routes/Web.cs` and `Routes/Api.cs`
 files. The route syntax is demonstrated in the package README and the CLI guide.
+
+## Amendments
+
+- [ADR-0023: Idempotent CLI `install:*` Commands](0023-idempotent-cli-install-commands.md)
+  (Proposed) applies the same "commands only for capabilities that already exist" rule
+  to `install:permission`, reusing `GenerationWriter` and `GenerationManifest`.

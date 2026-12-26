@@ -73,8 +73,16 @@ The filter resolves every `IValidator<TRequest>` registered in dependency inject
 
 ## Validator registration
 
-The package does not register validators. Use the native container, or
-`FluentValidation.DependencyInjectionExtensions` for assembly scanning:
+Use `AddLaranetValidation` with the assemblies that contain your validators; it calls
+`services.AddValidatorsFromAssemblies(assemblies)`, registers
+`FluentValidationActionFilter`, and adds the MVC action filter:
+
+```csharp
+builder.Services.AddLaranetValidation(typeof(ValidationConfig).Assembly);
+```
+
+It requires at least one assembly, so scanning is always explicit. You can also
+register validators directly with `FluentValidation.DependencyInjectionExtensions`:
 
 ```csharp
 builder.Services.AddScoped<
@@ -82,12 +90,8 @@ builder.Services.AddScoped<
     CreateProductRequestValidator>();
 ```
 
-```csharp
-using FluentValidation;
-
-builder.Services.AddValidatorsFromAssemblyContaining<
-    CreateProductRequestValidator>();
-```
+For Minimal APIs, `WithFluentValidation<TRequest>()` attaches the endpoint filter
+without MVC filters.
 
 ## Error response
 
@@ -110,11 +114,15 @@ that report the same property are merged into one array.
 
 ## What the package does not include
 
-- An MVC filter. Controllers keep `[ApiController]` and DataAnnotations validation.
 - A validation engine, `FormRequest`, `Result<T>`, or custom exception hierarchy.
-- An `AddLaranetValidation` registration wrapper.
-- Automatic endpoint discovery or global middleware. The filter applies only to
-  endpoints that call `WithFluentValidation<TRequest>()`.
+- Automatic discovery of arbitrary assemblies: callers pass the assemblies explicitly.
+- Global middleware. The Minimal API filter applies only to endpoints that call
+  `WithFluentValidation<TRequest>()`; the MVC action filter is added by
+  `AddLaranetValidation`.
+- A configurable 422 status code. The default is native 400
+  `ValidationProblemDetails`; an opt-in HTTP response envelope with 422 validation is
+  proposed in [ADR-0021](../architecture/decisions/0021-optional-http-response-envelope.md)
+  (Proposed; not implemented yet).
 
 ## Related
 

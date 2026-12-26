@@ -71,7 +71,7 @@ Status legend:
 | `Laranet.Testing` | Test fixtures and helpers | Candidate | Test frameworks |
 | `Laranet.Mvc` | MVC and Razor helpers | Candidate | `Laranet.AspNetCore` |
 | `Laranet.Orm` | Own ORM | Research | — |
-| `Laranet.Security` | Auth and authorization helpers | Out of scope | ASP.NET Core Identity |
+| `Laranet.Security` | Auth and authorization helpers | Out of scope (no auth engine); permissions-only integration proposed in [ADR-0022](decisions/0022-identity-based-permission-model.md) | ASP.NET Core Identity |
 | `Laranet.Views` | View engine | Out of scope | Razor / Blazor |
 | `Laranet.Tasks` | Background jobs | Out of scope | Hangfire / Quartz.NET |
 | `Laranet.Cache` | Caching abstractions | Out of scope | `IMemoryCache` / Redis |

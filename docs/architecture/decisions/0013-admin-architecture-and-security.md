@@ -169,3 +169,12 @@ Before Sprint 24 publishes or stabilizes the UI contract:
 - [ADR-0002: Use Optional Framework Integrations](0002-optional-integrations.md)
 - [Version 4 roadmap](../../roadmap/v4.md)
 - [Admin prototype guide](../../guides/admin.md)
+
+## Amendments
+
+- [ADR-0021: Offer an Optional Standardized HTTP Response Envelope](0021-optional-http-response-envelope.md)
+  (Proposed) considers an opt-in HTTP transport envelope; the Admin boundary still has
+  no custom domain `Result<T>` or exception hierarchy.
+- [ADR-0022: Provide an Identity-Based Permission Model](0022-identity-based-permission-model.md)
+  (Proposed) allows a separate permission integration over Identity; Admin keeps its
+  own internal `AdminAuthorizationPolicyProvider` and claim hook unchanged.

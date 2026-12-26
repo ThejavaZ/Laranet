@@ -119,6 +119,16 @@ return values do not already cover. Adding a second error model would:
 
 This position is recorded in the [ecosystem architecture](../architecture/ecosystem.md#11-explicit-non-goals).
 
+### Proposed opt-in HTTP response envelope
+
+[ADR-0021](../architecture/decisions/0021-optional-http-response-envelope.md)
+(Proposed; not implemented yet) considers an **optional** HTTP transport contract with
+`success`, `code`, `message`, `data`, `meta`, and `errors`, exposed through
+`LaranetResponse` helpers. It is not a domain `Result<T>` in Core: native `Ok`,
+`ProblemDetails`, `ValidationProblemDetails`, `PagedResult<T>`, and its `X-*`
+pagination headers remain the default and continue working untouched. Validation errors
+stay 400 unless the opt-in envelope mapping is explicitly enabled (422).
+
 ## Logging
 
 Log unexpected exceptions with `ILogger<T>` before the error handler converts them into

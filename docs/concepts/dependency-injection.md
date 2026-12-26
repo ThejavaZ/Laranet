@@ -4,10 +4,17 @@ Laranet does not ship a dependency injection container, a service locator, or a
 mandatory registration helper. Applications use
 `Microsoft.Extensions.DependencyInjection`, the same as any other .NET application.
 
-## Why there is no `AddLaranet()` method
+## Registration helpers in integration packages
 
-The published packages expose stateless extension methods and value types. They do not
-register services, so there is nothing to add to the container.
+Core `Laranet` remains intentionally empty (ADR-0005) and does not provide an
+`AddLaranet()` method or a container. Integrations that actually own services expose
+their own explicit registration methods:
+
+- `AddLaranetValidation(params Assembly[])` in `Laranet.AspNetCore.Validation` scans
+  only the assemblies supplied by the caller.
+- `AddLaranetHttp(...)` in `Laranet.Http` registers a typed `HttpClient`.
+- `AddLaranetAdmin(...)` and `AddLaranetAdminAuthentication(...)` in
+  `Laranet.Admin.AspNetCore` use add-if-absent (`TryAdd*`) registrations.
 
 Navigating the native container directly:
 
@@ -15,9 +22,22 @@ Navigating the native container directly:
 - Avoids hiding framework configuration behind a wrapper.
 - Prevents Laranet from owning the application lifecycle.
 
-A registration helper would only be justified when a package needs to register
-services, options, or a hosted component. If that happens, it will be added to the
-integration that owns those services, not to the core package.
+A proposed opt-in `AddLaranet()` convention scanner for application repositories and
+services is documented in [ADR-0020](../architecture/decisions/0020-opt-in-convention-based-service-registration.md)
+(Proposed; not implemented yet). Explicit registrations would always win.
+
+## Registering application services today
+
+The generated `laranet` template registers its example repositories and services one
+line at a time in `Config/ServicesConfig.cs`:
+
+```csharp
+services.AddScoped<IUserRepository, UserRepository>();
+services.AddScoped<IUserService, UserService>();
+```
+
+Scoped lifetime matters: repositories consume a scoped `DbContext`, so a singleton would
+outlive it and hold a disposed context.
 
 ## Registering EF Core
 

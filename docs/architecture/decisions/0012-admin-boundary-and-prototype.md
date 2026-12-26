@@ -110,3 +110,9 @@ behavior.
 - [ADR-0006: Position Laranet as a Modular Toolkit with Framework-like Tooling](0006-toolkit-with-framework-tooling.md)
 - [Version 4 roadmap](../../roadmap/v4.md)
 - [Version 3 roadmap](../../roadmap/v3.md)
+
+## Amendments
+
+- [ADR-0022: Provide an Identity-Based Permission Model](0022-identity-based-permission-model.md)
+  (Proposed) allows an optional permission integration over ASP.NET Core Identity and
+  Authorization. It does not make the Admin core own authentication, roles, or users.

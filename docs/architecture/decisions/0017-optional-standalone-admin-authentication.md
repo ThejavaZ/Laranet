@@ -109,3 +109,10 @@ published):
 - [ADR-0006: Toolkit with Framework Tooling](0006-toolkit-with-framework-tooling.md)
 - [Version 4 roadmap](../../roadmap/v4.md)
 - [Admin guide: security boundary](../../guides/admin.md#security-boundary)
+
+## Amendments
+
+- [ADR-0022: Provide an Identity-Based Permission Model](0022-identity-based-permission-model.md)
+  (Proposed) allows an optional permission catalog over Identity for applications that
+  need `[Permission(...)]` policies; the standalone Admin authentication flow still
+  grants no permissions by itself and introduces no role system.

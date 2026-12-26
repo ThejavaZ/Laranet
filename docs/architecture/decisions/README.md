@@ -29,6 +29,10 @@ Their purpose is to preserve architectural knowledge and provide transparency in
 | [0017](0017-optional-standalone-admin-authentication.md) | Allow an Optional Standalone Admin Authentication Flow | Accepted |
 | [0018](0018-generate-architecture-as-default-template.md) | Generate the Application Architecture as the Default Project Template | Accepted |
 | [0019](0019-laravel-style-route-facade.md) | Add a Laravel-style Route Facade in Laranet.Web | Accepted |
+| [0020](0020-opt-in-convention-based-service-registration.md) | Add Opt-in Convention-Based Service Registration | Proposed |
+| [0021](0021-optional-http-response-envelope.md) | Offer an Optional Standardized HTTP Response Envelope | Proposed |
+| [0022](0022-identity-based-permission-model.md) | Provide an Identity-Based Permission Model | Proposed |
+| [0023](0023-idempotent-cli-install-commands.md) | Idempotent CLI `install:*` Commands | Proposed |
 
 ## ADR Status
 

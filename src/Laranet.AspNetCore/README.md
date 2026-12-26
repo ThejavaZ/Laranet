@@ -6,6 +6,10 @@ This package exposes pagination metadata through standard HTTP headers and provi
 a ready-to-use result for Minimal API endpoints. It does not define a new response
 envelope: the JSON body remains the native `PagedResult<T>` shape.
 
+An optional standardized HTTP response envelope (`ApiResponse<T>`, `LaranetResponse`)
+is proposed in [ADR-0021](../../docs/architecture/decisions/0021-optional-http-response-envelope.md)
+and is not implemented yet.
+
 ## Installation
 
 ```bash
