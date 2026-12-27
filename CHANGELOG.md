@@ -23,6 +23,15 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+- New application shell: a collapsible sidebar (Dashboard, Administration, Security)
+  with `aria-current="page"` and a mobile hamburger, plus a minimal topbar with the app
+  name, the Development badge, and an avatar menu holding Profile and Sign out.
+- The Welcome page is now a dashboard: users, roles, permissions, and environment
+  totals via the `_Stat` component, degrading to placeholders when the database does
+  not exist yet or the permission integration is not installed.
+- `_Navbar` was replaced by `_Sidebar`; the generated shell uses `.app-shell`,
+  `.sidebar`, and `.topbar` instead of the previous single-row navigation.
+
 - Development-only branding: the topbar banner, the footer note, and the Welcome
   "Get started" card now render only when `IWebHostEnvironment.IsDevelopment()` is
   true, so end users see a clean shell in production.

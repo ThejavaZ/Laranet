@@ -208,7 +208,7 @@ public class LaranetTemplateTests
         Assert.Contains("AddControllersWithViews", program);
         Assert.Contains("app.MapGet(\"/status\"", program);
         Assert.DoesNotContain("app.MapGet(\"/\"", program);
-        Assert.Contains("IActionResult Welcome()", home);
+        Assert.Contains("Task<IActionResult> Welcome(", home);
     }
 
     [Fact]

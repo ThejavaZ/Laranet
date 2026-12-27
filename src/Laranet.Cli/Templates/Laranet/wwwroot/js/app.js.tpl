@@ -14,6 +14,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    const sidebar = document.getElementById('sidebar');
+
+    document.querySelectorAll('[data-sidebar-toggle]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const open = sidebar?.classList.toggle('is-open') ?? false;
+            button.setAttribute('aria-expanded', String(open));
+        });
+    });
+
     document.querySelectorAll('[data-dismiss-alert]').forEach((button) => {
         button.addEventListener('click', () => button.closest('.alert')?.remove());
     });

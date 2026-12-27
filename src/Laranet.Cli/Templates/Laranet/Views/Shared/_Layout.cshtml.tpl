@@ -13,13 +13,15 @@
     <title>@ViewData["Title"] — @applicationName</title>
 </head>
 <body>
-    <div class="site-shell">
-        @await Html.PartialAsync("_Topbar")
-        @await Html.PartialAsync("_Navbar")
-        <main class="site-main">
-            @RenderBody()
-        </main>
-        @await Html.PartialAsync("_Footer")
+    <div class="app-shell">
+        @await Html.PartialAsync("_Sidebar")
+        <div class="app-column">
+            @await Html.PartialAsync("_Topbar")
+            <main class="app-main">
+                @RenderBody()
+            </main>
+            @await Html.PartialAsync("_Footer")
+        </div>
     </div>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

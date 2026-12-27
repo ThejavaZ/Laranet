@@ -518,7 +518,7 @@ internal static class ProjectTemplateCatalog
         LaranetFile("Views/Home/Error.cshtml", "Views/Home/Error.cshtml"),
         LaranetFile("Views/Shared/_Layout.cshtml", "Views/Shared/_Layout.cshtml"),
         LaranetFile("Views/Shared/_Topbar.cshtml", "Views/Shared/_Topbar.cshtml"),
-        LaranetFile("Views/Shared/_Navbar.cshtml", "Views/Shared/_Navbar.cshtml"),
+        LaranetFile("Views/Shared/_Sidebar.cshtml", "Views/Shared/_Sidebar.cshtml"),
         LaranetFile("Views/Shared/_Footer.cshtml", "Views/Shared/_Footer.cshtml"),
         LaranetFile("Views/Shared/_Brand.cshtml", "Views/Shared/_Brand.cshtml"),
         LaranetFile(

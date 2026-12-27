@@ -1,7 +1,8 @@
+@model HomeController.DashboardModel
 @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
 @{
-    ViewData["Title"] = "Welcome";
+    ViewData["Title"] = "Dashboard";
     ViewData["ActiveNav"] = "home";
     var applicationName = Configuration["Application:Name"] ?? "{{ProjectName}}";
     ViewData["BrandSubtitle"] = "v{{LaranetVersion}}";
@@ -9,7 +10,7 @@
 <section class="hero">
     @await Html.PartialAsync("_Brand", null, ViewData)
     <h1 style="margin-top: 1.25rem;">Welcome to @applicationName</h1>
-    <p>Your Laranet application is running. Everything below comes from the generated configuration.</p>
+    <p>Your application is running. Totals below come from the generated configuration and database.</p>
     <div class="btn-row" style="margin-top: 1.25rem;">
         @await Html.PartialAsync("Components/_Button", new UiButton("API reference", "/scalar/v1", "outline"))
         @await Html.PartialAsync("Components/_Button", new UiButton("Health", "/health", "outline"))
@@ -17,24 +18,24 @@
     </div>
 </section>
 
-<dl class="status-grid">
-    <div class="status-tile">
-        <dt>Application</dt>
-        <dd>@applicationName</dd>
-    </div>
-    <div class="status-tile">
-        <dt>Version</dt>
-        <dd>@(Configuration["Application:Version"] ?? "1.0.0")</dd>
-    </div>
-    <div class="status-tile">
-        <dt>Environment</dt>
-        <dd>@HostEnvironment.EnvironmentName</dd>
-    </div>
-    <div class="status-tile running">
-        <dt>Status</dt>
-        <dd>Running</dd>
-    </div>
-</dl>
+<div class="stat-grid">
+    @await Html.PartialAsync("Components/_Stat", new UiStat(
+        "Users",
+        Model.Users?.ToString() ?? "—",
+        Model.Users is null ? "Database not ready" : "Registered accounts"))
+    @await Html.PartialAsync("Components/_Stat", new UiStat(
+        "Roles",
+        Model.Roles?.ToString() ?? "—",
+        Model.Roles is null ? "Database not ready" : "Identity roles"))
+    @await Html.PartialAsync("Components/_Stat", new UiStat(
+        "Permissions",
+        Model.Permissions?.ToString() ?? "—",
+        Model.Permissions is null ? "Run laranet install:permission" : "Permission catalog"))
+    @await Html.PartialAsync("Components/_Stat", new UiStat(
+        "Environment",
+        HostEnvironment.EnvironmentName,
+        "Application status: running"))
+</div>
 
 @if (HostEnvironment.IsDevelopment())
 {
