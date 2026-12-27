@@ -193,6 +193,9 @@ internal static class ProjectTemplateCatalog
                         "App/Http/Controllers/PermissionsController.cs",
                         "App/Http/Controllers/PermissionsController"),
                     LaranetFile(
+                        "App/Http/Controllers/RolesController.cs",
+                        "App/Http/Controllers/RolesController"),
+                    LaranetFile(
                         "App/Http/Requests/StoreUserRequest.cs",
                         "App/Http/Requests/StoreUserRequest"),
                     LaranetFile(
@@ -261,12 +264,12 @@ internal static class ProjectTemplateCatalog
                         "Views/Account/ResetPassword.cshtml"),
                     LaranetFile("Views/Users/Index.cshtml", "Views/Users/Index.cshtml"),
                     LaranetFile("Views/Account/Profile.cshtml", "Views/Account/Profile.cshtml"),
-                    LaranetFile("Views/Security/Roles.cshtml", "Views/Security/Roles.cshtml"),
                     LaranetFile("Views/Security/Logins.cshtml", "Views/Security/Logins.cshtml"),
                     LaranetFile("Views/Security/Tokens.cshtml", "Views/Security/Tokens.cshtml"),
+                    LaranetFile("Views/Roles/Index.cshtml", "Views/Roles/Index.cshtml"),
                     LaranetFile(
-                        "Views/Security/Permissions.cshtml",
-                        "Views/Security/Permissions.cshtml"),
+                        "Views/Permissions/Index.cshtml",
+                        "Views/Permissions/Index.cshtml"),
                     LaranetFile("Storage/.gitkeep", "Storage/gitkeep"),
                     LaranetFile(
                         "docker-compose.yml",

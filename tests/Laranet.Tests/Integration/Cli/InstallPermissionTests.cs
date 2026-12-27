@@ -163,7 +163,7 @@ public class InstallPermissionTests
     }
 
     [Fact]
-    public void InstallPermission_ShouldGenerateOptionalEndpoints()
+    public void InstallPermission_ShouldGenerateEditableEndpointsStack()
     {
         using var directory = new TemporaryDirectory();
         CreateIdentityProject(directory);
@@ -172,12 +172,41 @@ public class InstallPermissionTests
 
         Assert.Equal(0, result.ExitCode);
 
-        var endpoints = File.ReadAllText(directory.GetPath("Routes", "PermissionEndpoints.cs"));
-        Assert.Contains("MapLaranetPermissionEndpoints()", endpoints);
+        // The stack lives in the application so the developer can edit it; nothing
+        // is delegated to the package's endpoint mapping.
+        Assert.False(File.Exists(directory.GetPath("Routes", "PermissionEndpoints.cs")));
+
+        var roleController = File.ReadAllText(
+            directory.GetPath("App", "Http", "Controllers", "RoleController.cs"));
+        Assert.Contains("[Route(\"api/[controller]\")]", roleController);
+        Assert.Contains("IRoleService roles", roleController);
+
+        var webController = File.ReadAllText(
+            directory.GetPath("App", "Http", "Controllers", "RolesController.cs"));
+        Assert.Contains("[HttpGet(\"/roles\")]", webController);
+
+        var service = File.ReadAllText(directory.GetPath("App", "Services", "RoleService.cs"));
+        Assert.Contains("IPermissionService", service);
+
+        var repository = File.ReadAllText(
+            directory.GetPath("App", "Http", "Repository", "PermissionRepository.cs"));
+        Assert.Contains("SaveChangesAsync", repository);
+
+        Assert.True(File.Exists(directory.GetPath("App", "Http", "Contracts", "RoleResource.cs")));
+        Assert.True(File.Exists(directory.GetPath("App", "Http", "Requests", "StoreRoleRequest.cs")));
+        Assert.True(File.Exists(
+            directory.GetPath("App", "Http", "Validations", "StoreRoleRequestValidator.cs")));
+
+        var config = File.ReadAllText(directory.GetPath("Config", "PermissionConfig.cs"));
+        Assert.Contains("AddScoped<IRoleService, RoleService>()", config);
+
+        Assert.True(File.Exists(directory.GetPath("Views", "Roles", "Index.cshtml")));
+        Assert.True(File.Exists(directory.GetPath("Views", "Roles", "Permissions.cshtml")));
+        Assert.True(File.Exists(directory.GetPath("Views", "Permissions", "Edit.cshtml")));
 
         var docs = File.ReadAllText(directory.GetPath("docs", "PERMISSION.md"));
-        Assert.Contains("/api/audit/identity", docs);
-        Assert.Contains("Read-only", docs);
+        Assert.Contains("Editable CRUD stack", docs);
+        Assert.Contains("/roles/{id}", docs);
     }
 
     private static void CreateIdentityProject(TemporaryDirectory directory)

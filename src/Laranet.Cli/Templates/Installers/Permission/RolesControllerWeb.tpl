@@ -1,0 +1,141 @@
+using System.ComponentModel.DataAnnotations;
+using {{Namespace}}.Services.Interfaces;
+using Laranet.Permission.Entities;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+
+namespace {{Namespace}}.App.Http.Controllers;
+
+/// <summary>
+/// Web CRUD for Identity roles and their permission assignments, authenticated with
+/// the Identity cookie. API clients use <see cref="RoleController"/> instead.
+/// </summary>
+[Authorize(AuthenticationSchemes = "Identity.Application")]
+public sealed class RolesController(
+    IRoleService roles,
+    IPermissionCatalogService catalog) : Controller
+{
+    /// <summary>Lists roles with create and delete actions.</summary>
+    [HttpGet("/roles")]
+    public async Task<IActionResult> Index(CancellationToken cancellationToken) =>
+        View(await roles.ListAsync(cancellationToken));
+
+    /// <summary>Shows one role and its permission assignments.</summary>
+    [HttpGet("/roles/{id}")]
+    public async Task<IActionResult> Show(string id, CancellationToken cancellationToken)
+    {
+        var role = await roles.GetByIdAsync(id, cancellationToken);
+
+        if (role is null)
+        {
+            return NotFound();
+        }
+
+        return View("Permissions", new RolePermissionsModel
+        {
+            Role = role,
+            Assigned = await roles.GetPermissionNamesAsync(id, cancellationToken),
+            All = await catalog.ListAsync(cancellationToken),
+        });
+    }
+
+    /// <summary>Creates a role from the form.</summary>
+    [HttpPost("/roles")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(RoleForm form, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["Error"] = FirstModelError();
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        try
+        {
+            await roles.CreateAsync(form.Name, cancellationToken);
+            TempData["Status"] = $"Role '{form.Name.Trim()}' created.";
+        }
+        catch (InvalidOperationException exception)
+        {
+            TempData["Error"] = exception.Message;
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Replaces the permissions granted to a role with the posted selection.</summary>
+    [HttpPost("/roles/{id}/permissions")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdatePermissions(
+        string id,
+        List<string>? selected,
+        CancellationToken cancellationToken)
+    {
+        var role = await roles.GetByIdAsync(id, cancellationToken);
+
+        if (role is null)
+        {
+            return NotFound();
+        }
+
+        var current = await roles.GetPermissionNamesAsync(id, cancellationToken);
+        var requested = selected ?? [];
+
+        foreach (var permission in current.Except(requested, StringComparer.Ordinal))
+        {
+            await roles.RevokePermissionAsync(id, permission, cancellationToken);
+        }
+
+        foreach (var permission in requested.Except(current, StringComparer.Ordinal))
+        {
+            await roles.AssignPermissionAsync(id, permission, cancellationToken);
+        }
+
+        TempData["Status"] = "Permissions updated.";
+
+        return RedirectToAction(nameof(Show), new { id });
+    }
+
+    /// <summary>Deletes a role.</summary>
+    [HttpPost("/roles/{id}/delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(string id, CancellationToken cancellationToken)
+    {
+        if (await roles.DeleteAsync(id, cancellationToken))
+        {
+            TempData["Status"] = "Role deleted.";
+        }
+        else
+        {
+            TempData["Error"] = "The role no longer exists.";
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    private string FirstModelError() =>
+        ModelState.Values
+            .SelectMany(value => value.Errors)
+            .Select(error => error.ErrorMessage)
+            .FirstOrDefault() ?? "The form is invalid.";
+
+    /// <summary>Role form bound from the browser.</summary>
+    public sealed record RoleForm
+    {
+        [Required]
+        [MaxLength(100)]
+        public string Name { get; init; } = string.Empty;
+    }
+
+    /// <summary>Role plus its permission assignments for the management screen.</summary>
+    public sealed record RolePermissionsModel
+    {
+        public required IdentityRole Role { get; init; }
+
+        public IReadOnlyList<string> Assigned { get; init; } = [];
+
+        public IReadOnlyList<Permission> All { get; init; } = [];
+    }
+}

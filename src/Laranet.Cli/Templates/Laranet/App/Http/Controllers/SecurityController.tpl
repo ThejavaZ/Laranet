@@ -11,17 +11,8 @@ namespace {{RootNamespace}}.App.Http.Controllers;
 /// never edited from this UI.
 /// </summary>
 [Authorize(AuthenticationSchemes = "Identity.Application")]
-public sealed class SecurityController(
-    AppDbContext db,
-    RoleManager<IdentityRole> roles) : Controller
+public sealed class SecurityController(AppDbContext db) : Controller
 {
-    /// <summary>Lists Identity roles.</summary>
-    [HttpGet("/roles")]
-    public async Task<IActionResult> Roles(CancellationToken cancellationToken) =>
-        View("~/Views/Security/Roles.cshtml", await roles.Roles.AsNoTracking()
-            .OrderBy(role => role.Name)
-            .ToArrayAsync(cancellationToken));
-
     /// <summary>Lists external login registrations without mutation controls.</summary>
     [HttpGet("/security/logins")]
     public async Task<IActionResult> Logins(CancellationToken cancellationToken) =>

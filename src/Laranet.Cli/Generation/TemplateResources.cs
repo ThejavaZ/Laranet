@@ -36,7 +36,7 @@ internal static class TemplateResources
     /// <returns>The template content, with normalized line endings.</returns>
     /// <exception cref="InvalidOperationException">The template is not embedded.</exception>
     public static string Installer(string name) =>
-        Read($"Laranet.Cli.Templates.Installers.{name}.tpl");
+        Read($"Laranet.Cli.Templates.Installers.{name.Replace('/', '.')}.tpl");
 
     /// <summary>
     /// Reads one of the template files of the <c>laranet</c> project template.

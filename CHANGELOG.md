@@ -23,6 +23,11 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+- `install:permission --endpoints` now generates an editable CRUD stack inside the
+  application instead of delegating to the package: API and web controllers, services,
+  repository, resources, requests, validators, and Razor views for `/roles` and
+  `/permissions`. `MapLaranetPermissionEndpoints()` stays published but is no longer
+  generated.
 - Browser errors now render the branded `Views/Home/Error.cshtml` page (with
   development-only details) instead of a raw JSON body; API clients keep the
   `application/problem+json` contract.

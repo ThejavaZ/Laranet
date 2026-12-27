@@ -72,7 +72,10 @@ version.
 
 `MapLaranetPermissionEndpoints()` in `Laranet.Permission` maps authenticated routes
 under `/api` for the permission catalog, Identity roles, role/user assignments, and
-read-only inspection:
+read-only inspection. It remains published for compatibility, but
+`laranet install:permission --endpoints` generates the same functionality as editable
+application code (controllers, services, repository, requests, validators, and views)
+instead of calling this method:
 
 ```csharp
 app.MapLaranetPermissionEndpoints();

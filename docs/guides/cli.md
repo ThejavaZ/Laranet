@@ -292,17 +292,35 @@ The command is idempotent and leaves the project compiling:
 - Generates `Config/PermissionConfig.cs` and `docs/PERMISSION.md` through
   `GenerationWriter` and `.laranet/manifest.json`, protecting edited files unless
   `--force` is supplied.
-- `--endpoints` generates `Routes/PermissionEndpoints.cs` exposing optional role/permission
-  management endpoints and a read-only Identity inspection endpoint
-  (`GET /api/audit/identity`, tokens masked) with native authentication required.
+- `--endpoints` generates the editable roles/permissions CRUD stack described below.
 - `--migration` scaffolds an `AddPermissions` migration but **never applies** migrations.
 - Requires a project targeting `net10.0` with ASP.NET Core Identity.
 
-`docs/PERMISSION.md` lists the single `AddPermissionConfiguration()` line (and
-`app.MapPermissionEndpoints();` with `--endpoints`) to add to `Program.cs`.
+`docs/PERMISSION.md` lists the single `AddPermissionConfiguration()` line to add to
+`Program.cs`.
 
 `install:auth` and `install:pagination` are not implemented: Identity/JWT and pagination
 are already part of the flagship template.
+
+## Manage roles and permissions
+
+`laranet install:permission --endpoints` generates the whole CRUD stack as editable
+application code — no package endpoint mapping in the middle:
+
+```bash
+laranet install:permission --endpoints [--migration] [--dry-run] [--force]
+```
+
+- API (JWT): `/api/role`, `/api/permission`, plus role-permission assignment routes.
+- Web (Identity cookie): `/roles`, `/roles/{id}` (assign permissions), `/permissions`,
+  `/permissions/{id}/edit`.
+- Layers: controllers, `Services/RoleService` and `PermissionCatalogService`,
+  `App/Http/Repository/PermissionRepository`, `Contracts/*Resource`,
+  `Requests/Store*Request` + `Update*Request`, and FluentValidation validators.
+- `Config/PermissionConfig.cs` registers the generated services and repository; add
+  `builder.Services.AddPermissionConfiguration();` once in `Program.cs`.
+
+Read-only Identity inspection stays at `/security/logins` and `/security/tokens`.
 
 ## Install mail with Mailpit defaults
 
@@ -338,10 +356,12 @@ under `/api/Auth/*` remains available for API clients. Password reset uses Ident
 tokens and logs the development link by default; `laranet install:mail` delivers it
 through SMTP/Mailpit.
 
-Identity discovery is separated into read-only catalogs at `/roles`, `/permissions`,
-`/security/logins`, and `/security/tokens`. Authentication token values and external
-provider keys are masked. These screens intentionally do not mutate Identity data;
-the application developer or an administration integration owns those workflows.
+The template ships `/roles` and `/permissions` as read-only discovery screens and
+`/security/logins` and `/security/tokens` as read-only audit screens (authentication
+token values and external provider keys are always masked). Running
+`laranet install:permission --endpoints` upgrades `/roles` and `/permissions` to full
+editable CRUD screens; logins and tokens stay read-only for security, and their
+mutation stays with the application developer.
 
 ## Install the experimental Admin panel
 

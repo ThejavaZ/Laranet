@@ -43,7 +43,10 @@ app.MapLaranetPermissionEndpoints(requiredPolicy: "permissions.manage");
 ```
 
 This maps authenticated catalog, role, assignment, and read-only identity audit
-endpoints under `/api`. The installer can generate the same integration:
+endpoints under `/api`. It stays available for compatibility, but the CLI no longer
+generates it: `laranet install:permission --endpoints` now generates the same
+integration as editable controllers, services, repository, requests, validators, and
+views inside your application. The legacy mapping remains:
 
 ```bash
 laranet install:permission --endpoints

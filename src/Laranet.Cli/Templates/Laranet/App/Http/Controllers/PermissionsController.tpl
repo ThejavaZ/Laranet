@@ -20,6 +20,6 @@ public sealed class PermissionsController(IServiceProvider services) : Controlle
             ? null
             : await inspection.GetSnapshotAsync(cancellationToken);
 
-        return View("~/Views/Security/Permissions.cshtml", snapshot);
+        return View(snapshot);
     }
 }

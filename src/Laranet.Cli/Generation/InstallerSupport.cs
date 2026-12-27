@@ -80,9 +80,34 @@ internal static class InstallerSupport
         bool force,
         bool dryRun,
         TextWriter output,
-        TextWriter error) =>
-        new GenerationWriter(output, error, outputDirectory).Write(
+        TextWriter error)
+    {
+        // `laranet new` records its manifest at the directory it was created from,
+        // which can be an ancestor of the project. Resolving that root lets an
+        // installer regenerate untouched template files instead of reporting them as
+        // untracked and demanding --force on a fresh project.
+        var displayBaseDirectory = FindManifestRoot(outputDirectory) ?? outputDirectory;
+
+        return new GenerationWriter(output, error, displayBaseDirectory).Write(
             new GenerationPlan(planName, files),
             new GenerationOptions(force, dryRun));
+    }
+
+    private static string? FindManifestRoot(string startDirectory)
+    {
+        var directory = new DirectoryInfo(Path.GetFullPath(startDirectory));
+
+        while (directory is not null)
+        {
+            if (File.Exists(GenerationManifest.GetPath(directory.FullName)))
+            {
+                return directory.FullName;
+            }
+
+            directory = directory.Parent;
+        }
+
+        return null;
+    }
 
 }

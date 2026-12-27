@@ -28,7 +28,7 @@ flags, and the overlaps that were resolved during the CLI audit.
 | `make:migration <name>` | Adds a migration under `Database/Migrations` (or `Database/Migrations/<Context>`). | `-p`, `--context` |
 | `migrate` | Applies pending migrations. | `-p`, `--context` |
 | `migrate:fresh` | Drops and reapplies migrations. | `-p`, `--context`, `--seed` |
-| `install:permission` | Adds `Laranet.Permission`, patches the Identity DbContext, and generates config/docs idempotently. | `-o`, `-n`, `-f`, `--dry-run`, `--migration`, `--endpoints` |
+| `install:permission` | Adds `Laranet.Permission`, patches the Identity DbContext, and generates config/docs idempotently; `--endpoints` generates the editable roles/permissions CRUD stack (API + web + services + repository + requests + validators + views). | `-o`, `-n`, `-f`, `--dry-run`, `--migration`, `--endpoints` |
 | `install:admin` | Adds the Admin packages and generates the optional Admin integration idempotently. | `-o`, `-n`, `-f`, `--dry-run`, `--auth`, `--migration` |
 | `install:mail` | Adds `Laranet.Mail`, `Config/MailConfig.cs`, Mailpit `Smtp` settings, and `Smtp__Host=mailpit` in Compose. | `-o`, `-n`, `-f`, `--dry-run` |
 | `doctor` | No files. Diagnostics only. | `--path`, `--json`, `--strict`, `--check-pagination`, `--check-controller-dbcontext`, `--check-dto-entities` |
