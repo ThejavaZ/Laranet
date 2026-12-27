@@ -99,7 +99,14 @@ internal sealed class GenerationWriter(
                 Directory.CreateDirectory(directory);
             }
 
-            File.WriteAllText(state.File.Path, state.File.Content, Utf8WithoutBom);
+            if (state.File.Bytes is { } bytes)
+            {
+                File.WriteAllBytes(state.File.Path, bytes);
+            }
+            else
+            {
+                File.WriteAllText(state.File.Path, state.File.Content, Utf8WithoutBom);
+            }
             manifest.Record(displayBaseDirectory, state.File.Path);
 
             output.WriteLine(

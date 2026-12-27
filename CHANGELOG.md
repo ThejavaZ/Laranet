@@ -20,6 +20,14 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ### Added
 
+- Flagship Laranet UI design system with official branding, reusable Razor partials for
+  buttons, fields, alerts, badges, tables, dialogs, overlays, skeletons, avatars,
+  stats, pagination, and empty states.
+- `laranet make:component <Name>` for reusable partials under
+  `Views/Shared/Components/`.
+- Cookie-based web authentication views for Login, Register, Forgot Password, Reset
+  Password, Profile, and a searchable/paginated Users directory. JWT API endpoints
+  remain unchanged.
 - `Laranet.Mail`: optional MailKit-based `IMailable`/`IMailer` integration with Mailpit
   defaults (ADR-0024).
 - `make:enum` with `--values`, `--type` and `--flags`, and `make:mail` with `--fields` and

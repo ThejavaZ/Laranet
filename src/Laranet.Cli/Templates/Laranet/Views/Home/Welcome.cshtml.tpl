@@ -1,44 +1,49 @@
 @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
 @{
-    Layout = "_Layout";
     ViewData["Title"] = "Welcome";
+    ViewData["ActiveNav"] = "home";
+    var applicationName = Configuration["Application:Name"] ?? "{{ProjectName}}";
+    ViewData["BrandSubtitle"] = "v{{LaranetVersion}}";
 }
+<section class="hero">
+    @await Html.PartialAsync("_Brand", null, ViewData)
+    <h1 style="margin-top: 1.25rem;">Welcome to @applicationName</h1>
+    <p>Your Laranet application is running. Everything below comes from the generated configuration.</p>
+    <div class="btn-row" style="margin-top: 1.25rem;">
+        @await Html.PartialAsync("Components/_Button", new UiButton("API reference", "/scalar/v1", "outline"))
+        @await Html.PartialAsync("Components/_Button", new UiButton("Health", "/health", "outline"))
+        @await Html.PartialAsync("Components/_Button", new UiButton("Laranet docs", "https://github.com/TheJavaZ/Laranet", "outline"))
+    </div>
+</section>
+
+<dl class="status-grid">
+    <div class="status-tile">
+        <dt>Application</dt>
+        <dd>@applicationName</dd>
+    </div>
+    <div class="status-tile">
+        <dt>Version</dt>
+        <dd>@(Configuration["Application:Version"] ?? "1.0.0")</dd>
+    </div>
+    <div class="status-tile">
+        <dt>Environment</dt>
+        <dd>@HostEnvironment.EnvironmentName</dd>
+    </div>
+    <div class="status-tile running">
+        <dt>Status</dt>
+        <dd>Running</dd>
+    </div>
+</dl>
+
 <div class="card">
-    <header class="brand">
-        <span class="logo">L</span>
-        <div class="brand-text">
-            <strong>Laranet</strong>
-            <small>v{{LaranetVersion}}</small>
-        </div>
-    </header>
-
-    <h1>Welcome to @(Configuration["Application:Name"] ?? "{{ProjectName}}")</h1>
-    <p>Your application is up and running. Everything below comes from the generated configuration.</p>
-
-    <dl class="status">
-        <div>
-            <dt>Application</dt>
-            <dd>@(Configuration["Application:Name"] ?? "{{ProjectName}}")</dd>
-        </div>
-        <div>
-            <dt>Version</dt>
-            <dd>@(Configuration["Application:Version"] ?? "1.0.0")</dd>
-        </div>
-        <div>
-            <dt>Environment</dt>
-            <dd>@HostEnvironment.EnvironmentName</dd>
-        </div>
-        <div class="running">
-            <dt>Status</dt>
-            <dd>Running</dd>
-        </div>
-    </dl>
-
-    <nav class="nav">
-        <a href="/health">Health</a>
-        <a href="/openapi/v1.json">OpenAPI</a>
-        <a href="/scalar/v1">API reference</a>
-        <a class="secondary" href="https://github.com/TheJavaZ/Laranet">Laranet docs</a>
-    </nav>
+    <div class="card-header">
+        <h2>Get started</h2>
+        @await Html.PartialAsync("Components/_Badge", new UiBadge("Ready", "success"))
+    </div>
+    <p>Sign in with the seeded administrator, browse users, or explore the generated API with Scalar.</p>
+    <div class="btn-row">
+        @await Html.PartialAsync("Components/_Button", new UiButton("Sign in", "/login", "primary"))
+        @await Html.PartialAsync("Components/_Button", new UiButton("OpenAPI", "/openapi/v1.json", "outline"))
+    </div>
 </div>

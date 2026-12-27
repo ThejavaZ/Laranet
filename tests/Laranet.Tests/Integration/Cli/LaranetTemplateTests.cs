@@ -169,13 +169,15 @@ public class LaranetTemplateTests
         Assert.Contains("Include=\"Microsoft.EntityFrameworkCore.Sqlite\" Version=\"10.0.16\"", project);
         Assert.Contains("<PrivateAssets>all</PrivateAssets>", project);
 
-        foreach (var package in PackageCatalog.All)
+        foreach (var package in PackageCatalog.All.Where(package => package != "Laranet.Mail"))
         {
             var reference = $"Include=\"{package}\"";
             var count = project.Split(reference, StringSplitOptions.None).Length - 1;
 
             Assert.True(count == 1, $"Expected one reference for {package}, found {count}.");
         }
+
+        Assert.DoesNotContain("Include=\"Laranet.Mail\"", project);
     }
 
     [Fact]
@@ -198,9 +200,9 @@ public class LaranetTemplateTests
 
         Assert.Contains("Laranet", welcome);
         Assert.Contains($"v{LaranetVersion.Current}", welcome);
-        Assert.Contains("href=\"/health\"", welcome);
-        Assert.Contains("href=\"/openapi/v1.json\"", welcome);
-        Assert.Contains("href=\"/scalar/v1\"", welcome);
+        Assert.Contains("Health", welcome);
+        Assert.Contains("OpenAPI", welcome);
+        Assert.Contains("API reference", welcome);
         Assert.Contains("MapControllerRoute", web);
         Assert.Contains("MapControllers", api);
         Assert.Contains("AddControllersWithViews", program);

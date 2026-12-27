@@ -16,7 +16,9 @@ namespace {{RootNamespace}}.App.Http.Repository;
 public sealed class UserRepository(AppDbContext db) : IUserRepository
 {
     /// <summary>The properties allowed in <c>?sortBy=</c>.</summary>
-    private static readonly string[] SortableProperties = ["Email", "Name", "CreatedAt"];
+    // DateTimeOffset ordering is rejected by SQLite. Keep the default list portable
+    // across all five generated database providers.
+    private static readonly string[] SortableProperties = ["Email", "Name"];
 
     public async Task<User?> GetByIdAsync(string id, CancellationToken cancellationToken = default) =>
         await db.Users
@@ -29,7 +31,7 @@ public sealed class UserRepository(AppDbContext db) : IUserRepository
         var sortBy = query.SortBy is not null &&
             SortableProperties.Contains(query.SortBy, StringComparer.OrdinalIgnoreCase)
             ? query.SortBy
-            : nameof(User.CreatedAt);
+            : nameof(User.Email);
         var direction = query.SortDescending
             ? SortDirection.Descending
             : SortDirection.Ascending;

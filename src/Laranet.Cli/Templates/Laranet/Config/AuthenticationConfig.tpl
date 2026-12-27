@@ -13,6 +13,9 @@ namespace {{RootNamespace}}.Config;
 /// </summary>
 public static class AuthenticationConfig
 {
+    /// <summary>Identity cookie scheme used by the web views.</summary>
+    public const string WebScheme = "Identity.Application";
+
     /// <summary>
     /// Registers Identity with password and lockout policies suited to an admin-facing
     /// application.
@@ -34,6 +37,19 @@ public static class AuthenticationConfig
             })
             .AddEntityFrameworkStores<AppDbContext>()
             .AddDefaultTokenProviders();
+
+        // Web views use the Identity cookie; /api/Auth/* keeps issuing JWT tokens.
+        services.ConfigureApplicationCookie(options =>
+        {
+            options.LoginPath = "/login";
+            options.LogoutPath = "/logout";
+            options.AccessDeniedPath = "/login";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+            options.ExpireTimeSpan = TimeSpan.FromHours(8);
+            options.SlidingExpiration = true;
+        });
 
         return services;
     }

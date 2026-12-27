@@ -6,10 +6,12 @@ namespace Laranet.Cli.Generation;
 /// <param name="Path">The path relative to the project or layer directory.</param>
 /// <param name="Content">Builds the file content from the generation values.</param>
 /// <param name="Include">Optional predicate selecting when the file is generated.</param>
+/// <param name="Bytes">Raw binary content when the file is not text.</param>
 internal sealed record ProjectFileDefinition(
     string Path,
     Func<ProjectGenerationValues, string> Content,
-    Func<ProjectGenerationValues, bool>? Include = null);
+    Func<ProjectGenerationValues, bool>? Include = null,
+    byte[]? Bytes = null);
 
 /// <summary>
 /// A package reference emitted in a generated project file.
@@ -176,6 +178,12 @@ internal static class ProjectTemplateCatalog
                         "App/Http/Controllers/UserController.cs",
                         "App/Http/Controllers/UserController"),
                     LaranetFile(
+                        "App/Http/Controllers/AccountController.cs",
+                        "App/Http/Controllers/AccountController"),
+                    LaranetFile(
+                        "App/Http/Controllers/UsersController.cs",
+                        "App/Http/Controllers/UsersController"),
+                    LaranetFile(
                         "App/Http/Requests/StoreUserRequest.cs",
                         "App/Http/Requests/StoreUserRequest"),
                     LaranetFile(
@@ -200,6 +208,10 @@ internal static class ProjectTemplateCatalog
                         "App/Services/Interfaces/IUserService.cs",
                         "App/Services/Interfaces/IUserService"),
                     LaranetFile("App/Services/UserService.cs", "App/Services/UserService"),
+                    LaranetFile("App/Services/ResetLinkSender.cs", "App/Services/ResetLinkSender"),
+                    LaranetFile(
+                        "App/Services/Interfaces/IResetLinkSender.cs",
+                        "App/Services/Interfaces/IResetLinkSender"),
                     LaranetFile("Database/DbContexts/AppDbContext.cs", "Database/DbContexts/AppDbContext"),
                     LaranetUserConfigurationFile(),
                     LaranetFile(
@@ -228,14 +240,18 @@ internal static class ProjectTemplateCatalog
                     LaranetFile("Properties/launchSettings.json", "launchSettings"),
                     LaranetFile("global.json", "global"),
                     LaranetFile(".config/dotnet-tools.json", "dotnet-tools"),
-                    LaranetFile("Views/Home/Welcome.cshtml", "Views/Home/Welcome.cshtml"),
-                    LaranetFile("Views/Shared/_Layout.cshtml", "Views/Shared/_Layout.cshtml"),
-                    LaranetFile("Views/Shared/_Topbar.cshtml", "Views/Shared/_Topbar.cshtml"),
-                    LaranetFile("Views/Shared/_Navbar.cshtml", "Views/Shared/_Navbar.cshtml"),
-                    LaranetFile("Views/Shared/_Footer.cshtml", "Views/Shared/_Footer.cshtml"),
-                    LaranetFile("wwwroot/css/app.css", "wwwroot/css/app.css"),
-                    LaranetFile("wwwroot/js/app.js", "wwwroot/js/app.js"),
-                    LaranetFile("wwwroot/favicon.svg", "wwwroot/favicon.svg"),
+                    .. SharedViewFiles(),
+                    LaranetFile("Views/Shared/_AuthLayout.cshtml", "Views/Shared/_AuthLayout.cshtml"),
+                    LaranetFile("Views/Account/Login.cshtml", "Views/Account/Login.cshtml"),
+                    LaranetFile("Views/Account/Register.cshtml", "Views/Account/Register.cshtml"),
+                    LaranetFile(
+                        "Views/Account/ForgotPassword.cshtml",
+                        "Views/Account/ForgotPassword.cshtml"),
+                    LaranetFile(
+                        "Views/Account/ResetPassword.cshtml",
+                        "Views/Account/ResetPassword.cshtml"),
+                    LaranetFile("Views/Users/Index.cshtml", "Views/Users/Index.cshtml"),
+                    LaranetFile("Views/Account/Profile.cshtml", "Views/Account/Profile.cshtml"),
                     LaranetFile("Storage/.gitkeep", "Storage/gitkeep"),
                     LaranetFile(
                         "docker-compose.yml",
@@ -262,7 +278,10 @@ internal static class ProjectTemplateCatalog
             {
                 FrameworkPackages =
                 [
-                    .. PackageCatalog.All.Select(id => new ProjectPackage(id)),
+                    // Laranet.Mail stays optional per ADR-0024 (added by install:mail).
+                    .. PackageCatalog.All
+                        .Where(id => id != "Laranet.Mail")
+                        .Select(id => new ProjectPackage(id)),
                     new ProjectPackage("FluentValidation.DependencyInjectionExtensions", "12.2.0"),
                     new ProjectPackage("Microsoft.AspNetCore.Authentication.JwtBearer", "10.0.16"),
                     new ProjectPackage("Microsoft.AspNetCore.Identity.EntityFrameworkCore", "10.0.16"),
@@ -337,11 +356,18 @@ internal static class ProjectTemplateCatalog
                     new ProjectFileDefinition(
                         "Views/_ViewStart.cshtml",
                         _ => ProjectTemplates.MvcViewStart),
-                    LaranetFile("Views/Home/Welcome.cshtml", "Views/Home/Welcome.cshtml"),
-                    LaranetFile("Views/Home/Error.cshtml", "Views/Home/Error.cshtml"),
+                    new ProjectFileDefinition(
+                        "Views/Home/Welcome.cshtml",
+                        values => TemplateRenderer.Render(
+                            ProjectTemplates.MvcWelcomeView,
+                            ("{{ProjectName}}", values.ProjectName))),
+                    new ProjectFileDefinition(
+                        "Views/Home/Error.cshtml",
+                        _ => ProjectTemplates.MvcErrorView),
                     LaranetFile("wwwroot/css/app.css", "wwwroot/css/app.css"),
                     LaranetFile("wwwroot/js/app.js", "wwwroot/js/app.js"),
                     LaranetFile("wwwroot/favicon.svg", "wwwroot/favicon.svg"),
+                    LaranetBinaryFile("wwwroot/img/laranet-app-icon.png"),
                 ],
                 []),
             [ProjectTemplate.Layered] = new(
@@ -464,6 +490,59 @@ internal static class ProjectTemplateCatalog
                 content,
                 (tokenFactory ?? LaranetTokens)(values)),
             include);
+    }
+
+    private static ProjectFileDefinition[] SharedViewFiles() =>
+    [
+        LaranetFile("Views/_ViewImports.cshtml", "Views/_ViewImports.cshtml"),
+        LaranetFile("Views/_ViewStart.cshtml", "Views/_ViewStart.cshtml"),
+        LaranetFile("Views/Home/Welcome.cshtml", "Views/Home/Welcome.cshtml"),
+        LaranetFile("Views/Home/Error.cshtml", "Views/Home/Error.cshtml"),
+        LaranetFile("Views/Shared/_Layout.cshtml", "Views/Shared/_Layout.cshtml"),
+        LaranetFile("Views/Shared/_Topbar.cshtml", "Views/Shared/_Topbar.cshtml"),
+        LaranetFile("Views/Shared/_Navbar.cshtml", "Views/Shared/_Navbar.cshtml"),
+        LaranetFile("Views/Shared/_Footer.cshtml", "Views/Shared/_Footer.cshtml"),
+        LaranetFile("Views/Shared/_Brand.cshtml", "Views/Shared/_Brand.cshtml"),
+        LaranetFile(
+            "Views/Shared/Components/UiModels.cs",
+            "Views/Shared/Components/UiModels"),
+        LaranetFile(
+            "Views/Shared/Components/_Alert.cshtml",
+            "Views/Shared/Components/_Alert.cshtml"),
+        LaranetFile(
+            "Views/Shared/Components/_Badge.cshtml",
+            "Views/Shared/Components/_Badge.cshtml"),
+        LaranetFile(
+            "Views/Shared/Components/_Button.cshtml",
+            "Views/Shared/Components/_Button.cshtml"),
+        LaranetFile(
+            "Views/Shared/Components/_EmptyState.cshtml",
+            "Views/Shared/Components/_EmptyState.cshtml"),
+        LaranetFile(
+            "Views/Shared/Components/_Field.cshtml",
+            "Views/Shared/Components/_Field.cshtml"),
+        LaranetFile(
+            "Views/Shared/Components/_ValidationSummary.cshtml",
+            "Views/Shared/Components/_ValidationSummary.cshtml"),
+        LaranetFile("Views/Shared/Components/_Avatar.cshtml", "Views/Shared/Components/_Avatar.cshtml"),
+        LaranetFile("Views/Shared/Components/_Dialog.cshtml", "Views/Shared/Components/_Dialog.cshtml"),
+        LaranetFile("Views/Shared/Components/_Overlay.cshtml", "Views/Shared/Components/_Overlay.cshtml"),
+        LaranetFile("Views/Shared/Components/_Pagination.cshtml", "Views/Shared/Components/_Pagination.cshtml"),
+        LaranetFile("Views/Shared/Components/_Select.cshtml", "Views/Shared/Components/_Select.cshtml"),
+        LaranetFile("Views/Shared/Components/_Skeleton.cshtml", "Views/Shared/Components/_Skeleton.cshtml"),
+        LaranetFile("Views/Shared/Components/_Stat.cshtml", "Views/Shared/Components/_Stat.cshtml"),
+        LaranetFile("Views/Shared/Components/_Table.cshtml", "Views/Shared/Components/_Table.cshtml"),
+        LaranetFile("wwwroot/css/app.css", "wwwroot/css/app.css"),
+        LaranetFile("wwwroot/js/app.js", "wwwroot/js/app.js"),
+        LaranetFile("wwwroot/favicon.svg", "wwwroot/favicon.svg"),
+        LaranetBinaryFile("wwwroot/img/laranet-app-icon.png"),
+    ];
+
+    private static ProjectFileDefinition LaranetBinaryFile(string path)
+    {
+        var bytes = TemplateResources.Binary(path);
+
+        return new ProjectFileDefinition(path, _ => string.Empty, Bytes: bytes);
     }
 
     private static IReadOnlyDictionary<string, string> ComposeTokens(

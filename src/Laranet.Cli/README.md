@@ -293,6 +293,7 @@ other properties that require human judgment.
 | `laranet make:config <name>` | Native options and dependency-injection registration |
 | `laranet make:enum <name>` | A C# enum with `--values`, `--type` and `--flags` |
 | `laranet make:mail <name>` | An editable `IMailable` class (`--fields`, `--view` for Razor HTML views) |
+| `laranet make:component <name>` | A reusable Razor partial in `Views/Shared/Components/` |
 | `laranet install:mail` | Installs optional `Laranet.Mail` with Mailpit defaults idempotently |
 | `laranet make:admin-resource <name>` | Admin resource class with typed metadata |
 | `laranet admin:install` | Installs the admin panel in the application |

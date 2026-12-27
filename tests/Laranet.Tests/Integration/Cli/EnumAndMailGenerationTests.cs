@@ -133,6 +133,25 @@ public class EnumAndMailGenerationTests
         Assert.Contains("cannot be named 'To'", result.Error);
     }
 
+    [Fact]
+    public void MakeComponent_ShouldGenerateSharedPartial()
+    {
+        using var directory = new TemporaryDirectory();
+
+        var result = Run(
+            "make:component", "ConfirmDialog",
+            "--output", directory.Root,
+            "--namespace", "Test.App");
+
+        Assert.Equal(0, result.ExitCode);
+
+        var content = File.ReadAllText(directory.GetPath(
+            "Views", "Shared", "Components", "_ConfirmDialog.cshtml"));
+        Assert.Contains("data-component=\"ConfirmDialog\"", content);
+        Assert.Contains("STUB", content);
+        Assert.DoesNotContain("{{", content);
+    }
+
     private static void CreateLaranetLayout(TemporaryDirectory directory)
     {
         Directory.CreateDirectory(directory.GetPath("Config"));

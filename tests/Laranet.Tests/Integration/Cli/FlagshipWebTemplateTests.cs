@@ -45,10 +45,10 @@ public class FlagshipWebTemplateTests
 
         var welcome = File.ReadAllText(
             Path.Combine(project, "Views", "Home", "Welcome.cshtml"));
-        Assert.Contains("class=\"card\"", welcome);
-        Assert.Contains("class=\"brand\"", welcome);
-        Assert.Contains("class=\"status\"", welcome);
-        Assert.Contains("class=\"nav\"", welcome);
+        Assert.Contains("class=\"hero\"", welcome);
+        Assert.True(File.Exists(Path.Combine(project, "Views", "Shared", "_Brand.cshtml")));
+        Assert.Contains("class=\"status-grid\"", welcome);
+        Assert.Contains("Components/_Button", welcome);
         Assert.DoesNotContain("<style>", welcome);
         Assert.DoesNotContain("tailwind", welcome, StringComparison.OrdinalIgnoreCase);
 
@@ -71,8 +71,8 @@ public class FlagshipWebTemplateTests
         var stylesheet = File.ReadAllText(
             Path.Combine(project, "wwwroot", "css", "app.css"));
         Assert.Contains(".card {", stylesheet);
-        Assert.Contains(".status {", stylesheet);
-        Assert.Contains(".nav {", stylesheet);
+        Assert.Contains(".status-grid {", stylesheet);
+        Assert.Contains(".site-nav-links {", stylesheet);
         Assert.Contains("@media", stylesheet);
         Assert.DoesNotContain("@import \"tailwindcss\"", stylesheet);
 
@@ -127,7 +127,8 @@ public class FlagshipWebTemplateTests
 
         var welcome = File.ReadAllText(
             Path.Combine(project, "Views", "Home", "Welcome.cshtml"));
-        Assert.Contains("Layout = \"_Layout\"", welcome);
+        Assert.Contains("Layout = \"_Layout\"", File.ReadAllText(
+            Path.Combine(project, "Views", "_ViewStart.cshtml")));
         Assert.True(File.Exists(Path.Combine(project, "Views", "Shared", "_Layout.cshtml")));
     }
 

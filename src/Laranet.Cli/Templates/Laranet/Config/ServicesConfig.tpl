@@ -20,6 +20,7 @@ public static class ServicesConfig
         // per request. A singleton would outlive it and hold a disposed context.
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IUserService, UserService>();
+        services.AddScoped<IResetLinkSender, ResetLinkSender>();
         services.AddScoped<AdminSeeder>();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<JwtTokenService>();

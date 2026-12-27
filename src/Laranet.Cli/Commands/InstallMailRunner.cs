@@ -41,13 +41,27 @@ internal static class InstallMailRunner
         var force = parseResult.GetValue(forceOption);
         var dryRun = parseResult.GetValue(dryRunOption);
         var version = LaranetVersion.Current;
+        var hasResetLinkSender = File.Exists(Path.Combine(
+            outputDirectory, "App", "Services", "Interfaces", "IResetLinkSender.cs"));
+        var resetLinkUsings = hasResetLinkSender
+            ? "using Microsoft.Extensions.DependencyInjection.Extensions;\n" +
+              $"using {baseNamespace}.Services;\n" +
+              $"using {baseNamespace}.Services.Interfaces;\n\n"
+            : string.Empty;
+        var resetLinkRegistration = hasResetLinkSender
+            ? "\n            services.Replace(ServiceDescriptor.Scoped<IResetLinkSender, MailResetLinkSender>());\n"
+            : string.Empty;
+        var resetLinkDoc = hasResetLinkSender
+            ? "\n                    Password reset links from `/forgot-password` are delivered " +
+              "through `IMailer` via `MailResetLinkSender`.\n"
+            : string.Empty;
 
         var files = new List<GeneratedFile>
         {
             new(
                 Path.Combine(outputDirectory, "Config", "MailConfig.cs"),
                 $$"""
-                    namespace {{baseNamespace}}.Config;
+                    {{resetLinkUsings}}namespace {{baseNamespace}}.Config;
 
                     /// <summary>
                     /// Registers Laranet.Mail using the <c>Smtp</c> configuration section.
@@ -62,7 +76,7 @@ internal static class InstallMailRunner
                             IConfiguration configuration)
                         {
                             services.AddLaranetMail(configuration);
-
+                    {{resetLinkRegistration}}
                             return services;
                         }
                     }
@@ -76,7 +90,7 @@ internal static class InstallMailRunner
                     `Config/MailConfig.cs`, and Mailpit defaults in `appsettings.json`
                     (`Smtp:Host=localhost`, `Smtp:Port=1025`). The `app` service in
                     `docker-compose.yml` points to `Smtp__Host=mailpit` when Compose is used.
-
+                    {{resetLinkDoc}}
                     ## Next steps
 
                     1. Add `builder.Services.AddMailConfiguration(builder.Configuration);` once in Program.cs.
@@ -96,6 +110,15 @@ internal static class InstallMailRunner
                     SMTP settings are validated only when sending, never at startup.
                     """),
         };
+
+        if (hasResetLinkSender)
+        {
+            files.Add(new GeneratedFile(
+                Path.Combine(outputDirectory, "App", "Services", "MailResetLinkSender.cs"),
+                TemplateRenderer.Render(
+                    TemplateResources.Installer("MailResetLinkSender"),
+                    ("{{Namespace}}", baseNamespace))));
+        }
 
         var result = InstallerSupport.WriteFiles(
             "Mail",

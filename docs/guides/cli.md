@@ -201,6 +201,7 @@ Pages in `Routes/Web.cs`. Requests generate a DTO plus a validator that runs thr
 | `make:repository <name>` | Optional `Repositories/<Name>Repository.cs` scaffold; with `--interface`, also its contract |
 | `make:page <path>` | `Pages/<Path>.cshtml`, with a route derived from the path |
 | `make:view <path>` | `Views/<Path>.cshtml` |
+| `make:component <name>` | `Views/Shared/Components/_<Name>.cshtml` reusable partial |
 | `make:request <name>` | `App/Http/Requests/<Name>Request.cs` and its FluentValidation validator |
 | `make:command <name>` | `Commands/<Name>Command.cs`, optionally a handler |
 | `make:query <name>` | `Queries/<Name>Query.cs`, optionally a handler; with `--list`, the HTTP `App/Http/Queries/<Name>Query.cs` |
@@ -319,6 +320,23 @@ It adds the `Laranet.Mail` package once, generates `Config/MailConfig.cs` and
 honoured. Add `builder.Services.AddMailConfiguration(builder.Configuration);` once in
 `Program.cs` and inject `IMailer` to send `IMailable` messages. View sent messages at
 `http://localhost:8025`.
+
+## Flagship UI and authentication
+
+The `laranet` template includes a branded, plain-CSS UI foundation with reusable
+partials in `Views/Shared/Components/`: buttons, fields, alerts, badges, tables,
+dialogs, overlays, skeletons, avatars, stats, pagination, and empty states. Generate
+another partial with:
+
+```bash
+laranet make:component ConfirmDialog
+```
+
+The template also includes cookie-based web routes for `/login`, `/register`,
+`/forgot-password`, `/reset-password`, `/profile`, and `/users`. The API JWT contract
+under `/api/Auth/*` remains available for API clients. Password reset uses Identity
+tokens and logs the development link by default; `laranet install:mail` delivers it
+through SMTP/Mailpit.
 
 ## Install the experimental Admin panel
 

@@ -30,6 +30,7 @@ internal sealed class TemplateCatalog
         [GeneratorKind.Enum] = "enum.tpl",
         [GeneratorKind.Mail] = "mail.tpl",
         [GeneratorKind.MailView] = "mailview.tpl",
+        [GeneratorKind.Component] = "component.tpl",
     };
 
     private readonly string? directory;

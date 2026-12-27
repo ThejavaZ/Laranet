@@ -40,6 +40,7 @@ public class TemplateResourcesTests
     [InlineData("enum", "{{Name}}")]
     [InlineData("mail", "{{Name}}")]
     [InlineData("mailview", "@model")]
+    [InlineData("component", "{{Name}}")]
     public void Generator_ShouldLoadEmbeddedTemplate(string name, string token)
     {
         var content = TemplateResources.Generator(name);

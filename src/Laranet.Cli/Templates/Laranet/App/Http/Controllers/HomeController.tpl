@@ -12,4 +12,12 @@ public sealed class HomeController : Controller
     {
         return View();
     }
+
+    /// <summary>Shows the branded error page.</summary>
+    public IActionResult Error(int? id)
+    {
+        ViewData["StatusCode"] = id ?? StatusCodes.Status500InternalServerError;
+
+        return View();
+    }
 }

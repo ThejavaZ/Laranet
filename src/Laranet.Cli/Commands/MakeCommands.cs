@@ -67,6 +67,14 @@ internal static partial class MakeCommands
             input,
             nameFactory: RouteNameParser.NormalizePath);
 
+        yield return Create(
+            "make:component",
+            "Generates a reusable Razor partial under Views/Shared/Components.",
+            GeneratorKind.Component,
+            output,
+            error,
+            input);
+
         yield return CreateRequest(output, error, input);
 
         yield return CreateEntity(output, error, input);

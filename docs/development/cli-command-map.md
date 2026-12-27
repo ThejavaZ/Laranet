@@ -24,6 +24,7 @@ flags, and the overlaps that were resolved during the CLI audit.
 | `make:config` | `Configuration/<Name>Options.cs` and registration. | `--section`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `make:enum` | `App/Enums/<Name>.cs` (or `Enums/` in plain projects). | `--values`, `--type`, `--flags`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `make:mail` | `App/Mail/<Name>Mail.cs` (`IMailable`); with `--view`, `Views/Mail/<Name>.cshtml`. | `--fields`, `--view`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
+| `make:component` | `Views/Shared/Components/_<Name>.cshtml` reusable Razor partial. | `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `make:migration <name>` | Adds a migration under `Database/Migrations` (or `Database/Migrations/<Context>`). | `-p`, `--context` |
 | `migrate` | Applies pending migrations. | `-p`, `--context` |
 | `migrate:fresh` | Drops and reapplies migrations. | `-p`, `--context`, `--seed` |

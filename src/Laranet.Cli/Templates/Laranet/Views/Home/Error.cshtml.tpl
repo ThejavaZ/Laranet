@@ -8,37 +8,17 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/app.css" />
     <title>@statusCode — @ViewData["Title"]</title>
-    <style>
-        :root { color-scheme: light; }
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: grid;
-            place-items: center;
-            padding: 2rem;
-            font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-            color: #1f2937;
-            background: #f8fafc;
-        }
-        .card {
-            width: min(32rem, 100%);
-            padding: 2.5rem;
-            border: 1px solid #e2e8f0;
-            border-radius: 1rem;
-            background: #ffffff;
-        }
-        .code { font-size: 3rem; font-weight: 700; color: #0284c7; margin: 0; }
-        h1 { font-size: 1.25rem; margin: 0.5rem 0 1rem; }
-        a { color: #0284c7; }
-    </style>
 </head>
-<body>
-    <main class="card">
-        <p class="code">@statusCode</p>
-        <h1>@ViewData["Title"]</h1>
+<body class="auth-shell">
+    <main class="auth-card">
+        @await Html.PartialAsync("_Brand")
+        <p class="subtitle" style="margin-top: 1.25rem;">Something went wrong</p>
+        <h1>@statusCode — @ViewData["Title"]</h1>
         <p>The request could not be completed. Check the address and try again.</p>
-        <a href="/">Back to the welcome page</a>
+        @await Html.PartialAsync("Components/_Button", new UiButton("Back to home", "/", "secondary"))
     </main>
 </body>
 </html>

@@ -30,4 +30,5 @@ internal enum GeneratorKind
     Enum,
     Mail,
     MailView,
+    Component,
 }

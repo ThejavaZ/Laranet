@@ -100,16 +100,16 @@ internal sealed class ProjectPlanner : IGenerator
                     database)),
         };
 
-        foreach (var (relativePath, content) in ProjectTemplates.SingleProjectContents(
+        foreach (var (relativePath, content, bytes) in ProjectTemplates.SingleProjectContents(
             template,
             projectName,
             rootNamespace,
             database,
             includeDockerCompose))
         {
-            files.Add(new GeneratedFile(
-                Path.Combine(sourceDirectory, relativePath),
-                content));
+            files.Add(bytes is not null
+                ? GeneratedFile.Binary(Path.Combine(sourceDirectory, relativePath), bytes)
+                : new GeneratedFile(Path.Combine(sourceDirectory, relativePath), content));
         }
 
         if (!definition.OwnsProjectShell)

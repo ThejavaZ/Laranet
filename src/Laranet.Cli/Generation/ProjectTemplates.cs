@@ -117,6 +117,28 @@ internal static class ProjectTemplates
 
         """;
 
+    internal const string MvcWelcomeView = """
+        @{
+            ViewData["Title"] = "Welcome";
+        }
+
+        <h1>Welcome to {{ProjectName}}</h1>
+        <p>Your MVC application is running.</p>
+
+        """;
+
+    internal const string MvcErrorView = """
+        @{
+            ViewData["Title"] = "Error";
+            var statusCode = ViewData["StatusCode"] as int? ?? 500;
+        }
+
+        <h1>@statusCode — @ViewData["Title"]</h1>
+        <p>The request could not be completed. Check the address and try again.</p>
+        <a href="/">Back to home</a>
+
+        """;
+
     internal const string ModularProgram = """
         using {{FeaturesNamespace}};
 
@@ -485,7 +507,7 @@ internal static class ProjectTemplates
     /// <param name="database">The database provider used by the generated project.</param>
     /// <param name="includeDockerCompose">Whether to include Docker Compose files.</param>
     /// <returns>The relative paths and contents.</returns>
-    public static IReadOnlyList<(string Path, string Content)> SingleProjectContents(
+    public static IReadOnlyList<(string Path, string Content, byte[]? Bytes)> SingleProjectContents(
         ProjectTemplate template,
         string projectName,
         string rootNamespace,
@@ -502,7 +524,7 @@ internal static class ProjectTemplates
         [
             .. ProjectTemplateCatalog.Resolve(template).Files
                 .Where(file => file.Include is null || file.Include(values))
-                .Select(file => (file.Path, file.Content(values))),
+                .Select(file => (file.Path, file.Content(values), file.Bytes)),
         ];
     }
 

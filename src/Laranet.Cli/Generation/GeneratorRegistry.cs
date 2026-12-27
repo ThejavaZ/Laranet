@@ -33,6 +33,7 @@ internal static class GeneratorRegistry
             [GeneratorKind.Enum] = new EnumGenerator(),
             [GeneratorKind.Mail] = new MailGenerator(),
             [GeneratorKind.MailView] = new MailGenerator(),
+            [GeneratorKind.Component] = new ComponentGenerator(),
         };
 
     /// <summary>
