@@ -65,9 +65,9 @@ Chosen option: **a new optional `Laranet.Mail` package**, an ADR amendment to
   `Laranet.Data`, `Laranet.AspNetCore`, or EF Core.
 - Public API (all with XML documentation):
   - `IMailable`: `Subject`, `To` (or recipient collection), `TextBody`, optional
-    `HtmlBody`, optional attachments (v2).
+    `HtmlBody`, plus optional `ViewName` and `ViewModel` for Razor views.
   - `IMailer`: `Task SendAsync(IMailable mailable, CancellationToken cancellationToken = default)`
-    plus typed convenience overloads native to C#.
+
   - `MailOptions` (`Host`, `Port`, `From`, `UseSsl`, optional `Username`/`Password`),
     bound from the `Smtp` configuration section.
   - `AddLaranetMail(this IServiceCollection, IConfiguration?, Action<MailOptions>?)`
@@ -163,7 +163,7 @@ testable.
 - One more optional package to version, pack, document, and validate, plus a new
   runtime dependency (`MailKit`) scoped to that package only.
 - Razor view rendering outside an HTTP request (v2) requires a minimal `HttpContext`
-  and has documented limitations (e.g. no request-scoped services in mail views).
+  and creates a fresh DI scope per render; there is no real HTTP request.
 - `docs/architecture/ecosystem.md`'s "Out of scope" entry for `Laranet.Mail` is
   narrowed to mail only; authentication/Authorization remain out of scope.
 
@@ -174,8 +174,8 @@ testable.
    and shared `InstallerSupport` refactor.
 2. **Phase 2 (IMPLEMENTED):** `install:mail` (packages, `MailConfig.cs`,
    `appsettings.json` and `docker-compose.yml` patches, `docs/MAIL.md`).
-3. **Phase 3 (PENDING):** `--view` support (Razor `Views/Mail/*.cshtml` rendering via
-   native `IRazorViewEngine`), docs, tests, and full verification.
+3. **Phase 3 (IMPLEMENTED):** `--view` support (Razor `Views/Mail/*.cshtml` rendering via
+   native `IRazorViewEngine` and `IMailViewRenderer`), docs, tests, and full verification.
 
 ## Confirmation
 

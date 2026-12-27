@@ -81,13 +81,15 @@ internal static class InstallMailRunner
 
                     1. Add `builder.Services.AddMailConfiguration(builder.Configuration);` once in Program.cs.
                     2. Generate a mailable: `laranet make:mail Welcome --fields "Name:string,Link:string"`.
-                    3. Inject `IMailer` and send:
+                    3. Inject `IMailer` and send (add `--view` to generate a Razor HTML template):
 
                        ```csharp
                        await mailer.SendAsync(new WelcomeMail("user@example.com", "Javier", "/welcome"), ct);
                        ```
 
                     ## View sent messages
+
+                    The flagship template already registers MVC/Razor views for `make:mail --view`.
 
                     Start the development stack with `docker compose --profile full up --build`
                     and open the Mailpit UI at http://localhost:8025.

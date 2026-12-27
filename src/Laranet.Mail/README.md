@@ -53,6 +53,15 @@ public sealed class WelcomeController(IMailer mailer) : ControllerBase
 
 Generated messages provide `TextBody` and an optional `HtmlBody` (multipart/alternative).
 
+## Razor views
+
+`laranet make:mail Welcome --fields "Name:string,Link:string" --view` also generates
+`Views/Mail/Welcome.cshtml` and wires `ViewName => "Welcome"` on the mailable. The
+HTML body is rendered with native ASP.NET Core Razor (`IRazorViewEngine`) through
+`IMailViewRenderer` when the message is sent; `AddControllersWithViews()` or
+`AddRazorPages()` must be registered in `Program.cs` (already present in the flagship
+template). Rendering creates a fresh DI scope and does not rely on an HTTP request.
+
 ## Requirements
 
 - .NET 10

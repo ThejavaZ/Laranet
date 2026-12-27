@@ -291,6 +291,9 @@ other properties that require human judgment.
 | `laranet migrate:fresh` | Drops the database and reapplies every migration (`--context` for multiple contexts) |
 | `laranet migrate:fresh --seed` | Recreates the database and seeds the administrator |
 | `laranet make:config <name>` | Native options and dependency-injection registration |
+| `laranet make:enum <name>` | A C# enum with `--values`, `--type` and `--flags` |
+| `laranet make:mail <name>` | An editable `IMailable` class (`--fields`, `--view` for Razor HTML views) |
+| `laranet install:mail` | Installs optional `Laranet.Mail` with Mailpit defaults idempotently |
 | `laranet make:admin-resource <name>` | Admin resource class with typed metadata |
 | `laranet admin:install` | Installs the admin panel in the application |
 | `laranet admin:resource <name>` | Generates an admin resource with auto-detection |

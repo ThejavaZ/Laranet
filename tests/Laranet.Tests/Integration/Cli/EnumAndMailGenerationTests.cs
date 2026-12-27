@@ -93,6 +93,32 @@ public class EnumAndMailGenerationTests
     }
 
     [Fact]
+    public void MakeMail_ShouldGenerateRazorViewWhenRequested()
+    {
+        using var directory = new TemporaryDirectory();
+        CreateLaranetLayout(directory);
+
+        var result = Run(
+            "make:mail", "Welcome",
+            "--fields", "Name:string,Link:string",
+            "--view",
+            "--output", directory.Root,
+            "--namespace", "Test.App");
+
+        Assert.Equal(0, result.ExitCode);
+
+        var mailable = File.ReadAllText(directory.GetPath("App", "Mail", "WelcomeMail.cs"));
+        Assert.Contains("public string? ViewName => \"Welcome\";", mailable);
+        Assert.Contains("public string? HtmlBody => null;", mailable);
+
+        var view = File.ReadAllText(directory.GetPath("Views", "Mail", "Welcome.cshtml"));
+        Assert.Contains("@model Test.App.App.Mail.WelcomeMail", view);
+        Assert.Contains("<strong>Name:</strong> @Model.Name", view);
+        Assert.Contains("<strong>Link:</strong> @Model.Link", view);
+        Assert.DoesNotContain("{{", view);
+    }
+
+    [Fact]
     public void MakeMail_ShouldRejectFieldNamedTo()
     {
         using var directory = new TemporaryDirectory();

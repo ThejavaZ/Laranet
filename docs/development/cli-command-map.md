@@ -22,11 +22,14 @@ flags, and the overlaps that were resolved during the CLI audit.
 | `make:handler` | `Handlers/<Name>Handler.cs`. | `--profile`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `make:dbcontext` | `DbContexts/`, `Configurations/<Context>/`, `Factories/`, and an additive `Config/<Context>DatabaseConfig.cs`; adds the EF provider package when missing. | `--provider`, `--entities`, `--connection`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `make:config` | `Configuration/<Name>Options.cs` and registration. | `--section`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
+| `make:enum` | `App/Enums/<Name>.cs` (or `Enums/` in plain projects). | `--values`, `--type`, `--flags`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
+| `make:mail` | `App/Mail/<Name>Mail.cs` (`IMailable`); with `--view`, `Views/Mail/<Name>.cshtml`. | `--fields`, `--view`, `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `make:migration <name>` | Adds a migration under `Database/Migrations` (or `Database/Migrations/<Context>`). | `-p`, `--context` |
 | `migrate` | Applies pending migrations. | `-p`, `--context` |
 | `migrate:fresh` | Drops and reapplies migrations. | `-p`, `--context`, `--seed` |
 | `install:permission` | Adds `Laranet.Permission`, patches the Identity DbContext, and generates config/docs idempotently. | `-o`, `-n`, `-f`, `--dry-run`, `--migration`, `--endpoints` |
 | `install:admin` | Adds the Admin packages and generates the optional Admin integration idempotently. | `-o`, `-n`, `-f`, `--dry-run`, `--auth`, `--migration` |
+| `install:mail` | Adds `Laranet.Mail`, `Config/MailConfig.cs`, Mailpit `Smtp` settings, and `Smtp__Host=mailpit` in Compose. | `-o`, `-n`, `-f`, `--dry-run` |
 | `doctor` | No files. Diagnostics only. | `--path`, `--json`, `--strict`, `--check-pagination`, `--check-controller-dbcontext`, `--check-dto-entities` |
 | `route:list` | No files. Lists discovered routes in the target application. | `--path`, `--json` |
 | `admin:install` | `Admin/README.md` installation guide. | `-o`, `-n`, `-f`, `--dry-run` |

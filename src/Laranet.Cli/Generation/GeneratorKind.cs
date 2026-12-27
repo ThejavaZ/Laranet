@@ -29,4 +29,5 @@ internal enum GeneratorKind
     EntityDbSet,
     Enum,
     Mail,
+    MailView,
 }

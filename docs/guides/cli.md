@@ -210,6 +210,8 @@ Pages in `Routes/Web.cs`. Requests generate a DTO plus a validator that runs thr
 | `migrate:fresh` | Drops the database and reapplies every migration (`--context` for multiple contexts) |
 | `migrate:fresh --seed` | Recreates the database and seeds the administrator |
 | `make:config <name>` | Options class and native registration extension |
+| `make:enum <name>` | C# enum with `--values`, `--type` and `--flags` |
+| `make:mail <name>` | Editable `IMailable` class (`--fields`); `--view` adds a Razor HTML view |
 | `make:admin-resource <name>` | Admin resource class with typed metadata |
 | `admin:install` | Installs the admin panel in the application |
 | `admin:resource <name>` | Generates an admin resource with auto-detection |
@@ -307,7 +309,7 @@ are already part of the flagship template.
 
 ```bash
 laranet install:mail [--output <dir>] [--dry-run] [--force]
-laranet make:mail Welcome --fields "Name:string,Link:string"
+laranet make:mail Welcome --fields "Name:string,Link:string" --view
 ```
 
 It adds the `Laranet.Mail` package once, generates `Config/MailConfig.cs` and

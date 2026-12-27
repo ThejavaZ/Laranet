@@ -19,7 +19,8 @@ internal sealed record GenerationSettings(
     string? ConnectionName = null,
     IReadOnlyList<string>? EnumValues = null,
     string? EnumUnderlyingType = null,
-    bool EnumFlags = false);
+    bool EnumFlags = false,
+    bool MailWithView = false);
 
 /// <summary>
 /// Settings used when generating a new project.

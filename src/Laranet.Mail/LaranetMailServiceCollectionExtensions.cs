@@ -40,6 +40,7 @@ public static class LaranetMailServiceCollectionExtensions
             services.AddOptions<MailOptions>();
         }
 
+        services.TryAddSingleton<IMailViewRenderer, RazorMailViewRenderer>();
         services.TryAddSingleton<IMailer, SmtpMailer>();
 
         return services;

@@ -80,6 +80,90 @@ public class SmtpMailerTests
         Assert.Equal("app@test.local", options.From);
     }
 
+    [Fact]
+    public async Task SendAsync_ShouldRenderHtmlFromViewName()
+    {
+        await using var server = new SmtpStubServer();
+        var options = Options.Create(new MailOptions
+        {
+            Host = "127.0.0.1",
+            Port = server.Port,
+            From = "no-reply@test.local",
+        });
+        var renderer = new StubRenderer("<p>From Razor view</p>");
+        var mailer = new SmtpMailer(options, renderer);
+
+        await mailer.SendAsync(new ViewMail("user@example.com"));
+
+        var message = await server.WaitForMessageAsync();
+
+        Assert.Equal("Welcome", renderer.LastViewName);
+        Assert.Contains("<p>From Razor view</p>", message, StringComparison.Ordinal);
+        Assert.Contains("multipart/alternative", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SendAsync_ShouldThrow_WhenViewNameHasNoRenderer()
+    {
+        var mailer = new SmtpMailer(Options.Create(new MailOptions { Host = "127.0.0.1" }));
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => mailer.SendAsync(new ViewMail("user@example.com")));
+
+        Assert.Contains("requires IMailViewRenderer", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AddLaranetMail_ShouldResolveViewRendererEvenWhenMvcIsRegisteredAfterwards()
+    {
+        var services = new ServiceCollection();
+        services.AddLaranetMail();
+        services.AddControllersWithViews();
+
+        using var provider = services.BuildServiceProvider();
+
+        Assert.IsType<RazorMailViewRenderer>(provider.GetRequiredService<IMailViewRenderer>());
+    }
+
+    [Fact]
+    public async Task AddLaranetMail_ShouldFailOnlyWhenRenderingAViewWithoutMvc()
+    {
+        var services = new ServiceCollection();
+        services.AddLaranetMail();
+
+        using var provider = services.BuildServiceProvider();
+
+        Assert.IsType<SmtpMailer>(provider.GetRequiredService<IMailer>());
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => provider.GetRequiredService<IMailViewRenderer>().RenderAsync("Welcome"));
+
+        Assert.Contains("AddControllersWithViews()", exception.Message, StringComparison.Ordinal);
+    }
+
+    private sealed class ViewMail(string to) : IMailable
+    {
+        public string To => to;
+        public string Subject => "Welcome";
+        public string TextBody => "Plain text";
+        public string? HtmlBody => null;
+        public string? ViewName => "Welcome";
+    }
+
+    private sealed class StubRenderer(string html) : IMailViewRenderer
+    {
+        public string? LastViewName { get; private set; }
+
+        public Task<string> RenderAsync(
+            string viewName,
+            object? model = null,
+            CancellationToken cancellationToken = default)
+        {
+            LastViewName = viewName;
+            return Task.FromResult(html);
+        }
+    }
+
     private sealed record WelcomeMail(string To, string Name, string Link) : IMailable
     {
         public string Subject => "Welcome";

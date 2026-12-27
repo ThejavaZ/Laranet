@@ -17,4 +17,15 @@ public interface IMailable
 
     /// <summary>An optional HTML body; when present, a multipart/alternative message is sent.</summary>
     string? HtmlBody { get; }
+
+    /// <summary>
+    /// Optional name of a Razor view under <c>Views/Mail/</c>. When set,
+    /// <see cref="IMailer"/> renders it to produce the HTML body.
+    /// </summary>
+    string? ViewName => null;
+
+    /// <summary>
+    /// Optional model passed to the Razor view. Defaults to the mailable itself.
+    /// </summary>
+    object? ViewModel => null;
 }

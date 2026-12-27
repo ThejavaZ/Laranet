@@ -320,12 +320,18 @@ internal static partial class MakeCommands
                 "Defaults to no extra fields beyond the recipient.",
         };
 
+        var view = new Option<bool>("--view")
+        {
+            Description = "Also generates a Razor HTML view under Views/Mail/.",
+        };
+
         var command = CommandSymbols.CreateGeneratorCommand(
             "make:mail",
             "Generates an editable IMailable class for Laranet.Mail.",
             arguments);
 
         command.Options.Add(fields);
+        command.Options.Add(view);
 
         command.SetAction(parseResult => GeneratorRunner.Run(
             GeneratorKind.Mail,
@@ -335,7 +341,8 @@ internal static partial class MakeCommands
             output,
             error,
             parse => new GenerationSettings(
-                Fields: CrudFieldParser.Parse(parse.GetValue(fields)))));
+                Fields: CrudFieldParser.Parse(parse.GetValue(fields)),
+                MailWithView: parse.GetValue(view))));
 
         return command;
     }

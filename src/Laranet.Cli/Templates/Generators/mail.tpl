@@ -12,4 +12,5 @@ public sealed record {{Name}}(string To{{Parameters}}) : IMailable
     public string TextBody => {{TextBody}};
 
     public string? HtmlBody => {{HtmlBody}};
+{{ViewName}}
 }
