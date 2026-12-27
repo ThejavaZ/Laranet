@@ -520,6 +520,7 @@ internal static class ProjectTemplateCatalog
         LaranetFile("Views/Shared/_Topbar.cshtml", "Views/Shared/_Topbar.cshtml"),
         LaranetFile("Views/Shared/_Sidebar.cshtml", "Views/Shared/_Sidebar.cshtml"),
         LaranetFile("Views/Shared/_Footer.cshtml", "Views/Shared/_Footer.cshtml"),
+        LaranetFile("Views/Shared/_Toasts.cshtml", "Views/Shared/_Toasts.cshtml"),
         LaranetFile("Views/Shared/_Brand.cshtml", "Views/Shared/_Brand.cshtml"),
         LaranetFile(
             "Views/Shared/Components/UiModels.cs",

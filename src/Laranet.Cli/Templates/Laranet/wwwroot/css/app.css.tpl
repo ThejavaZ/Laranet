@@ -883,6 +883,167 @@ a:hover {
     color: var(--warning-ink);
 }
 
+
+/* Toolbar, row menus, toasts, permission matrix --------------------------- */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.toolbar h1 {
+    font-size: 1.4rem;
+}
+
+.toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.toolbar-actions .form-input {
+    width: min(16rem, 100%);
+}
+
+.row-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.row-menu > summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    list-style: none;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.row-menu > summary::-webkit-details-marker {
+    display: none;
+}
+
+.row-menu-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.35rem);
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    min-width: 10.5rem;
+    padding: 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.row-menu-panel a,
+.row-menu-panel button {
+    display: block;
+    width: 100%;
+    padding: 0.45rem 0.6rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.85rem;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.row-menu-panel a:hover,
+.row-menu-panel button:hover {
+    background: var(--accent-soft);
+    color: var(--laranet-coral);
+}
+
+.toast-stack {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: min(24rem, calc(100vw - 2rem));
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    border-radius: 0.6rem;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    font-size: 0.875rem;
+    animation: toast-in 0.18s ease-out;
+}
+
+.toast-success {
+    border-left-color: var(--success-ink);
+    color: var(--success-ink);
+}
+
+.toast-error {
+    border-left-color: var(--laranet-coral);
+    color: var(--danger-ink);
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+}
+
+.matrix-group {
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    background: var(--surface);
+}
+
+.matrix-group + .matrix-group {
+    margin-top: 0.75rem;
+}
+
+.matrix-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
+}
+
+.matrix-group-header h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+}
+
+.matrix-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.45rem 1rem;
+}
+
 /* Responsive ------------------------------------------------------------ */
 @media (max-width: 760px) {
     .site-navbar {

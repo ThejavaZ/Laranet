@@ -59,6 +59,8 @@ public class FlagshipWebTemplateTests
         Assert.Contains("_Topbar", layout);
         Assert.Contains("_Sidebar", layout);
         Assert.Contains("_Footer", layout);
+        Assert.True(File.Exists(
+            Path.Combine(project, "Views", "Shared", "_Toasts.cshtml")));
         Assert.Contains("Dashboard", File.ReadAllText(
             Path.Combine(project, "Views", "Shared", "_Sidebar.cshtml")));
 

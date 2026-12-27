@@ -16,10 +16,27 @@ public sealed class RolesController(
     IRoleService roles,
     IPermissionCatalogService catalog) : Controller
 {
-    /// <summary>Lists roles with create and delete actions.</summary>
+    /// <summary>Lists roles, optionally filtered by name.</summary>
     [HttpGet("/roles")]
-    public async Task<IActionResult> Index(CancellationToken cancellationToken) =>
-        View(await roles.ListAsync(cancellationToken));
+    public async Task<IActionResult> Index(string? search, CancellationToken cancellationToken)
+    {
+        var term = search?.Trim();
+        var items = await roles.ListAsync(cancellationToken);
+
+        if (!string.IsNullOrEmpty(term))
+        {
+            items = items
+                .Where(role => (role.Name ?? string.Empty)
+                    .Contains(term, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        return View(new RolesModel
+        {
+            Items = items,
+            Search = term ?? string.Empty,
+        });
+    }
 
     /// <summary>Shows one role and its permission assignments.</summary>
     [HttpGet("/roles/{id}")]
@@ -61,6 +78,51 @@ public sealed class RolesController(
         {
             TempData["Error"] = exception.Message;
         }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Shows the rename form for one role.</summary>
+    [HttpGet("/roles/{id}/edit")]
+    public async Task<IActionResult> Edit(string id, CancellationToken cancellationToken)
+    {
+        var role = await roles.GetByIdAsync(id, cancellationToken);
+
+        if (role is null)
+        {
+            return NotFound();
+        }
+
+        ViewData["RoleId"] = id;
+
+        return View(new RoleForm { Name = role.Name ?? string.Empty });
+    }
+
+    /// <summary>Renames a role.</summary>
+    [HttpPost("/roles/{id}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Update(
+        string id,
+        RoleForm form,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            ViewData["RoleId"] = id;
+
+            return View("Edit", form);
+        }
+
+        var updated = await roles.UpdateAsync(id, form.Name, cancellationToken);
+
+        if (updated is null)
+        {
+            TempData["Error"] = "The role no longer exists.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        TempData["Status"] = $"Role '{updated.Name}' updated.";
 
         return RedirectToAction(nameof(Index));
     }
@@ -127,6 +189,14 @@ public sealed class RolesController(
         [Required]
         [MaxLength(100)]
         public string Name { get; init; } = string.Empty;
+    }
+
+    /// <summary>List model for the roles screen.</summary>
+    public sealed record RolesModel
+    {
+        public required IReadOnlyList<IdentityRole> Items { get; init; }
+
+        public string Search { get; init; } = string.Empty;
     }
 
     /// <summary>Role plus its permission assignments for the management screen.</summary>

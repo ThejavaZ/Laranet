@@ -1,6 +1,6 @@
 @model PermissionsController.PermissionForm
 @{
-    var id = (int)ViewData["Id"]!;
+    var id = (int)ViewData["PermissionId"]!;
     ViewData["Title"] = $"Edit {Model.Name}";
     ViewData["ActiveNav"] = "permissions";
 }

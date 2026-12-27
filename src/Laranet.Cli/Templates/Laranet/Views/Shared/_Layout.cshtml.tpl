@@ -20,6 +20,7 @@
             <main class="app-main">
                 @RenderBody()
             </main>
+            @await Html.PartialAsync("_Toasts")
             @await Html.PartialAsync("_Footer")
         </div>
     </div>

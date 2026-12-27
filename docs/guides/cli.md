@@ -312,8 +312,12 @@ laranet install:permission --endpoints [--migration] [--dry-run] [--force]
 ```
 
 - API (JWT): `/api/role`, `/api/permission`, plus role-permission assignment routes.
-- Web (Identity cookie): `/roles`, `/roles/{id}` (assign permissions), `/permissions`,
-  `/permissions/{id}/edit`.
+- Web (Identity cookie): full CRUD for `/users` (create with password, edit, delete),
+  `/roles` (create, rename, delete, assign permissions) and `/permissions` (create,
+  edit, delete), with search, toolbar, `⋯` row menus, delete confirmation dialogs,
+  and auto-dismissing toasts.
+- The permission matrix on `/roles/{id}` groups permissions by their `resource.*`
+  prefix with a filter, select-all per group, and a single save.
 - Layers: controllers, `Services/RoleService` and `PermissionCatalogService`,
   `App/Http/Repository/PermissionRepository`, `Contracts/*Resource`,
   `Requests/Store*Request` + `Update*Request`, and FluentValidation validators.

@@ -179,6 +179,7 @@ internal static class InstallPermissionRunner
         ("PermissionController", "App/Http/Controllers/PermissionController.cs"),
         ("RolesControllerWeb", "App/Http/Controllers/RolesController.cs"),
         ("PermissionsControllerWeb", "App/Http/Controllers/PermissionsController.cs"),
+        ("UsersControllerWeb", "App/Http/Controllers/UsersController.cs"),
         ("IRoleService", "App/Services/Interfaces/IRoleService.cs"),
         ("RoleService", "App/Services/RoleService.cs"),
         ("IPermissionCatalogService", "App/Services/Interfaces/IPermissionCatalogService.cs"),
@@ -196,9 +197,13 @@ internal static class InstallPermissionRunner
         ("StorePermissionRequestValidator", "App/Http/Validations/StorePermissionRequestValidator.cs"),
         ("UpdatePermissionRequestValidator", "App/Http/Validations/UpdatePermissionRequestValidator.cs"),
         ("RolesIndexView", "Views/Roles/Index.cshtml"),
+        ("RolesEditView", "Views/Roles/Edit.cshtml"),
         ("RolesPermissionsView", "Views/Roles/Permissions.cshtml"),
         ("PermissionsIndexView", "Views/Permissions/Index.cshtml"),
         ("PermissionsEditView", "Views/Permissions/Edit.cshtml"),
+        ("UsersIndexView", "Views/Users/Index.cshtml"),
+        ("UsersCreateView", "Views/Users/Create.cshtml"),
+        ("UsersEditView", "Views/Users/Edit.cshtml"),
     ];
 
     /// <summary>

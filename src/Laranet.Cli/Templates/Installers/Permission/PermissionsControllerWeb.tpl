@@ -13,10 +13,49 @@ namespace {{Namespace}}.App.Http.Controllers;
 [Authorize(AuthenticationSchemes = "Identity.Application")]
 public sealed class PermissionsController(IPermissionCatalogService catalog) : Controller
 {
-    /// <summary>Lists the permission catalog with create, edit, and delete actions.</summary>
+    /// <summary>Lists permissions, optionally filtered by name or description.</summary>
     [HttpGet("/permissions")]
-    public async Task<IActionResult> Index(CancellationToken cancellationToken) =>
-        View(await catalog.ListAsync(cancellationToken));
+    public async Task<IActionResult> Index(string? search, CancellationToken cancellationToken)
+    {
+        var term = search?.Trim();
+        var items = await catalog.ListAsync(cancellationToken);
+
+        if (!string.IsNullOrEmpty(term))
+        {
+            items = items
+                .Where(permission =>
+                    permission.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    (permission.Description ?? string.Empty)
+                        .Contains(term, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        return View(new PermissionsModel
+        {
+            Items = items,
+            Search = term ?? string.Empty,
+        });
+    }
+
+    /// <summary>Shows the edit form for one permission.</summary>
+    [HttpGet("/permissions/{id}/edit")]
+    public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
+    {
+        var permission = await catalog.GetByIdAsync(id, cancellationToken);
+
+        if (permission is null)
+        {
+            return NotFound();
+        }
+
+        ViewData["PermissionId"] = id;
+
+        return View(new PermissionForm
+        {
+            Name = permission.Name,
+            Description = permission.Description,
+        });
+    }
 
     /// <summary>Creates a permission from the form.</summary>
     [HttpPost("/permissions")]
@@ -43,26 +82,6 @@ public sealed class PermissionsController(IPermissionCatalogService catalog) : C
         return RedirectToAction(nameof(Index));
     }
 
-    /// <summary>Shows the edit form for one permission.</summary>
-    [HttpGet("/permissions/{id}/edit")]
-    public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
-    {
-        var permission = await catalog.GetByIdAsync(id, cancellationToken);
-
-        if (permission is null)
-        {
-            return NotFound();
-        }
-
-        ViewData["Id"] = id;
-
-        return View(new PermissionForm
-        {
-            Name = permission.Name,
-            Description = permission.Description,
-        });
-    }
-
     /// <summary>Updates a permission from the edit form.</summary>
     [HttpPost("/permissions/{id}")]
     [ValidateAntiForgeryToken]
@@ -73,9 +92,9 @@ public sealed class PermissionsController(IPermissionCatalogService catalog) : C
     {
         if (!ModelState.IsValid)
         {
-            TempData["Error"] = FirstModelError();
+            ViewData["PermissionId"] = id;
 
-            return RedirectToAction(nameof(Index));
+            return View("Edit", form);
         }
 
         var updated = await catalog.UpdateAsync(id, form.Name, form.Description, cancellationToken);
@@ -124,5 +143,13 @@ public sealed class PermissionsController(IPermissionCatalogService catalog) : C
 
         [MaxLength(500)]
         public string? Description { get; init; }
+    }
+
+    /// <summary>List model for the permissions screen.</summary>
+    public sealed record PermissionsModel
+    {
+        public required IReadOnlyList<Permission> Items { get; init; }
+
+        public string Search { get; init; } = string.Empty;
     }
 }

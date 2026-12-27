@@ -16,6 +16,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const sidebar = document.getElementById('sidebar');
 
+    document.querySelectorAll('[data-toast]').forEach((toast) => {
+        setTimeout(() => toast.remove(), 4500);
+    });
+
+    const permissionSearch = document.querySelector('[data-permission-search]');
+
+    if (permissionSearch) {
+        permissionSearch.addEventListener('input', () => {
+            const term = permissionSearch.value.trim().toLowerCase();
+
+            document.querySelectorAll('[data-permission]').forEach((item) => {
+                item.hidden = term !== '' && !item.textContent.toLowerCase().includes(term);
+            });
+
+            document.querySelectorAll('[data-matrix-group]').forEach((group) => {
+                const visible = [...group.querySelectorAll('[data-permission]')]
+                    .some((item) => !item.hidden);
+                group.hidden = !visible;
+            });
+        });
+    }
+
+    document.querySelectorAll('[data-check-all]').forEach((toggle) => {
+        toggle.addEventListener('change', () => {
+            const group = toggle.closest('[data-matrix-group]');
+
+            group?.querySelectorAll('[data-permission]').forEach((item) => {
+                const checkbox = item.querySelector('input[type="checkbox"]');
+                if (checkbox) checkbox.checked = toggle.checked;
+            });
+        });
+    });
+
     document.querySelectorAll('[data-sidebar-toggle]').forEach((button) => {
         button.addEventListener('click', () => {
             const open = sidebar?.classList.toggle('is-open') ?? false;

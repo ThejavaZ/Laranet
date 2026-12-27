@@ -201,8 +201,29 @@ public class InstallPermissionTests
         Assert.Contains("AddScoped<IRoleService, RoleService>()", config);
 
         Assert.True(File.Exists(directory.GetPath("Views", "Roles", "Index.cshtml")));
+        Assert.True(File.Exists(directory.GetPath("Views", "Roles", "Edit.cshtml")));
         Assert.True(File.Exists(directory.GetPath("Views", "Roles", "Permissions.cshtml")));
         Assert.True(File.Exists(directory.GetPath("Views", "Permissions", "Edit.cshtml")));
+
+        // Users joins the same CRUD pattern when permissions are installed.
+        var usersController = File.ReadAllText(
+            directory.GetPath("App", "Http", "Controllers", "UsersController.cs"));
+        Assert.Contains("[HttpGet(\"/users/create\")]", usersController);
+        Assert.Contains("[HttpPost(\"/users/{id}/delete\")]", usersController);
+        Assert.Contains("userManager.CreateAsync", usersController);
+
+        Assert.True(File.Exists(directory.GetPath("Views", "Users", "Create.cshtml")));
+        Assert.True(File.Exists(directory.GetPath("Views", "Users", "Edit.cshtml")));
+
+        var usersIndex = File.ReadAllText(directory.GetPath("Views", "Users", "Index.cshtml"));
+        Assert.Contains("data-dialog-open", usersIndex);
+        Assert.Contains("row-menu", usersIndex);
+
+        var matrix = File.ReadAllText(directory.GetPath("Views", "Roles", "Permissions.cshtml"));
+        Assert.Contains("data-matrix-group", matrix);
+        Assert.Contains("data-permission-search", matrix);
+        Assert.Contains("data-check-all", matrix);
+
 
         var docs = File.ReadAllText(directory.GetPath("docs", "PERMISSION.md"));
         Assert.Contains("Editable CRUD stack", docs);

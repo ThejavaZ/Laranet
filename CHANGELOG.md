@@ -32,6 +32,13 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - `_Navbar` was replaced by `_Sidebar`; the generated shell uses `.app-shell`,
   `.sidebar`, and `.topbar` instead of the previous single-row navigation.
 
+- `install:permission --endpoints` now also generates a web CRUD for **Users**
+  (create with a password via `UserManager`, edit, delete, self-delete guard) and
+  upgrades Roles/Permissions screens to the same pattern: toolbar with search and a
+  primary action, create dialogs, `⋯` row menus, delete confirmation dialogs, edit
+  screens, and auto-dismissing toasts from `TempData`.
+- The role permission matrix groups permissions by `resource.*` prefix with a client
+  filter, select-all per group, and one save button.
 - Development-only branding: the topbar banner, the footer note, and the Welcome
   "Get started" card now render only when `IWebHostEnvironment.IsDevelopment()` is
   true, so end users see a clean shell in production.
