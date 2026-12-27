@@ -167,6 +167,9 @@ internal static class ProjectTemplateCatalog
                     LaranetFile(
                         "App/Middleware/ErrorHandlingMiddleware.cs",
                         "App/Middleware/ErrorHandlingMiddleware"),
+                    LaranetFile(
+                        "App/Middleware/ErrorPageRenderer.cs",
+                        "App/Middleware/ErrorPageRenderer"),
                     LaranetFile("App/Models/User.cs", "App/Models/User"),
                     LaranetFile(
                         "App/Http/Controllers/HomeController.cs",

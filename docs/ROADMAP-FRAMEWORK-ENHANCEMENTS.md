@@ -85,9 +85,11 @@ rejects assembly scanning by default for modules.
   `FluentValidationEndpointFilter` returns `Results.ValidationProblem(...)` (400).
 - `src/Laranet.Cli/Templates/Laranet/App/Middleware/ErrorHandlingMiddleware.tpl` —
   catches exceptions, maps `ArgumentException`/`InvalidOperationException`/
-  `KeyNotFoundException` → 400, others → 500, writes RFC 7807-style
-  `application/problem+json` with `type`, `title`, `status`, `traceId`, `code`, and
-  `detail`/`stackTrace` in Development.
+  `KeyNotFoundException` → 400, others → 500, and renders the branded
+  `Views/Home/Error.cshtml` page for requests that accept `text/html`
+  (`ErrorPageRenderer`), or an RFC 7807-style `application/problem+json` with
+  `type`, `title`, `status`, `traceId`, `code`, and `detail`/`stackTrace` in
+  Development for API clients.
 - `Config/AuthenticationConfig.tpl` — `JwtBearerEvents.OnChallenge` writes a 401
   `problem+json` body (`code: "auth.unauthenticated"`).
 - `Config/ValidationConfig.tpl` — `services.AddLaranetValidation(typeof(ValidationConfig).Assembly)`.

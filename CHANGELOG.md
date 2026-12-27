@@ -23,6 +23,11 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+- Browser errors now render the branded `Views/Home/Error.cshtml` page (with
+  development-only details) instead of a raw JSON body; API clients keep the
+  `application/problem+json` contract.
+- Fixed the perceived sign-out when navigating to `/`: the Identity cookie is now
+  populated on every request, since the default scheme is JWT for API clients.
 - Fixed Users pagination links, cookie-authenticated logout antiforgery, and the
   remember-me form binding.
 - Added read-only Identity catalogs for Roles, Permissions, External Logins, and
