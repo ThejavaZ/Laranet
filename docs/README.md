@@ -1,15 +1,17 @@
-# Laranet Documentation
+# Laranet Framework Documentation
 
 ![Laranet](../assets/branding/laranet-logo-horizontal-on-white.png)
 
-Welcome to the official documentation of **Laranet**.
+Welcome to the official documentation of **Laranet**, a modular .NET application
+framework built on native conventions.
 
-Laranet is a Laravel-inspired toolkit for .NET, designed to improve the developer
-experience through expressive APIs, reusable abstractions, and developer-friendly
-patterns.
+Laranet gives .NET applications a productive, convention-driven starting point:
+project templates, an integrated CLI, editable code generation, focused packages,
+and optional integrations for ASP.NET Core, EF Core, Identity, and FluentValidation.
 
-Our goal is not to make .NET look like Laravel, but to make .NET feel better to work
-with.
+It does not replace the native .NET ecosystem. It builds on it.
+
+> Don't make .NET look like Laravel. Make .NET feel better to work with.
 
 ## Getting Started
 
@@ -21,7 +23,7 @@ Learn how to install Laranet and start building applications with it.
 
 ## Concepts
 
-Understand the philosophy and the ideas behind the toolkit.
+Understand the philosophy and the ideas behind the framework.
 
 - [Project Philosophy](concepts/philosophy.md)
 - [Core Concepts](concepts/core-concepts.md)
@@ -138,11 +140,11 @@ NuGet packages.
 
 ## Project Status
 
-Laranet is currently in early development.
+The current release is **0.4.12** and targets **.NET 10**.
 
-Its APIs, architecture, and package structure may evolve as the project progresses.
-The documentation covers the published packages and marks planned modules explicitly
-in the [roadmap](roadmap/README.md); it does not describe them as available features.
+Laranet is evolving toward its first stable release. Published packages are marked
+as such in the package and API references; experimental and planned modules are
+identified explicitly in the [roadmap](roadmap/README.md).
 
 ## Contributing
 

@@ -5,7 +5,7 @@
   <img src="assets/branding/laranet-logo-horizontal-on-white.png" alt="Laranet — Software Framework" width="1200">
 </picture>
 
-**A .NET application framework built on native conventions.**
+**A modular .NET application framework built on native conventions.**
 
 Laranet packages stay modular and independently installable. `laranet new` scaffolds a
 complete application architecture so a new project compiles, runs, and is ready to
@@ -40,8 +40,8 @@ conventions, query utilities, integrations, and code generation on top of them.
 | `Laranet.AspNetCore` | Pagination HTTP headers, Minimal API results, and optional standardized responses. |
 | `Laranet.AspNetCore.Validation` | FluentValidation integration for Minimal APIs and MVC controllers. |
 | `Laranet.Web` | Laravel-style route facade over native ASP.NET Core endpoint routing. |
-| `Laranet.DependencyInjection` | Opt-in convention-based service registration *(next release)*. |
-| `Laranet.Permission` | Identity-based roles and permissions with `[Permission]` policies *(next release)*. |
+| `Laranet.DependencyInjection` | Opt-in convention-based service registration. |
+| `Laranet.Permission` | Identity-based roles and permissions with `[Permission]` policies. |
 | `Laranet.Cli` | Project creation, code generation, and `install:*` commands. |
 | `Laranet.Admin` | Experimental provider-neutral admin contracts. |
 | `Laranet.Admin.AspNetCore` | Experimental Razor Pages admin integration. |

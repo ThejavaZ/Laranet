@@ -6,10 +6,11 @@ Answers to common questions about installing, using, and extending Laranet.
 
 ### Is Laranet a framework?
 
-No. Laranet is a modular toolkit: it does not prescribe a folder structure, a
-host, or a base class. Its tooling can feel framework-like while the runtime
-stays optional. See [Project Philosophy](concepts/philosophy.md) and
-[ADR-0006](architecture/decisions/0006-toolkit-with-framework-tooling.md).
+Yes. Laranet is an application framework by conventions, templates, and tooling.
+It provides a complete default architecture through `laranet new`, generators,
+diagnostics, and optional integrations. It remains modular and does not replace
+the native .NET host, lifecycle, DI container, routing, ASP.NET Core, or EF Core.
+See [Project Philosophy](concepts/philosophy.md).
 
 ### Does Laranet replace ASP.NET Core or Entity Framework Core?
 
@@ -20,7 +21,7 @@ behavior lives in optional packages — see
 
 ### Is Laranet stable?
 
-Laranet is in early development on the `0.4.x` line, and APIs may still evolve.
+Laranet is in active development on the `0.4.x` line, and APIs may still evolve.
 The [support policy](compatibility/support-policy.md) documents the current
 guarantees and the [roadmap](roadmap/README.md) tracks planned work.
 

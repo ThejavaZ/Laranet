@@ -2,7 +2,9 @@
 
 ## 1. Introduction
 
-Laranet is a Laravel-inspired toolkit for .NET focused on improving developer experience through expressive APIs, reusable abstractions, and developer-friendly patterns.
+Laranet is a modular .NET application framework built on native conventions. It
+improves developer experience through expressive APIs, reusable abstractions,
+project templates, CLI tooling, and optional integrations.
 
 Its architecture is designed to provide a balance between:
 
@@ -20,7 +22,8 @@ The central architectural principle of Laranet is **independence through modular
 
 The core of Laranet must remain independent of specific application frameworks, database providers, and infrastructure technologies.
 
-Integrations should extend the toolkit without forcing unnecessary dependencies on applications that do not need them.
+Integrations should extend the framework without forcing unnecessary dependencies on
+applications that do not need them.
 
 For example:
 

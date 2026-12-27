@@ -11,7 +11,7 @@ READMEs.
 | [Integrations](integrations.md) | `Laranet.EntityFrameworkCore`, `Laranet.AspNetCore` | Published |
 | [HTTP](http.md) | `Laranet.Http` | Published |
 | [Validation](validation.md) | `Laranet.AspNetCore.Validation` | Published (Minimal APIs and MVC) |
-| [Web](../../src/Laranet.Web/README.md) | `Laranet.Web` | Published |
+| [Web](web.md) | `Laranet.Web` | Published |
 
 ## How to read this reference
 

@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-20
-- **Related:** [ADR-0005](../architecture/decisions/0005-intentionally-empty-core.md),
+- **Related:** [ADR-0005](0005-intentionally-empty-core.md),
   [ADR-0006](0006-toolkit-with-framework-tooling.md),
   [ADR-0018](0018-generate-architecture-as-default-template.md)
 

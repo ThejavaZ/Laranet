@@ -1,6 +1,6 @@
 # Laranet — Roadmap
 
-> A Laravel-inspired toolkit for .NET, bringing expressive APIs, developer-friendly abstractions, and elegant patterns to the C# ecosystem.
+> A modular .NET application framework built on native conventions.
 
 **Guiding principle:** Don't make .NET look like Laravel. Make .NET feel better to work with.
 
@@ -19,7 +19,9 @@ The roadmap is organized by release so completed and future work stay separated.
 
 ## Project vision
 
-Laranet aims to improve the developer experience in the .NET ecosystem through expressive APIs, reusable abstractions, productivity tools, and optional integrations.
+Laranet improves the developer experience in the .NET ecosystem through expressive
+APIs, reusable abstractions, project templates, productivity tools, and optional
+integrations.
 
 It should:
 
@@ -30,7 +32,9 @@ It should:
 - Generate ordinary, editable C# code.
 - Keep integrations modular and independently consumable.
 
-Laranet is a **toolkit, not an opinionated application framework**.
+Laranet is a **modular application framework built on native .NET**. Packages remain
+independently consumable, while `laranet new` provides the recommended application
+architecture and the CLI supports the full development workflow.
 
 ## Non-negotiable principles
 

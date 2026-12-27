@@ -1,19 +1,18 @@
 # Project Philosophy
 
-Laranet is a Laravel-inspired toolkit for .NET.
+Laranet is a modular .NET application framework built on native conventions.
 
-The inspiration is about developer experience, not about copying Laravel's
+Its inspiration is about developer experience, not about copying Laravel's
 architecture. The guiding principle is:
 
 > Don't make .NET look like Laravel. Make .NET feel better to work with.
 
-## A toolkit with framework-like tooling
+## A framework built on native .NET
 
-Laranet is a modular toolkit, not an opinionated application framework with its own
-host and lifecycle. It does not prescribe a folder structure or require a base class.
-Its tooling — conventions, templates, and code generation — can feel framework-like
-while the runtime stays optional. See
-[ADR-0006](../architecture/decisions/0006-toolkit-with-framework-tooling.md).
+Laranet is a framework by experience and conventions, while remaining modular by
+implementation. Its flagship `laranet` template, CLI, generators, and install
+commands provide a coherent application starting point. Packages remain independently
+installable, generated code belongs to the developer, and integrations stay optional.
 
 Applications keep using the native .NET building blocks they already know:
 
@@ -23,7 +22,11 @@ Applications keep using the native .NET building blocks they already know:
 - ASP.NET Core Minimal APIs and MVC
 - The standard configuration and logging infrastructure
 
-Laranet adds focused utilities on top of those foundations.
+Laranet adds focused utilities, conventions, and application tooling on top of those
+foundations. It does not define a replacement host, runtime, or application lifecycle.
+
+This distinction is intentional: Laranet helps you start and grow an application
+without taking ownership of the platform underneath it.
 
 ## Native .NET first
 
@@ -31,7 +34,7 @@ Before adding an abstraction, the project checks whether .NET already solves the
 problem. If the platform provides a good solution, Laranet uses it instead of
 wrapping it.
 
-This is why the toolkit does not introduce:
+This is why the framework does not introduce:
 
 - A custom dependency injection container.
 - A replacement for ASP.NET Core model binding or validation.

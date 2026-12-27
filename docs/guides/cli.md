@@ -272,8 +272,8 @@ several `DbContext` types exist.
 ## Install optional capabilities
 
 `laranet install:permission` adds the optional Identity-based permission integration
-([ADR-0022](architecture/decisions/0022-identity-based-permission-model.md),
-[ADR-0023](architecture/decisions/0023-idempotent-cli-install-commands.md)) to an
+([ADR-0022](../architecture/decisions/0022-identity-based-permission-model.md),
+[ADR-0023](../architecture/decisions/0023-idempotent-cli-install-commands.md)) to an
 existing .NET 10 project:
 
 ```bash

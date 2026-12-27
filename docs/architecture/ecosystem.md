@@ -12,7 +12,7 @@ scheduled.
 
 ## 2. Identity
 
-Laranet is a **modular toolkit with framework-like tooling** for .NET.
+Laranet is a **modular .NET application framework built on native conventions**.
 
 It provides conventions, project templates, code generation, and optional
 integrations on top of native .NET. It does not provide its own application host,
