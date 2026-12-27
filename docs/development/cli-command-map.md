@@ -9,6 +9,7 @@ flags, and the overlaps that were resolved during the CLI audit.
 | --- | --- | --- |
 | `new` | A project from a template. | `--template`, `--layout`, `--sln`, `--with`, `--output`, `--namespace` |
 | `make:model` | `Models/<Name>.cs` | `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
+| `make:entity` | `Entities/<Name>.cs` | `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `make:service` | `Services/<Name>Service.cs` | `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i`, `--interface` |
 | `make:controller` | `Controllers/<Name>Controller.cs` | `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i`, `--profile` |
 | `make:middleware` | `Middleware/<Name>Middleware.cs` | `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
@@ -25,7 +26,9 @@ flags, and the overlaps that were resolved during the CLI audit.
 | `migrate` | Applies pending migrations. | `-p`, `--context` |
 | `migrate:fresh` | Drops and reapplies migrations. | `-p`, `--context`, `--seed` |
 | `install:permission` | Adds `Laranet.Permission`, patches the Identity DbContext, and generates config/docs idempotently. | `-o`, `-n`, `-f`, `--dry-run`, `--migration`, `--endpoints` |
+| `install:admin` | Adds the Admin packages and generates the optional Admin integration idempotently. | `-o`, `-n`, `-f`, `--dry-run`, `--auth`, `--migration` |
 | `doctor` | No files. Diagnostics only. | `--path`, `--json`, `--strict`, `--check-pagination`, `--check-controller-dbcontext`, `--check-dto-entities` |
+| `route:list` | No files. Lists discovered routes in the target application. | `--path`, `--json` |
 | `admin:install` | `Admin/README.md` installation guide. | `-o`, `-n`, `-f`, `--dry-run` |
 | `admin:resource` | `Admin/Resources/<Name>Resource.cs`. | `-o`, `-n`, `--fields`, `--policy`, `-f`, `--dry-run`, `--flat`, `-i` |
 | `admin:user` | `Seeders/<Name>Seeder.cs`. | `-o`, `-n`, `-f`, `--dry-run`, `--flat`, `-i` |
@@ -56,9 +59,11 @@ flags, and the overlaps that were resolved during the CLI audit.
 ## Notes
 
 - `about` and `env` are not implemented commands. `route:list` is implemented.
-- `install:permission` is implemented on `main` (pending release) per
+- `install:permission` and `install:admin` are published in `0.4.12` and remain
+  idempotent project installers. See
   [ADR-0023](../architecture/decisions/0023-idempotent-cli-install-commands.md).
   `install:auth` and `install:pagination` are out of scope because the flagship template
   already includes Identity/JWT and pagination.
-- The CLI remains non-interactive by default and does not read from standard input unless `--interactive` is supplied.
+- `laranet new` opens the interactive wizard on a real terminal; use
+  `--no-interaction` in scripts and CI, or `--interactive` to force the wizard.
 - No secrets or credentials are written to disk or printed by any command.

@@ -12,6 +12,11 @@ READMEs.
 | [HTTP](http.md) | `Laranet.Http` | Published |
 | [Validation](validation.md) | `Laranet.AspNetCore.Validation` | Published (Minimal APIs and MVC) |
 | [Web](web.md) | `Laranet.Web` | Published |
+| [Dependency Injection](dependency-injection.md) | `Laranet.DependencyInjection` | Published |
+| [Permissions](permission.md) | `Laranet.Permission` | Published |
+| [Admin](admin.md) | `Laranet.Admin` | Published, experimental |
+| [Admin ASP.NET Core](admin-aspnetcore.md) | `Laranet.Admin.AspNetCore` | Published, experimental |
+| [Admin EF Core](admin-entityframeworkcore.md) | `Laranet.Admin.EntityFrameworkCore` | Published, experimental |
 
 ## How to read this reference
 

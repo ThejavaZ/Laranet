@@ -6,6 +6,7 @@ Small, runnable applications that show how the Laranet packages fit together.
 | --- | --- | --- |
 | [`Laranet.Samples.Console`](Laranet.Samples.Console) | `Laranet.Data` | Composes search, conditional filters, sorting, and pagination over LINQ to Objects. |
 | [`Laranet.Samples.WebApi`](Laranet.Samples.WebApi) | `Laranet.Data`, `Laranet.EntityFrameworkCore`, `Laranet.AspNetCore` | Minimal API with EF Core, SQLite, paginated queries, and pagination HTTP headers. |
+| [`Laranet.Samples.Admin`](Laranet.Samples.Admin) | `Laranet.Admin`, `Laranet.Admin.AspNetCore`, `Laranet.Admin.EntityFrameworkCore` | Experimental Razor Pages admin surface with Identity, SQLite, CRUD, search, and pagination. |
 
 The samples reference the projects in `src/` so they always exercise the current
 source code. They are not packaged or published.

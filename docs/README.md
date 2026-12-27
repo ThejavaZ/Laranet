@@ -96,6 +96,7 @@ Runnable applications that combine the packages:
 
 - [Console sample](../samples/Laranet.Samples.Console)
 - [Web API sample](../samples/Laranet.Samples.WebApi)
+- [Admin sample](../samples/Laranet.Samples.Admin) (experimental)
 
 ## Compatibility
 
