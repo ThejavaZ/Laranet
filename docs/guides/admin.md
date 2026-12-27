@@ -1,7 +1,8 @@
 # Admin prototype
 
-> **Status:** Experimental prototype. The contracts are not a stable API and the UI
-> package is not published.
+> **Status:** Experimental prototype. The contracts are not a stable API. The three
+> Admin packages are published in `0.4.12` but remain outside the stable compatibility
+> promise.
 
 Sprint 20 validates a first administrative use case with:
 
@@ -427,7 +428,8 @@ public sealed class ProductAdminResource : AdminResource<Product>
 - Resource discovery is explicit.
 - There is no automatic CRUD UI generator.
 - There is no custom view engine or JavaScript component library.
-- `Laranet.Admin.AspNetCore` is not published.
+- `Laranet.Admin`, `Laranet.Admin.AspNetCore`, and
+  `Laranet.Admin.EntityFrameworkCore` are published but experimental.
 - A real application must validate the contracts before the API is stabilized.
 
 See [ADR-0012](../architecture/decisions/0012-admin-boundary-and-prototype.md) for

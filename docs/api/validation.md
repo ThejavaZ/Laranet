@@ -119,10 +119,10 @@ that report the same property are merged into one array.
 - Global middleware. The Minimal API filter applies only to endpoints that call
   `WithFluentValidation<TRequest>()`; the MVC action filter is added by
   `AddLaranetValidation`.
-- A configurable 422 status code. The default is native 400
-  `ValidationProblemDetails`; an opt-in HTTP response envelope with 422 validation is
-  proposed in [ADR-0021](../architecture/decisions/0021-optional-http-response-envelope.md)
-  (Accepted; implementation pending).
+- A configurable 422 status code by default. The default remains native 400
+  `ValidationProblemDetails`; `AddLaranetResponses` can opt into the HTTP response
+  envelope and 422 validation described in
+  [ADR-0021](../architecture/decisions/0021-optional-http-response-envelope.md).
 
 ## Related
 

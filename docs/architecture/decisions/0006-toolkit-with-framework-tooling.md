@@ -6,6 +6,11 @@
   which keeps this positioning and changes only the default experience of
   `laranet new`.
 
+> **Historical note:** This ADR records the pre-`0.4.x` positioning decision. The
+> current public positioning is **a .NET application framework built on native
+> conventions**: toolkit by packages, framework by template. Its boundaries below
+> still describe the implementation constraints.
+
 ## Context and Problem Statement
 
 Laranet started as a Laravel-inspired toolkit for .NET. As the CLI and the number of

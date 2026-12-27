@@ -70,7 +70,7 @@ Breaking changes must be explicitly documented and reflected in the version numb
 
 ## 4. Initial Release
 
-The initial public release was `0.1.0`. The current `0.4.x` line contains the
+The initial public release was `0.1.0`. The current `0.4.12` release contains the
 published implementation of Laranet's functionality, including `Laranet.Http`.
 
 Each release's scope is defined by the features included in it and documented in the

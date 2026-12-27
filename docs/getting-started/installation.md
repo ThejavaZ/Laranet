@@ -23,11 +23,17 @@ your application uses.
 | `Laranet` | Core package reserved for shared abstractions | `dotnet add package Laranet` |
 | `Laranet.Cli` | Project creation and code generation tool | See below |
 | `Laranet.Http` | Typed, cancellation-aware convenience layer with safe retries over `HttpClient` | `dotnet add package Laranet.Http` |
+| `Laranet.DependencyInjection` | Opt-in convention-based service registration | `dotnet add package Laranet.DependencyInjection` |
+| `Laranet.Permission` | Identity-based permissions over native Authorization | `dotnet add package Laranet.Permission` |
+| `Laranet.Admin` | Experimental provider-neutral Admin contracts | `dotnet add package Laranet.Admin` |
+| `Laranet.Admin.AspNetCore` | Experimental Razor Pages Admin integration | `dotnet add package Laranet.Admin.AspNetCore` |
+| `Laranet.Admin.EntityFrameworkCore` | Experimental EF Core Admin adapter | `dotnet add package Laranet.Admin.EntityFrameworkCore` |
 
 `Laranet.EntityFrameworkCore` and `Laranet.AspNetCore` reference `Laranet.Data`, so
 you do not need to install `Laranet.Data` separately when you use them.
 `Laranet.AspNetCore.Validation` is independent: it references only FluentValidation and
 the ASP.NET Core shared framework, and ships with `0.4.12`.
+The three Admin packages are published in `0.4.12` but remain experimental.
 
 ## Install the CLI
 

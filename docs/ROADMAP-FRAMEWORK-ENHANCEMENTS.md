@@ -37,9 +37,10 @@ native conventions:
 
 ### 2.1 Packages and build gates
 
-Eleven production packages at `0.4.12`: `Laranet`, `Laranet.Data`,
+Thirteen production packages at `0.4.12`: `Laranet`, `Laranet.Data`,
 `Laranet.EntityFrameworkCore`, `Laranet.AspNetCore`, `Laranet.AspNetCore.Validation`,
-`Laranet.Http`, `Laranet.Web`, `Laranet.Cli`, and three experimental `Laranet.Admin.*`.
+`Laranet.Http`, `Laranet.Web`, `Laranet.DependencyInjection`,
+`Laranet.Permission`, `Laranet.Cli`, and three experimental `Laranet.Admin.*`.
 
 - `Directory.Build.props`: `net10.0`, nullable enabled, implicit usings,
   `TreatWarningsAsErrors=true`, `GenerateDocumentationFile=true`, NuGet audit as errors.

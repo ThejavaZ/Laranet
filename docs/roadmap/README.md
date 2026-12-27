@@ -42,7 +42,12 @@ architecture and the CLI supports the full development workflow.
 2. **Developer experience:** APIs should be intuitive, consistent, and easy to discover.
 3. **Modularity:** optional integrations must not become mandatory dependencies.
 4. **Provider neutrality:** generic data abstractions must not depend on a specific database provider.
-5. **No unnecessary abstractions:** don't introduce repositories, units of work, result wrappers, or base classes without a concrete justification.
+5. **No unnecessary abstractions:** don't introduce repositories, units of work,
+   result wrappers, or base classes without a concrete justification. Opt-in
+   exceptions are documented by [ADR-0020](../architecture/decisions/0020-opt-in-convention-based-service-registration.md),
+   [ADR-0021](../architecture/decisions/0021-optional-http-response-envelope.md),
+   [ADR-0022](../architecture/decisions/0022-identity-based-permission-model.md), and
+   [ADR-0023](../architecture/decisions/0023-idempotent-cli-install-commands.md).
 6. **Editable generated code:** CLI output must be normal C#.
 7. **Testability:** public functionality needs unit tests and integration tests where applicable.
 8. **Documentation:** public APIs need examples and clear behavior contracts.
@@ -138,12 +143,15 @@ template, CRUD profile, and generated-code checks build every CLI command with
 Two gates remain before `1.0.0`, and both need external input rather than more code:
 Sprint 20 (validate against a real application) and the Version 2 feedback review.
 
-The `0.4.12` line carries thirteen packages: `Laranet` (intentionally empty),
+The `0.4.11` release (2026-12-25) introduced the interactive project wizard,
+convention-based DI, and Identity-based permissions. The `0.4.12` release
+(2026-12-26) added the idempotent Admin installation experience and carries thirteen
+packages: `Laranet` (intentionally empty),
 `Laranet.Data`, `Laranet.EntityFrameworkCore`, `Laranet.AspNetCore`,
 `Laranet.AspNetCore.Validation`, `Laranet.DependencyInjection`, `Laranet.Web`,
 `Laranet.Permission`, `Laranet.Cli`, `Laranet.Http`, and the
 experimental `Laranet.Admin`, `Laranet.Admin.AspNetCore`, and
-`Laranet.Admin.EntityFrameworkCore`. The previous published line was `0.4.10`.
+`Laranet.Admin.EntityFrameworkCore`. The previous published line was `0.4.11`.
 
 [Version 4](v4.md) — the admin panel — is **postponed**: it stays experimental on
 `0.x` and graduates in `1.x`, so it no longer gates `1.0.0`. Its sprints remain open
@@ -152,7 +160,9 @@ in that roadmap.
 [Version 5](v5.md) is the first stable release, planned as `1.0.0`: a small, frozen
 runtime surface with release integrity, the Data Experience improvements, a bounded
 diagnostics catalog, and an enterprise template. [Version 6](v6.md) is a direction,
-not a commitment: modules, API resources, domain events, background jobs, and
-permissions, added in `1.x` only when a real application justifies them.
+not a commitment: modules, API resources, domain events, and background jobs may be
+added in `1.x` only when a real application justifies them. Permissions are no longer
+a Version 6 candidate: they moved into the `0.4.x` line after validation in a real
+application, as recorded by [ADR-0022](../architecture/decisions/0022-identity-based-permission-model.md).
 
 **Long-term objective:** build a modular, extensible, developer-friendly toolkit that makes working with .NET more productive without sacrificing what makes .NET good.

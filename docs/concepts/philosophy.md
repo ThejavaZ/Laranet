@@ -34,11 +34,13 @@ Before adding an abstraction, the project checks whether .NET already solves the
 problem. If the platform provides a good solution, Laranet uses it instead of
 wrapping it.
 
-This is why the framework does not introduce:
+This is why the framework does not make these replacements mandatory:
 
-- A custom dependency injection container.
+- A custom dependency injection container; `AddLaranet()` is an opt-in convention
+  layer over the native container.
 - A replacement for ASP.NET Core model binding or validation.
-- A generic result wrapper for application errors.
+- A response contract forced on every application; `ApiResponse<T>` and
+  `LaranetResponse` are optional HTTP envelopes.
 - A repository or unit-of-work layer by default.
 
 ## Optional integrations
@@ -55,6 +57,12 @@ depend on shared modules, but never the other way around.
 
 An abstraction must solve a demonstrated problem. The project avoids introducing
 patterns only because they are popular.
+
+The current opt-in exceptions are documented in [ADR-0020](../architecture/decisions/0020-opt-in-convention-based-service-registration.md)
+for convention-based DI, [ADR-0021](../architecture/decisions/0021-optional-http-response-envelope.md)
+for HTTP envelopes, [ADR-0022](../architecture/decisions/0022-identity-based-permission-model.md)
+for permissions, and [ADR-0023](../architecture/decisions/0023-idempotent-cli-install-commands.md)
+for project installers.
 
 In practice:
 

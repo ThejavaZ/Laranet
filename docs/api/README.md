@@ -34,13 +34,13 @@ The XML documentation generated from the source is the definitive reference for
 parameter names, nullability, and exception conditions. This section explains the
 intent and shows the common combinations.
 
-## Not covered yet
+## Experimental API
 
-Modules that are planned or under evaluation, such as administrative resources, are
-not part of the published API. The [roadmap](../roadmap/README.md) tracks their status,
-and the [ecosystem architecture](../architecture/ecosystem.md) defines when a module is
-admitted. `Laranet.Http` and `Laranet.AspNetCore.Validation` are documented here;
-`Laranet.AspNetCore.Validation` ships with `0.4.12`.
+The Admin packages are published in `0.4.12` but remain experimental and outside the
+stable compatibility promise. Their contracts are documented here so applications can
+evaluate them accurately. The [roadmap](../roadmap/README.md) tracks future evolution.
+`Laranet.Http` and `Laranet.AspNetCore.Validation` are also documented here and ship
+with `0.4.12`.
 
 ## Related
 

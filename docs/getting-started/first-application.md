@@ -235,13 +235,16 @@ curl -X POST http://localhost:5000/products \
 
 ## 6. What to notice
 
-- Pagination does not require a custom response envelope. The body is
-  `PagedResult<T>` and the metadata is also available through headers.
+- Pagination works without an HTTP response envelope by default. The body is
+  `PagedResult<T>` and the metadata is also available through headers. An optional
+  `ApiResponse<T>`/`LaranetResponse` envelope is available through
+  `Laranet.AspNetCore` when an application wants that contract.
 - `WhereIf` keeps optional filters in the query pipeline without branching.
 - Dynamic sorting uses an allowlist, so a query-string value cannot select an
   arbitrary property.
-- Validation uses native ASP.NET Core results. Laranet does not add an alternative
-  validation framework.
+- Validation uses native ASP.NET Core results in this walkthrough. The optional
+  `Laranet.AspNetCore.Validation` package adds FluentValidation integration for
+  Minimal APIs and MVC when an application needs it.
 - The generated project is ordinary C#. Nothing in the application depends on
   Laranet at runtime except the packages you explicitly reference.
 

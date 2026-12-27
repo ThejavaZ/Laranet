@@ -4,8 +4,9 @@
 - **Date:** 2026-12-19
 - **Amends:** [ADR-0007](0007-simple-generation-profile.md) — scopes it to code
   generation, so it no longer constrains project scaffolding.
-- **Updates:** [ADR-0006](0006-toolkit-with-framework-tooling.md) — the toolkit
-  positioning stands; the *default experience* changes.
+- **Updates:** [ADR-0006](0006-toolkit-with-framework-tooling.md) — its historical
+  package-boundary constraints remain, while the current positioning is framework
+  by template.
 - **Related:** [ADR-0004](0004-editable-generated-code.md),
   [ADR-0005](0005-intentionally-empty-core.md),
   [ADR-0017](0017-optional-standalone-admin-authentication.md)
@@ -23,8 +24,9 @@ That creates two tensions with accepted decisions:
 
 1. **ADR-0007** makes the `simple` profile the default and explicitly excludes
    repositories and service interfaces from generated code.
-2. **ADR-0006** positions Laranet as a toolkit, not a framework. Making a full
-   architecture the default reads like a change of identity.
+2. **ADR-0006** recorded Laranet as a toolkit with framework-like tooling. Making a
+   full architecture the default established the current framework-by-template
+   identity without replacing the native .NET lifecycle.
 
 There is also a practical question: the direction had never been executed. It was
 validated by hand in a real project before being proposed here.
