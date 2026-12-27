@@ -5,7 +5,6 @@
 }
 <div class="card-header">
     <h1>Authentication tokens</h1>
-    @await Html.PartialAsync("Components/_Badge", new UiBadge("Read only", "neutral"))
 </div>
 <p>Token metadata is visible for audit. Token values are never exposed or editable.</p>
 <div class="table-wrap">

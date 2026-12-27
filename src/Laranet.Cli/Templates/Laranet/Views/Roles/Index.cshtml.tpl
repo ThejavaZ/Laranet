@@ -5,11 +5,14 @@
 }
 <div class="card-header">
     <h1>Roles</h1>
-    @await Html.PartialAsync("Components/_Badge", new UiBadge("Read only", "neutral"))
 </div>
-<p>Identity roles are displayed here for discovery. Run
-<code>laranet install:permission --endpoints</code> to replace this screen with an
-editable CRUD flow.</p>
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
+@if (HostEnvironment.IsDevelopment())
+{
+    <p>Identity roles are displayed here for discovery. Run
+    <code>laranet install:permission --endpoints</code> to replace this screen with an
+    editable CRUD flow.</p>
+}
 @if (Model.Count == 0)
 {
     @await Html.PartialAsync("Components/_EmptyState", new UiEmptyState(

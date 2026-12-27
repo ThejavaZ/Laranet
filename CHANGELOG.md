@@ -23,6 +23,12 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+- Development-only branding: the topbar banner, the footer note, and the Welcome
+  "Get started" card now render only when `IWebHostEnvironment.IsDevelopment()` is
+  true, so end users see a clean shell in production.
+- Removed the repeated "Read only" / "Editable" badges from the roles, permissions,
+  logins, and tokens screens; empty states now explain the situation instead.
+
 - `install:permission --endpoints` now generates an editable CRUD stack inside the
   application instead of delegating to the package: API and web controllers, services,
   repository, resources, requests, validators, and Razor views for `/roles` and

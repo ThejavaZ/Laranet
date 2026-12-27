@@ -36,14 +36,17 @@
     </div>
 </dl>
 
-<div class="card">
-    <div class="card-header">
-        <h2>Get started</h2>
-        @await Html.PartialAsync("Components/_Badge", new UiBadge("Ready", "success"))
+@if (HostEnvironment.IsDevelopment())
+{
+    <div class="card">
+        <div class="card-header">
+            <h2>Get started</h2>
+            @await Html.PartialAsync("Components/_Badge", new UiBadge("Ready", "success"))
+        </div>
+        <p>Sign in with the seeded administrator, browse users, or explore the generated API with Scalar.</p>
+        <div class="btn-row">
+            @await Html.PartialAsync("Components/_Button", new UiButton("Sign in", "/login", "primary"))
+            @await Html.PartialAsync("Components/_Button", new UiButton("OpenAPI", "/openapi/v1.json", "outline"))
+        </div>
     </div>
-    <p>Sign in with the seeded administrator, browse users, or explore the generated API with Scalar.</p>
-    <div class="btn-row">
-        @await Html.PartialAsync("Components/_Button", new UiButton("Sign in", "/login", "primary"))
-        @await Html.PartialAsync("Components/_Button", new UiButton("OpenAPI", "/openapi/v1.json", "outline"))
-    </div>
-</div>
+}

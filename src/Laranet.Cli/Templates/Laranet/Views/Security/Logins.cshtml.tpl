@@ -5,7 +5,6 @@
 }
 <div class="card-header">
     <h1>External logins</h1>
-    @await Html.PartialAsync("Components/_Badge", new UiBadge("Read only", "neutral"))
 </div>
 <p>External login registrations are visible for audit. Provider keys are partially masked.</p>
 <div class="table-wrap">

@@ -6,7 +6,6 @@
 }
 <div class="card-header">
     <h1>Edit permission</h1>
-    @await Html.PartialAsync("Components/_Badge", new UiBadge("Editable", "success"))
 </div>
 
 <p><a href="/permissions">← Back to permissions</a></p>

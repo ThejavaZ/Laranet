@@ -5,7 +5,6 @@
 }
 <div class="card-header">
     <h1>Roles</h1>
-    @await Html.PartialAsync("Components/_Badge", new UiBadge("Editable", "success"))
 </div>
 
 @if (TempData["Status"] is string status)
