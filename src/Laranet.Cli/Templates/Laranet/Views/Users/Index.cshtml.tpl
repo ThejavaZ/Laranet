@@ -10,26 +10,27 @@
     Func<string, string> sortUrl = column =>
     {
         var nextDescending = string.Equals(sortBy, column, StringComparison.OrdinalIgnoreCase) && !descending;
+        var query = new List<string>();
+        if (!string.IsNullOrWhiteSpace(search)) query.Add($"search={Uri.EscapeDataString(search)}");
+        query.Add($"sortBy={Uri.EscapeDataString(column)}");
+        query.Add($"sortDescending={nextDescending}");
+        query.Add($"page=1");
+        query.Add($"pageSize={pageSize}");
 
-        return Url.Action("Index", "Users", new
-        {
-            search,
-            sortBy = column,
-            sortDescending = nextDescending,
-            page = 1,
-            pageSize,
-        }) ?? "/users";
+        return "/users?" + string.Join("&", query);
     };
 
     Func<int, string> pageUrl = target =>
-        Url.Action("Index", "Users", new
-        {
-            search,
-            sortBy,
-            sortDescending = descending,
-            page = target,
-            pageSize,
-        }) ?? "/users";
+    {
+        var query = new List<string>();
+        if (!string.IsNullOrWhiteSpace(search)) query.Add($"search={Uri.EscapeDataString(search)}");
+        if (!string.IsNullOrWhiteSpace(sortBy)) query.Add($"sortBy={Uri.EscapeDataString(sortBy)}");
+        query.Add($"sortDescending={descending}");
+        query.Add($"page={target}");
+        query.Add($"pageSize={pageSize}");
+
+        return "/users?" + string.Join("&", query);
+    };
 
     Func<string, string> sortIndicator = column =>
         string.Equals(sortBy, column, StringComparison.OrdinalIgnoreCase)

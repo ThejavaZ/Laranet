@@ -23,6 +23,12 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+- Fixed Users pagination links, cookie-authenticated logout antiforgery, and the
+  remember-me form binding.
+- Added read-only Identity catalogs for Roles, Permissions, External Logins, and
+  Authentication Tokens. Token values and provider keys are masked; no mutation UI is
+  exposed.
+
 ## [0.4.12] - 2026-12-26
 
 ### Added

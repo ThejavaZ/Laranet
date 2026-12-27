@@ -209,6 +209,7 @@ public sealed class AccountController(
 
     /// <summary>Signs out of the web cookie.</summary>
     [HttpPost("/logout")]
+    [Authorize(AuthenticationSchemes = "Identity.Application")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {

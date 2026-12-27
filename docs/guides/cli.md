@@ -338,6 +338,11 @@ under `/api/Auth/*` remains available for API clients. Password reset uses Ident
 tokens and logs the development link by default; `laranet install:mail` delivers it
 through SMTP/Mailpit.
 
+Identity discovery is separated into read-only catalogs at `/roles`, `/permissions`,
+`/security/logins`, and `/security/tokens`. Authentication token values and external
+provider keys are masked. These screens intentionally do not mutate Identity data;
+the application developer or an administration integration owns those workflows.
+
 ## Install the experimental Admin panel
 
 `laranet install:admin` configures the optional Admin integration without overwriting

@@ -11,6 +11,7 @@
 <form asp-controller="Account" asp-action="Login" method="post" novalidate>
     @Html.AntiForgeryToken()
     <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+    <input type="hidden" name="RememberMe" value="false" />
 
     @await Html.PartialAsync("Components/_Field", new UiField(
         "Email", "Email", "email", Model.Email, "you@example.com",
@@ -25,7 +26,8 @@
         Error: ViewData.ModelState["Password"]?.Errors.FirstOrDefault()?.ErrorMessage))
 
     <div class="checkbox-row" style="margin-bottom: 1rem;">
-        <input type="checkbox" id="RememberMe" name="RememberMe" value="true" />
+        <input type="checkbox" id="RememberMe" name="RememberMe" value="true"
+               @(Model.RememberMe ? "checked" : null) />
         <label for="RememberMe">Remember me</label>
     </div>
 

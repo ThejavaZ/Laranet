@@ -12,6 +12,10 @@
         @if (isAuthenticated)
         {
             <a href="/users" aria-current="@(active == "users" ? "page" : null)">Users</a>
+            <a href="/roles" aria-current="@(active == "roles" ? "page" : null)">Roles</a>
+            <a href="/permissions" aria-current="@(active == "permissions" ? "page" : null)">Permissions</a>
+            <a href="/security/logins" aria-current="@(active == "logins" ? "page" : null)">Logins</a>
+            <a href="/security/tokens" aria-current="@(active == "tokens" ? "page" : null)">Tokens</a>
             <a href="/profile" aria-current="@(active == "profile" ? "page" : null)">Profile</a>
             <form asp-controller="Account" asp-action="Logout" method="post">
                 @Html.AntiForgeryToken()
