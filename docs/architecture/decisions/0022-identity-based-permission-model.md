@@ -15,7 +15,7 @@
 (`AddIdentity<User, IdentityRole>`), which already owns users, password hashing,
 `AspNetRoles`, `AspNetRoleClaims`, and `AspNetUserRoles`. Applications currently protect
 endpoints with `[Authorize]` only. There is no first-class way to declare a named
-permission such as `students.view`, assign it to a role, or grant an explicit exception
+permission such as `users.view`, assign it to a role, or grant an explicit exception
 (or denial) directly to a user.
 
 Earlier decisions (ADR-0012, ADR-0013, ADR-0017, `docs/architecture/ecosystem.md`,
@@ -53,7 +53,7 @@ and adds only permission-specific storage and authorization helpers**.
 
 | Table | Responsibility |
 | --- | --- |
-| `Permissions` | Permission catalog (`Id`, unique `Name` such as `students.view`, `Description`). |
+| `Permissions` | Permission catalog (`Id`, unique `Name` such as `users.view`, `Description`). |
 | `RolePermissions` | Join between `AspNetRoles` and `Permissions`; unique `(RoleId, PermissionId)`. |
 | `UserPermissions` | Direct grants and explicit denials (`UserId`, `PermissionId`, `IsDenied`, unique `(UserId, PermissionId)`). |
 
@@ -64,14 +64,14 @@ source of truth for roles and user-role membership. Role CRUD delegates to
 ### Authorization and API
 
 ```csharp
-[Permission("students.view")]
+[Permission("users.view")]
 [HttpGet]
 public IActionResult Index() => ...
 
-await permissionService.AssignToRoleAsync("Administrator", "students.create");
-await permissionService.RevokeFromRoleAsync("Administrator", "students.create");
-await permissionService.AssignToUserAsync(userId, "students.delete");
-await permissionService.DenyToUserAsync(userId, "students.delete");
+await permissionService.AssignToRoleAsync("Administrator", "users.create");
+await permissionService.RevokeFromRoleAsync("Administrator", "users.create");
+await permissionService.AssignToUserAsync(userId, "users.delete");
+await permissionService.DenyToUserAsync(userId, "users.delete");
 var effective = await permissionService.GetEffectivePermissionsAsync(userId);
 ```
 
@@ -102,7 +102,7 @@ independent.
 
 ### Positive
 
-- Applications can express `[Permission("students.view")]` and direct user grants
+- Applications can express `[Permission("users.view")]` and direct user grants
   without writing a bespoke authorization handler per project.
 - Identity stays the only user/role authority; no migration conflicts with existing
   `AspNet*` tables.

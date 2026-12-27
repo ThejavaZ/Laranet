@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace Laranet.Permission.Entities;
 
 /// <summary>
-/// A named permission, such as <c>students.view</c>.
+/// A named permission, such as <c>users.view</c>.
 /// </summary>
 public sealed class Permission
 {

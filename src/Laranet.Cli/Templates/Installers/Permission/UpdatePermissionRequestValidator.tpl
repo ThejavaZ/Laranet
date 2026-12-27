@@ -12,7 +12,7 @@ public sealed class UpdatePermissionRequestValidator : AbstractValidator<UpdateP
             .NotEmpty()
             .MaximumLength(200)
             .Matches("^[a-z0-9]+([._-][a-z0-9]+)*$")
-            .WithMessage("Use lowercase letters, digits, dots, dashes, or underscores, for example 'students.view'.");
+            .WithMessage("Use lowercase letters, digits, dots, dashes, or underscores, for example 'users.view'.");
 
         RuleFor(request => request.Description)
             .MaximumLength(500);

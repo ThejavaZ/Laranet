@@ -17,13 +17,13 @@ public class PermissionServiceTests
         await using var fixture = await Fixture.CreateAsync();
 
         var permission = await fixture.Permissions.CreatePermissionAsync(
-            "students.view", "View students");
+            "users.view", "View users");
 
-        Assert.Equal("students.view", permission.Name);
-        Assert.Equal("View students", permission.Description);
+        Assert.Equal("users.view", permission.Name);
+        Assert.Equal("View users", permission.Description);
 
         await Assert.ThrowsAsync<InvalidOperationException>(
-            () => fixture.Permissions.CreatePermissionAsync("students.view"));
+            () => fixture.Permissions.CreatePermissionAsync("users.view"));
     }
 
     [Fact]
@@ -32,12 +32,12 @@ public class PermissionServiceTests
         await using var fixture = await Fixture.CreateAsync();
         await fixture.CreateRoleAsync("Administrator");
         await fixture.CreateUserAsync("user-1", ["Administrator"]);
-        await fixture.Permissions.CreatePermissionAsync("students.view");
+        await fixture.Permissions.CreatePermissionAsync("users.view");
 
-        await fixture.Permissions.AssignToRoleAsync("Administrator", "students.view");
+        await fixture.Permissions.AssignToRoleAsync("Administrator", "users.view");
 
-        Assert.True(await fixture.Permissions.HasPermissionAsync("user-1", "students.view"));
-        Assert.False(await fixture.Permissions.HasPermissionAsync("user-1", "students.delete"));
+        Assert.True(await fixture.Permissions.HasPermissionAsync("user-1", "users.view"));
+        Assert.False(await fixture.Permissions.HasPermissionAsync("user-1", "users.delete"));
     }
 
     [Fact]
@@ -47,15 +47,15 @@ public class PermissionServiceTests
         await fixture.CreateRoleAsync("Teacher");
         await fixture.CreateRoleAsync("Reviewer");
         await fixture.CreateUserAsync("user-1", ["Teacher", "Reviewer"]);
-        await fixture.Permissions.CreatePermissionAsync("students.view");
-        await fixture.Permissions.CreatePermissionAsync("students.review");
+        await fixture.Permissions.CreatePermissionAsync("users.view");
+        await fixture.Permissions.CreatePermissionAsync("users.review");
 
-        await fixture.Permissions.AssignToRoleAsync("Teacher", "students.view");
-        await fixture.Permissions.AssignToRoleAsync("Reviewer", "students.review");
+        await fixture.Permissions.AssignToRoleAsync("Teacher", "users.view");
+        await fixture.Permissions.AssignToRoleAsync("Reviewer", "users.review");
 
         var effective = await fixture.Permissions.GetEffectivePermissionsAsync("user-1");
 
-        Assert.Equal(["students.review", "students.view"], effective);
+        Assert.Equal(["users.review", "users.view"], effective);
     }
 
     [Fact]
@@ -63,11 +63,11 @@ public class PermissionServiceTests
     {
         await using var fixture = await Fixture.CreateAsync();
         await fixture.CreateUserAsync("user-1");
-        await fixture.Permissions.CreatePermissionAsync("students.delete");
+        await fixture.Permissions.CreatePermissionAsync("users.delete");
 
-        await fixture.Permissions.AssignToUserAsync("user-1", "students.delete");
+        await fixture.Permissions.AssignToUserAsync("user-1", "users.delete");
 
-        Assert.True(await fixture.Permissions.HasPermissionAsync("user-1", "students.delete"));
+        Assert.True(await fixture.Permissions.HasPermissionAsync("user-1", "users.delete"));
     }
 
     [Fact]
@@ -76,17 +76,17 @@ public class PermissionServiceTests
         await using var fixture = await Fixture.CreateAsync();
         await fixture.CreateRoleAsync("Administrator");
         await fixture.CreateUserAsync("user-1", ["Administrator"]);
-        await fixture.Permissions.CreatePermissionAsync("students.delete");
-        await fixture.Permissions.CreatePermissionAsync("students.view");
+        await fixture.Permissions.CreatePermissionAsync("users.delete");
+        await fixture.Permissions.CreatePermissionAsync("users.view");
 
-        await fixture.Permissions.AssignToRoleAsync("Administrator", "students.delete");
-        await fixture.Permissions.AssignToRoleAsync("Administrator", "students.view");
-        await fixture.Permissions.DenyToUserAsync("user-1", "students.delete");
+        await fixture.Permissions.AssignToRoleAsync("Administrator", "users.delete");
+        await fixture.Permissions.AssignToRoleAsync("Administrator", "users.view");
+        await fixture.Permissions.DenyToUserAsync("user-1", "users.delete");
 
         var effective = await fixture.Permissions.GetEffectivePermissionsAsync("user-1");
 
-        Assert.Equal(["students.view"], effective);
-        Assert.False(await fixture.Permissions.HasPermissionAsync("user-1", "students.delete"));
+        Assert.Equal(["users.view"], effective);
+        Assert.False(await fixture.Permissions.HasPermissionAsync("user-1", "users.delete"));
     }
 
     [Fact]
@@ -94,15 +94,15 @@ public class PermissionServiceTests
     {
         await using var fixture = await Fixture.CreateAsync();
         await fixture.CreateUserAsync("user-1");
-        await fixture.Permissions.CreatePermissionAsync("students.view");
+        await fixture.Permissions.CreatePermissionAsync("users.view");
 
-        Assert.False(await fixture.Permissions.HasPermissionAsync("user-1", "students.view"));
+        Assert.False(await fixture.Permissions.HasPermissionAsync("user-1", "users.view"));
 
-        await fixture.Permissions.AssignToUserAsync("user-1", "students.view");
-        Assert.True(await fixture.Permissions.HasPermissionAsync("user-1", "students.view"));
+        await fixture.Permissions.AssignToUserAsync("user-1", "users.view");
+        Assert.True(await fixture.Permissions.HasPermissionAsync("user-1", "users.view"));
 
-        await fixture.Permissions.RevokeFromUserAsync("user-1", "students.view");
-        Assert.False(await fixture.Permissions.HasPermissionAsync("user-1", "students.view"));
+        await fixture.Permissions.RevokeFromUserAsync("user-1", "users.view");
+        Assert.False(await fixture.Permissions.HasPermissionAsync("user-1", "users.view"));
     }
 
     [Fact]
@@ -111,15 +111,15 @@ public class PermissionServiceTests
         await using var fixture = await Fixture.CreateAsync();
         await fixture.CreateRoleAsync("Administrator");
         await fixture.CreateUserAsync("user-1", ["Administrator"]);
-        await fixture.Permissions.CreatePermissionAsync("students.view");
-        await fixture.Permissions.AssignToRoleAsync("Administrator", "students.view");
-        await fixture.Permissions.AssignToUserAsync("user-1", "students.view");
+        await fixture.Permissions.CreatePermissionAsync("users.view");
+        await fixture.Permissions.AssignToRoleAsync("Administrator", "users.view");
+        await fixture.Permissions.AssignToUserAsync("user-1", "users.view");
 
-        await fixture.Permissions.DeletePermissionAsync("students.view");
+        await fixture.Permissions.DeletePermissionAsync("users.view");
 
         Assert.Empty(await fixture.Db.RolePermissions.ToArrayAsync());
         Assert.Empty(await fixture.Db.UserPermissions.ToArrayAsync());
-        Assert.False(await fixture.Permissions.HasPermissionAsync("user-1", "students.view"));
+        Assert.False(await fixture.Permissions.HasPermissionAsync("user-1", "users.view"));
     }
 
     [Fact]
@@ -127,10 +127,10 @@ public class PermissionServiceTests
     {
         await using var fixture = await Fixture.CreateAsync();
         await fixture.CreateRoleAsync("Administrator");
-        await fixture.Permissions.CreatePermissionAsync("students.view");
+        await fixture.Permissions.CreatePermissionAsync("users.view");
 
         await Assert.ThrowsAsync<InvalidOperationException>(
-            () => fixture.Permissions.AssignToRoleAsync("Missing", "students.view"));
+            () => fixture.Permissions.AssignToRoleAsync("Missing", "users.view"));
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => fixture.Permissions.AssignToRoleAsync("Administrator", "missing.permission"));
     }

@@ -304,14 +304,14 @@ internal static class InstallPermissionRunner
             ## Usage
 
             ```csharp
-            [Permission("students.view")]
+            [Permission("users.view")]
             [HttpGet]
             public IActionResult Index() => ...
 
-            await permissions.CreatePermissionAsync("students.view");
-            await permissions.AssignToRoleAsync("Administrator", "students.view");
-            await permissions.AssignToUserAsync(userId, "students.delete");
-            await permissions.DenyToUserAsync(userId, "students.delete");
+            await permissions.CreatePermissionAsync("users.view");
+            await permissions.AssignToRoleAsync("Administrator", "users.view");
+            await permissions.AssignToUserAsync(userId, "users.delete");
+            await permissions.DenyToUserAsync(userId, "users.delete");
             ```
 
             Effective precedence: direct user denial > direct user grant >

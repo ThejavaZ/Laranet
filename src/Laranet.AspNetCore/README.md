@@ -89,11 +89,11 @@ Opt into an envelope with `success`, `code`, `message`, `data`, `meta`, and `err
 ```csharp
 using Laranet.AspNetCore.Responses;
 
-return LaranetResponse.Ok(resource, message: "Student retrieved successfully.");
-return LaranetResponse.Created(resource, message: "Student created successfully.");
-return LaranetResponse.Success("Student deleted successfully."); // HTTP 200
+return LaranetResponse.Ok(resource, message: "User retrieved successfully.");
+return LaranetResponse.Created(resource, message: "User created successfully.");
+return LaranetResponse.Success("User deleted successfully."); // HTTP 200
 return LaranetResponse.NoContent();                               // HTTP 204, no body
-return LaranetResponse.NotFound("Student not found.");
+return LaranetResponse.NotFound("User not found.");
 return LaranetResponse.Fail("Unable to process request.");
 return LaranetResponse.Validation(errors);                        // HTTP 422
 return LaranetResponse.Paged(pagedResult, Response);              // data + meta + X-* headers

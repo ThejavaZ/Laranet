@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 namespace Laranet.Permission.Authorization;
 
 /// <summary>
-/// Authorization requirement for a named permission, such as <c>students.view</c>.
+/// Authorization requirement for a named permission, such as <c>users.view</c>.
 /// </summary>
 /// <param name="permissionName">The required permission name.</param>
 public sealed class PermissionRequirement(string permissionName) : IAuthorizationRequirement

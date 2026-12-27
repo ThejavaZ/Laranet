@@ -15,7 +15,7 @@
     <form action="/permissions/@id" method="post">
         @Html.AntiForgeryToken()
         @await Html.PartialAsync("Components/_Field", new UiField(
-            "Name", "Permission name", "text", Model.Name, "students.view",
+            "Name", "Permission name", "text", Model.Name, "users.view",
             Required: true, Autocomplete: "off",
             IsInvalid: ViewData.ModelState["Name"]?.Errors.Count > 0,
             Error: ViewData.ModelState["Name"]?.Errors.FirstOrDefault()?.ErrorMessage))

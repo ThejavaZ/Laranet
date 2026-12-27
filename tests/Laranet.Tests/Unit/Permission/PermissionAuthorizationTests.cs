@@ -16,9 +16,9 @@ public class PermissionAuthorizationTests
     [Fact]
     public void PermissionAttribute_ShouldExposePolicyName()
     {
-        var attribute = new PermissionAttribute("students.view");
+        var attribute = new PermissionAttribute("users.view");
 
-        Assert.Equal("students.view", attribute.Policy);
+        Assert.Equal("users.view", attribute.Policy);
         Assert.True(attribute is IAuthorizeData);
     }
 
@@ -27,12 +27,12 @@ public class PermissionAuthorizationTests
     {
         var provider = CreateProvider(new PermissionOptions(), new AuthorizationOptions());
 
-        var policy = await provider.GetPolicyAsync("students.view");
+        var policy = await provider.GetPolicyAsync("users.view");
 
         Assert.NotNull(policy);
         Assert.Contains(policy.Requirements, requirement => requirement is PermissionRequirement
         {
-            PermissionName: "students.view",
+            PermissionName: "users.view",
         });
     }
 
@@ -40,11 +40,11 @@ public class PermissionAuthorizationTests
     public async Task PolicyProvider_ShouldPreferExplicitPolicy()
     {
         var authorizationOptions = new AuthorizationOptions();
-        authorizationOptions.AddPolicy("students.view", policy => policy.RequireRole("Explicit"));
+        authorizationOptions.AddPolicy("users.view", policy => policy.RequireRole("Explicit"));
 
         var provider = CreateProvider(new PermissionOptions(), authorizationOptions);
 
-        var policy = await provider.GetPolicyAsync("students.view");
+        var policy = await provider.GetPolicyAsync("users.view");
 
         Assert.NotNull(policy);
         Assert.DoesNotContain(policy.Requirements, requirement => requirement is PermissionRequirement);
@@ -58,7 +58,7 @@ public class PermissionAuthorizationTests
             new PermissionOptions { AllowConventionalPolicies = false },
             new AuthorizationOptions());
 
-        Assert.Null(await provider.GetPolicyAsync("students.view"));
+        Assert.Null(await provider.GetPolicyAsync("users.view"));
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public class PermissionAuthorizationTests
             [new Claim(ClaimTypes.NameIdentifier, "user-1")],
             authenticationType: "Test"));
         var context = new AuthorizationHandlerContext(
-            [new PermissionRequirement("students.view")],
+            [new PermissionRequirement("users.view")],
             principal,
             resource: null);
 
@@ -81,7 +81,7 @@ public class PermissionAuthorizationTests
     public async Task AuthorizationHandler_ShouldNotSucceed_WhenUserHasNoIdentifier()
     {
         var context = new AuthorizationHandlerContext(
-            [new PermissionRequirement("students.view")],
+            [new PermissionRequirement("users.view")],
             new ClaimsPrincipal(new ClaimsIdentity()),
             resource: null);
 
@@ -163,11 +163,11 @@ public class PermissionAuthorizationTests
 
         public Task<IReadOnlyList<string>> GetEffectivePermissionsAsync(
             string userId, CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<string>>(["students.view"]);
+            Task.FromResult<IReadOnlyList<string>>(["users.view"]);
 
         public Task<bool> HasPermissionAsync(
             string userId, string permissionName, CancellationToken cancellationToken = default) =>
-            Task.FromResult(userId == "user-1" && permissionName == "students.view");
+            Task.FromResult(userId == "user-1" && permissionName == "users.view");
     }
 
     private sealed class FakePermissionDbContext(DbContextOptions<FakePermissionDbContext> options)

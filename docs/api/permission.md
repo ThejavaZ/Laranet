@@ -28,7 +28,7 @@ The main contracts and services are:
 - `PermissionAttribute`
 
 ```csharp
-[Permission("students.view")]
+[Permission("users.view")]
 public IActionResult Index() => ...;
 ```
 

@@ -22,7 +22,7 @@
     <form action="/permissions" method="post">
         @Html.AntiForgeryToken()
         @await Html.PartialAsync("Components/_Field", new UiField(
-            "Name", "Permission name", "text", null, "students.view",
+            "Name", "Permission name", "text", null, "users.view",
             Required: true, Autocomplete: "off"))
         @await Html.PartialAsync("Components/_Field", new UiField(
             "Description", "Description", "text", null, "Optional",

@@ -13,7 +13,7 @@ public sealed class PermissionAttribute : Attribute, IAuthorizeData
     /// <summary>
     /// Initializes a new instance for <paramref name="permissionName"/>.
     /// </summary>
-    /// <param name="permissionName">The required permission name, e.g. <c>students.view</c>.</param>
+    /// <param name="permissionName">The required permission name, e.g. <c>users.view</c>.</param>
     /// <exception cref="ArgumentException">
     /// <paramref name="permissionName"/> is null, empty, or whitespace.
     /// </exception>

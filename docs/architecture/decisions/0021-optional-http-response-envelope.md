@@ -15,7 +15,7 @@ Native ASP.NET Core responses are valid and idiomatic, but in a larger API the
 consuming frontend sees several shapes: raw resources (`Ok(resource)`), a raw
 `PagedResult<T>` plus `X-*` headers, `CreatedAtAction` bodies without a message, empty
 204 responses, and three separate error producers (`ErrorHandlingMiddleware`,
-`ValidationProblemDetails`, JWT challenge). `NexoSchool/StudentController.cs` shows
+`ValidationProblemDetails`, JWT challenge). the reference application's controller shows
 this mix directly.
 
 The team proposes an opt-in, consistent HTTP contract:
@@ -24,7 +24,7 @@ The team proposes an opt-in, consistent HTTP contract:
 {
   "success": true,
   "code": 200,
-  "message": "Students retrieved successfully.",
+  "message": "Users retrieved successfully.",
   "data": [ ... ],
   "meta": { "page": 1, "pageSize": 25, "totalCount": 1, "totalPages": 1,
             "hasPreviousPage": false, "hasNextPage": false },
@@ -80,11 +80,11 @@ public sealed class ApiResponse<T>
 ```
 
 ```csharp
-return LaranetResponse.Ok(resource, message: "Student retrieved successfully.");
-return LaranetResponse.Created(resource, message: "Student created successfully.");
-return LaranetResponse.Success("Student deleted successfully.");      // HTTP 200
+return LaranetResponse.Ok(resource, message: "User retrieved successfully.");
+return LaranetResponse.Created(resource, message: "User created successfully.");
+return LaranetResponse.Success("User deleted successfully.");      // HTTP 200
 return LaranetResponse.NoContent();                                    // HTTP 204, no body
-return LaranetResponse.NotFound("Student not found.");
+return LaranetResponse.NotFound("User not found.");
 return LaranetResponse.Fail("Unable to process request.");
 return LaranetResponse.Create(data, statusCode: 202, message: "...");
 ```

@@ -34,7 +34,7 @@ public class PermissionInspectionTests
 
         var role = await db.Roles.SingleAsync();
         var user = await db.Users.SingleAsync();
-        var permission = new PermissionEntity { Name = "students.view" };
+        var permission = new PermissionEntity { Name = "users.view" };
         db.Permissions.Add(permission);
         await db.SaveChangesAsync();
 
@@ -71,11 +71,11 @@ public class PermissionInspectionTests
             .GetSnapshotAsync();
 
         Assert.Contains(snapshot.Roles, r => r.Name == "Administrator");
-        Assert.Contains(snapshot.Permissions, p => p.Name == "students.view");
+        Assert.Contains(snapshot.Permissions, p => p.Name == "users.view");
         Assert.Single(snapshot.UserRoles);
         Assert.Single(snapshot.UserClaims);
         Assert.Single(snapshot.UserLogins);
-        Assert.Contains(snapshot.RolePermissions, rp => rp.PermissionName == "students.view");
+        Assert.Contains(snapshot.RolePermissions, rp => rp.PermissionName == "users.view");
         Assert.Contains(snapshot.UserPermissions, up => up.IsDenied);
         Assert.All(snapshot.UserTokens, token => Assert.Equal("***", token.Value));
         Assert.DoesNotContain("super-secret-token", snapshot.UserTokens.Select(t => t.Value));

@@ -6,4 +6,4 @@ namespace Laranet.Tests.Unit.DependencyInjection.Alternate;
 /// A second repository with the same conventional name in another namespace, used to
 /// exercise ambiguity detection.
 /// </summary>
-public sealed class StudentRepository : IStudentRepository;
+public sealed class UserRepository : IUserRepository;

@@ -69,8 +69,8 @@ else
         <table class="data-table">
             <thead>
                 <tr>
-                    <th><a href="@sortUrl("Name")">Name@sortIndicator("Name")</a></th>
-                    <th><a href="@sortUrl("Email")">Email@sortIndicator("Email")</a></th>
+                    <th><a href="@sortUrl("Name")">Name @(sortIndicator("Name"))</a></th>
+                    <th><a href="@sortUrl("Email")">Email @(sortIndicator("Email"))</a></th>
                     <th>Status</th>
                     <th>Created</th>
                 </tr>

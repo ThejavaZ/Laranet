@@ -4,7 +4,7 @@
 > reviewed and approved before any production code, template, or CLI change is made.
 >
 > **Reference application:** `NexoSchool` (`/home/javiersg/Desarrollo/Pruebas/Nexo-Escolar/NexoSchool`),
-> generated from the `laranet` template and extended with a real `Student` domain.
+> generated from the `laranet` template and extended with a real domain.
 
 ## 1. Scope and guiding principle
 
@@ -64,7 +64,7 @@ Thirteen production packages at `0.4.13`: `Laranet`, `Laranet.Data`,
 | `src/Laranet.Cli/Templates/Laranet/Config/ServicesConfig.tpl` | Manual `AddScoped<IUserRepository, UserRepository>()`, `AddScoped<IUserService, UserService>()`, `AddScoped<AdminSeeder>()`, `AddSingleton(TimeProvider.System)`, `AddSingleton<JwtTokenService>()`. |
 | `src/Laranet.Cli/Templates/Laranet/Program.tpl` | Explicit one-line-per-concern index of `Add*Configuration(...)` calls. |
 
-`NexoSchool/Config/ServicesConfig.cs` repeats the same pattern for `Student`:
+`NexoSchool/Config/ServicesConfig.cs` repeats the same pattern for its domain entity:
 four `AddScoped` pairs plus seeder, `TimeProvider`, and `JwtTokenService`.
 
 `docs/concepts/dependency-injection.md` states there is no `AddLaranet()` method and no
@@ -93,7 +93,7 @@ rejects assembly scanning by default for modules.
 - `Config/AuthenticationConfig.tpl` — `JwtBearerEvents.OnChallenge` writes a 401
   `problem+json` body (`code: "auth.unauthenticated"`).
 - `Config/ValidationConfig.tpl` — `services.AddLaranetValidation(typeof(ValidationConfig).Assembly)`.
-- `App/Http/Controllers/UserController.tpl` and `NexoSchool/StudentController.cs` —
+- `App/Http/Controllers/UserController.tpl` and the reference application's controller —
   native `Ok(...)`, `CreatedAtAction(...)`, `NotFound()`, `NoContent()`, plus
   `WritePaginationHeaders(Response)` and `PagedResult<T>` body.
 - `docs/guides/error-handling.md` explicitly states Laranet does **not** introduce an
@@ -163,7 +163,7 @@ rejects assembly scanning by default for modules.
    are produced by three separate mechanisms (middleware, validation filter, JWT events).
    Frontend consumers must branch on body shape and status code.
 3. **No permission model beyond `[Authorize]`:** there is no way to protect an endpoint
-   by a named permission such as `students.view` or grant direct exceptions to a user,
+   by a named permission such as `users.view` or grant direct exceptions to a user,
    without writing a custom authorization handler in each application.
 4. **No first-class way to opt into cross-cutting capabilities:** adding a Laranet
    module to an existing project is manual (package, DI, config, migrations) and
@@ -261,12 +261,12 @@ proposed collection JSON. `WritePaginationHeaders` continues to emit `X-*` heade
 
 ```csharp
 // Controllers (IActionResult):
-return LaranetResponse.Ok(resource, message: "Student retrieved successfully.");
-return LaranetResponse.Created(resource, message: "Student created successfully.");
+return LaranetResponse.Ok(resource, message: "User retrieved successfully.");
+return LaranetResponse.Created(resource, message: "User created successfully.");
 return LaranetResponse.CreatedAtAction(nameof(Show), new { id }, resource);
-return LaranetResponse.Success("Student deleted successfully.");   // HTTP 200
+return LaranetResponse.Success("User deleted successfully.");   // HTTP 200
 return LaranetResponse.NoContent();                                 // HTTP 204, empty
-return LaranetResponse.NotFound("Student not found.");
+return LaranetResponse.NotFound("User not found.");
 return LaranetResponse.Fail("Unable to process request.");
 return LaranetResponse.Validation(errors);                          // HTTP 422 by default
 return LaranetResponse.Create(data, statusCode: 202, message: "...");
@@ -321,7 +321,7 @@ consistent frontend contract outweighs the previous native-first position.
 | --- | --- | --- |
 | `AspNetRoles` (Identity, reused) | Role catalog | Existing |
 | `AspNetUserRoles` (Identity, reused) | User ↔ role | Existing |
-| `Permissions` (**new**) | Permission catalog (`"students.view"`) | `Id`, `Name` unique, `Description` |
+| `Permissions` (**new**) | Permission catalog (`"users.view"`) | `Id`, `Name` unique, `Description` |
 | `RolePermissions` (**new**) | Role ↔ permission | `(RoleId, PermissionId)` unique composite, FKs to `AspNetRoles` and `Permissions` |
 | `UserPermissions` (**new**) | Direct grants and explicit denials | `UserId`, `PermissionId`, `IsDenied` bool, unique `(UserId, PermissionId)`, FKs to `AspNetUsers` and `Permissions` |
 
@@ -331,17 +331,17 @@ two sources of truth. Role CRUD delegates to `RoleManager<IdentityRole>`.
 **API (proposed):**
 
 ```csharp
-await permissionService.AssignToRoleAsync("Administrator", "students.create");
-await permissionService.RevokeFromRoleAsync("Administrator", "students.create");
-await permissionService.AssignToUserAsync(userId, "students.delete");
-await permissionService.DenyToUserAsync(userId, "students.delete");
+await permissionService.AssignToRoleAsync("Administrator", "users.create");
+await permissionService.RevokeFromRoleAsync("Administrator", "users.create");
+await permissionService.AssignToUserAsync(userId, "users.delete");
+await permissionService.DenyToUserAsync(userId, "users.delete");
 var effective = await permissionService.GetEffectivePermissionsAsync(userId);
-var allowed = await permissionService.HasPermissionAsync(userId, "students.view");
+var allowed = await permissionService.HasPermissionAsync(userId, "users.view");
 
-[Permission("students.view")]        // implements IAuthorizeData
+[Permission("users.view")]        // implements IAuthorizeData
 [HttpGet]
 public IActionResult Index() => ...
-// Equivalent to [Authorize(Policy = "students.view")] via a policy provider
+// Equivalent to [Authorize(Policy = "users.view")] via a policy provider
 ```
 
 **Authorization & precedence:**
@@ -412,7 +412,7 @@ Deferred (do **not** implement now, per "commands only for features that already
 | Integration (SQLite + WebApplicationFactory) | Controller responses with `LaranetResponse` + `[ApiController]` 400 vs opt-in 422; `ErrorHandlingMiddleware` coexistence; `PagedResult<T>` + `ApiResponse` JSON contract; permission authorization end-to-end with Identity roles + direct grants/denials + cache invalidation. |
 | CLI | `install:permission` on a generated `laranet` project: dry-run, repeated runs (idempotency), edited-file protection, csproj package insertion, `--migration` gating, `doctor` compatibility check. |
 | Compatibility | `dotnet pack` with baseline `0.4.9`, `verify-packages.sh`, `verify-templates.sh`, `verify-generators.sh`, `verify-crud-profiles.sh`. |
-| Real application | Validate the approved phases on `NexoSchool` (Student controller + DI + permissions) before adopting them in the flagship template. |
+| Real application | Validate the approved phases on `NexoSchool` (User controller + DI + permissions) before adopting them in the flagship template. |
 
 ---
 
@@ -465,14 +465,14 @@ Each phase is a small, reviewable commit/PR with `dotnet test`, `dotnet format
 
 ## 9. Acceptance criteria
 
-- **DI:** `builder.Services.AddLaranet()` registers `IStudentRepository → StudentRepository`
-  and `IStudentService → StudentService` as Scoped in `NexoSchool`; explicit registrations
+- **DI:** `builder.Services.AddLaranet()` registers `I{Entity}Repository → {Entity}Repository`
+  and `I{Entity}Service → {Entity}Service` as Scoped in the reference application; explicit registrations
   win; ambiguity fails fast; `DbContext` is never auto-registered; no duplicate validators.
 - **Responses:** `LaranetResponse.Ok/Created/Success/NotFound/Fail/NoContent` produce the
   proposed JSON with `code == HTTP status`; `PagedResult<T>` metadata appears under `meta`
   while `X-*` headers remain; 204 has no body; native `Ok`/`ProblemDetails` still work
   untouched; 422 validation is opt-in.
-- **Permissions:** `[Permission("students.view")]` authorizes via native ASP.NET Core
+- **Permissions:** `[Permission("users.view")]` authorizes via native ASP.NET Core
   policies using `IdentityRole` + `Permissions`/`RolePermissions`/`UserPermissions`;
   direct denial overrides role grant; cache invalidates on writes; no `Roles`/`UserRoles`
   duplicate tables.

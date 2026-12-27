@@ -92,7 +92,7 @@ public class InstallPermissionTests
 
         var docs = File.ReadAllText(directory.GetPath("docs", "PERMISSION.md"));
         Assert.Contains("ApplyLaranetPermissions()", docs);
-        Assert.Contains("[Permission(\"students.view\")]", docs);
+        Assert.Contains("[Permission(\"users.view\")]", docs);
 
         var csproj = File.ReadAllText(directory.GetPath("App.csproj"));
         Assert.Equal(

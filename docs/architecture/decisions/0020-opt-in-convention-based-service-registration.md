@@ -16,7 +16,7 @@ services.AddScoped<IUserRepository, UserRepository>();
 services.AddScoped<IUserService, UserService>();
 ```
 
-A real application (`NexoSchool`) repeats the same four lines for `Student`, plus
+A real application (`NexoSchool`) repeats the same four lines for its domain entity, plus
 seeder, `TimeProvider`, and `JwtTokenService`. Forgetting one line fails at runtime,
 and an incorrect lifetime can capture a scoped `AppDbContext` inside a singleton.
 

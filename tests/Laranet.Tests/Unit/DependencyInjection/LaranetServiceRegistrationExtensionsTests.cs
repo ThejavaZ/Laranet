@@ -1,7 +1,7 @@
 using Laranet.Tests.Unit.DependencyInjection.Fixtures;
 using Microsoft.Extensions.DependencyInjection;
-using AlternateStudentRepository = Laranet.Tests.Unit.DependencyInjection.Alternate.StudentRepository;
-using FixtureStudentRepository = Laranet.Tests.Unit.DependencyInjection.Fixtures.StudentRepository;
+using AlternateUserRepository = Laranet.Tests.Unit.DependencyInjection.Alternate.UserRepository;
+using FixtureUserRepository = Laranet.Tests.Unit.DependencyInjection.Fixtures.UserRepository;
 
 namespace Laranet.Tests.Unit.DependencyInjection;
 
@@ -9,7 +9,7 @@ public class LaranetServiceRegistrationExtensionsTests
 {
     private static readonly Type[] SpecialFixtures =
     [
-        typeof(AlternateStudentRepository),
+        typeof(AlternateUserRepository),
         typeof(SingletonService),
         typeof(FakeRepository),
         typeof(OrderValidatorService),
@@ -21,13 +21,13 @@ public class LaranetServiceRegistrationExtensionsTests
         var services = CreateServices();
 
         var repository = Assert.Single(
-            services, descriptor => descriptor.ServiceType == typeof(IStudentRepository));
-        Assert.Equal(typeof(FixtureStudentRepository), repository.ImplementationType);
+            services, descriptor => descriptor.ServiceType == typeof(IUserRepository));
+        Assert.Equal(typeof(FixtureUserRepository), repository.ImplementationType);
         Assert.Equal(ServiceLifetime.Scoped, repository.Lifetime);
 
         var service = Assert.Single(
-            services, descriptor => descriptor.ServiceType == typeof(IStudentService));
-        Assert.Equal(typeof(StudentService), service.ImplementationType);
+            services, descriptor => descriptor.ServiceType == typeof(IUserService));
+        Assert.Equal(typeof(UserService), service.ImplementationType);
         Assert.Equal(ServiceLifetime.Scoped, service.Lifetime);
 
         using var provider = services.BuildServiceProvider(
@@ -35,10 +35,10 @@ public class LaranetServiceRegistrationExtensionsTests
 
         using var scope = provider.CreateScope();
 
-        Assert.IsType<FixtureStudentRepository>(
-            scope.ServiceProvider.GetRequiredService<IStudentRepository>());
-        Assert.IsType<StudentService>(
-            scope.ServiceProvider.GetRequiredService<IStudentService>());
+        Assert.IsType<FixtureUserRepository>(
+            scope.ServiceProvider.GetRequiredService<IUserRepository>());
+        Assert.IsType<UserService>(
+            scope.ServiceProvider.GetRequiredService<IUserService>());
     }
 
     [Fact]
@@ -47,21 +47,21 @@ public class LaranetServiceRegistrationExtensionsTests
         var services = CreateServices();
         services.AddLaranet(options => ExcludeSpecials(options));
 
-        Assert.Single(services, descriptor => descriptor.ServiceType == typeof(IStudentRepository));
-        Assert.Single(services, descriptor => descriptor.ServiceType == typeof(IStudentService));
+        Assert.Single(services, descriptor => descriptor.ServiceType == typeof(IUserRepository));
+        Assert.Single(services, descriptor => descriptor.ServiceType == typeof(IUserService));
     }
 
     [Fact]
     public void AddLaranet_ShouldNeverOverrideExplicitRegistrations()
     {
         var services = new ServiceCollection();
-        services.AddScoped<IStudentService, CustomStudentService>();
+        services.AddScoped<IUserService, CustomUserService>();
 
         CreateServices(services);
 
         var descriptor = Assert.Single(
-            services, candidate => candidate.ServiceType == typeof(IStudentService));
-        Assert.Equal(typeof(CustomStudentService), descriptor.ImplementationType);
+            services, candidate => candidate.ServiceType == typeof(IUserService));
+        Assert.Equal(typeof(CustomUserService), descriptor.ImplementationType);
     }
 
     [Fact]
@@ -72,28 +72,28 @@ public class LaranetServiceRegistrationExtensionsTests
             options.ScanRepositories = false;
         });
 
-        Assert.DoesNotContain(services, d => d.ServiceType == typeof(IStudentRepository));
-        Assert.Contains(services, d => d.ServiceType == typeof(IStudentService));
+        Assert.DoesNotContain(services, d => d.ServiceType == typeof(IUserRepository));
+        Assert.Contains(services, d => d.ServiceType == typeof(IUserService));
     }
 
     [Fact]
     public void AddLaranet_ShouldExcludeTypesWithOptions()
     {
         var services = CreateServices(configure: options =>
-            options.Exclude<FixtureStudentRepository>());
+            options.Exclude<FixtureUserRepository>());
 
-        Assert.DoesNotContain(services, d => d.ServiceType == typeof(IStudentRepository));
-        Assert.Contains(services, d => d.ServiceType == typeof(IStudentService));
+        Assert.DoesNotContain(services, d => d.ServiceType == typeof(IUserRepository));
+        Assert.Contains(services, d => d.ServiceType == typeof(IUserService));
     }
 
     [Fact]
     public void AddLaranet_ShouldFail_WhenMultipleImplementationsAreAmbiguous()
     {
         var exception = Assert.Throws<InvalidOperationException>(
-            () => CreateServices(includeSpecial: [typeof(AlternateStudentRepository)]));
+            () => CreateServices(includeSpecial: [typeof(AlternateUserRepository)]));
 
         Assert.Contains("Multiple implementations", exception.Message, StringComparison.Ordinal);
-        Assert.Contains(nameof(IStudentRepository), exception.Message, StringComparison.Ordinal);
+        Assert.Contains(nameof(IUserRepository), exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -101,11 +101,11 @@ public class LaranetServiceRegistrationExtensionsTests
     {
         var services = CreateServices(
             configure: options => options.AllowMultipleImplementations = true,
-            includeSpecial: [typeof(AlternateStudentRepository)]);
+            includeSpecial: [typeof(AlternateUserRepository)]);
 
         Assert.Equal(
             2,
-            services.Count(descriptor => descriptor.ServiceType == typeof(IStudentRepository)));
+            services.Count(descriptor => descriptor.ServiceType == typeof(IUserRepository)));
     }
 
     [Fact]
@@ -144,7 +144,7 @@ public class LaranetServiceRegistrationExtensionsTests
 
         services.AddLaranet(options =>
         {
-            options.Assemblies = [typeof(FixtureStudentRepository).Assembly];
+            options.Assemblies = [typeof(FixtureUserRepository).Assembly];
             ExcludeSpecials(options, includeSpecial);
             configure?.Invoke(options);
         });

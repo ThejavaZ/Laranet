@@ -29,10 +29,10 @@ public class LaranetResponseTests
     public void Created_ShouldSetLocationAndStatus201()
     {
         var result = Assert.IsType<CreatedResult>(
-            LaranetResponse.Created(42, "Created.", "/api/students/42"));
+            LaranetResponse.Created(42, "Created.", "/api/users/42"));
 
         Assert.Equal(201, result.StatusCode);
-        Assert.Equal("/api/students/42", result.Location);
+        Assert.Equal("/api/users/42", result.Location);
 
         var envelope = Assert.IsType<ApiResponse<int>>(result.Value);
         Assert.Equal(201, envelope.Code);
@@ -56,14 +56,14 @@ public class LaranetResponseTests
     [Fact]
     public void Success_ShouldReturn200WithMessageAndNoData()
     {
-        var result = Assert.IsType<ObjectResult>(LaranetResponse.Success("Student deleted successfully."));
+        var result = Assert.IsType<ObjectResult>(LaranetResponse.Success("User deleted successfully."));
 
         Assert.Equal(200, result.StatusCode);
 
         var envelope = Assert.IsType<ApiResponse<object?>>(result.Value);
         Assert.True(envelope.Success);
         Assert.Equal(200, envelope.Code);
-        Assert.Equal("Student deleted successfully.", envelope.Message);
+        Assert.Equal("User deleted successfully.", envelope.Message);
         Assert.Null(envelope.Data);
     }
 
@@ -81,7 +81,7 @@ public class LaranetResponseTests
     }
 
     [Theory]
-    [InlineData(404, "Student not found.")]
+    [InlineData(404, "User not found.")]
     [InlineData(400, "The request failed.")]
     public void ErrorHelpers_ShouldSetFailureEnvelopeWithMatchingStatus(int status, string message)
     {
@@ -129,7 +129,7 @@ public class LaranetResponseTests
         var page = new PagedResult<int>([11, 12], page: 2, pageSize: 2, totalCount: 10);
         var context = CreateHttpContext();
 
-        var result = Assert.IsType<ObjectResult>(LaranetResponse.Paged(page, context.Response, "Students retrieved."));
+        var result = Assert.IsType<ObjectResult>(LaranetResponse.Paged(page, context.Response, "Users retrieved."));
 
         Assert.Equal(200, result.StatusCode);
         Assert.Equal("10", context.Response.Headers["X-Total-Count"]);
@@ -139,7 +139,7 @@ public class LaranetResponseTests
 
         var envelope = Assert.IsType<PagedApiResponse<int>>(result.Value);
         Assert.Equal([11, 12], envelope.Data);
-        Assert.Equal("Students retrieved.", envelope.Message);
+        Assert.Equal("Users retrieved.", envelope.Message);
 
         var meta = Assert.IsType<PagedResponseMeta>(envelope.Meta);
         Assert.Equal(2, meta.Page);
@@ -153,7 +153,7 @@ public class LaranetResponseTests
     [Fact]
     public async Task LaranetResults_ShouldSerializeCamelCaseContract()
     {
-        var result = LaranetResults.Ok(new StudentDto(1, "Javier"), "Retrieved.");
+        var result = LaranetResults.Ok(new UserDto(1, "Javier"), "Retrieved.");
         var context = CreateHttpContext();
 
         await result.ExecuteAsync(context);
@@ -186,10 +186,10 @@ public class LaranetResponseTests
     {
         var context = CreateHttpContext();
 
-        await LaranetResults.Created(new StudentDto(3, "Ana"), "/api/students/3").ExecuteAsync(context);
+        await LaranetResults.Created(new UserDto(3, "Ana"), "/api/users/3").ExecuteAsync(context);
 
         Assert.Equal(201, context.Response.StatusCode);
-        Assert.Equal("/api/students/3", context.Response.Headers.Location);
+        Assert.Equal("/api/users/3", context.Response.Headers.Location);
     }
 
     [Fact]
@@ -245,7 +245,7 @@ public class LaranetResponseTests
         return result.ExecuteResultAsync(actionContext);
     }
 
-    private sealed record StudentDto(int Id, string Name);
+    private sealed record UserDto(int Id, string Name);
 
     private sealed class TestController : LaranetControllerBase
     {

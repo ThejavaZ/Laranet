@@ -2,16 +2,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Laranet.Tests.Unit.DependencyInjection.Fixtures;
 
-public interface IStudentRepository;
-public sealed class StudentRepository : IStudentRepository;
+public interface IUserRepository;
+public sealed class UserRepository : IUserRepository;
 
-public interface IStudentService;
-public sealed class StudentService(IStudentRepository repository) : IStudentService
+public interface IUserService;
+public sealed class UserService(IUserRepository repository) : IUserService
 {
-    public IStudentRepository Repository => repository;
+    public IUserRepository Repository => repository;
 }
 
-public sealed class CustomStudentService : IStudentService;
+public sealed class CustomUserService : IUserService;
 
 public interface ISingletonService;
 public sealed class SingletonService : ISingletonService;

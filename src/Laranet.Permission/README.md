@@ -43,20 +43,20 @@ Create the tables with a normal EF Core migration:
 ## Usage
 
 ```csharp
-[Permission("students.view")]
+[Permission("users.view")]
 [HttpGet]
 public IActionResult Index() => ...
 ```
 
-Equivalent to `[Authorize(Policy = "students.view")]` through a policy provider that
+Equivalent to `[Authorize(Policy = "users.view")]` through a policy provider that
 synthesizes permission policies; explicitly registered `AuthorizationOptions` policies
 always win.
 
 ```csharp
-await permissions.CreatePermissionAsync("students.view");
-await permissions.AssignToRoleAsync("Administrator", "students.view");
-await permissions.AssignToUserAsync(userId, "students.delete");
-await permissions.DenyToUserAsync(userId, "students.delete");
+await permissions.CreatePermissionAsync("users.view");
+await permissions.AssignToRoleAsync("Administrator", "users.view");
+await permissions.AssignToUserAsync(userId, "users.delete");
+await permissions.DenyToUserAsync(userId, "users.delete");
 var effective = await permissions.GetEffectivePermissionsAsync(userId);
 ```
 
