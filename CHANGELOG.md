@@ -23,6 +23,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - `Laranet.Mail`: optional MailKit-based `IMailable`/`IMailer` integration with Mailpit
   defaults (ADR-0024).
 - `make:enum` with `--values`, `--type` and `--flags`, and `make:mail` with `--fields`.
+- `laranet install:mail` installs `Laranet.Mail` with Mailpit defaults in `appsettings.json`
+  and `Smtp__Host=mailpit` in `docker-compose.yml`, idempotently.
 - Shared `InstallerSupport` helpers unifying validation, package insertion, and
   manifest-aware file writing across `install:*` commands.
 

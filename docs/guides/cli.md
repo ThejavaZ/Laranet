@@ -301,6 +301,23 @@ The command is idempotent and leaves the project compiling:
 `install:auth` and `install:pagination` are not implemented: Identity/JWT and pagination
 are already part of the flagship template.
 
+## Install mail with Mailpit defaults
+
+`laranet install:mail` configures `Laranet.Mail` on an existing .NET 10 project:
+
+```bash
+laranet install:mail [--output <dir>] [--dry-run] [--force]
+laranet make:mail Welcome --fields "Name:string,Link:string"
+```
+
+It adds the `Laranet.Mail` package once, generates `Config/MailConfig.cs` and
+`docs/MAIL.md`, inserts the `Smtp` section in `appsettings.json` (Mailpit defaults:
+`localhost:1025`), and sets `Smtp__Host: mailpit` on the `app` service in
+`docker-compose.yml`. Existing user values are preserved and `--dry-run`/`--force` are
+honoured. Add `builder.Services.AddMailConfiguration(builder.Configuration);` once in
+`Program.cs` and inject `IMailer` to send `IMailable` messages. View sent messages at
+`http://localhost:8025`.
+
 ## Install the experimental Admin panel
 
 `laranet install:admin` configures the optional Admin integration without overwriting

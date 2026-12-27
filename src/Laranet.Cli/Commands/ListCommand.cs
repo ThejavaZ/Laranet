@@ -46,6 +46,7 @@ internal static class ListCommand
         {
             "install:permission",
             "install:admin",
+            "install:mail",
             "admin:install",
             "admin:resource",
             "admin:user",
@@ -79,6 +80,7 @@ internal static class ListCommand
         ["make:config"] = "Generates options and registration code.",
         ["install:permission"] = "Installs the optional roles and permissions integration.",
         ["install:admin"] = "Installs the experimental admin panel with EF Core adapter.",
+        ["install:mail"] = "Installs optional Laranet.Mail with Mailpit defaults.",
         ["admin:install"] = "Installs the admin panel in the application.",
         ["admin:resource"] = "Generates an AdminResource class for an entity.",
         ["admin:user"] = "Generates a seeder for the first admin user.",

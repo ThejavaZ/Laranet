@@ -29,6 +29,7 @@ internal static class CliApplication
         rootCommand.Subcommands.Add(MigrationCommands.CreateMakeMigration(output, error));
         rootCommand.Subcommands.Add(InstallCommands.CreatePermission(output, error));
         rootCommand.Subcommands.Add(InstallAdminCommand.Create(output, error));
+        rootCommand.Subcommands.Add(InstallMailCommand.Create(output, error));
 
         foreach (var command in MakeCommands.Create(output, error, input))
         {

@@ -169,13 +169,13 @@ testable.
 
 ## Implementation phases
 
-1. **Phase 1:** ADR acceptance, `Laranet.Mail` v1 (`IMailable`, `IMailer`, `MailOptions`,
-   `AddLaranetMail`), `make:mail` without views, `make:enum`, and shared `InstallerSupport`
-   refactor.
-2. **Phase 2:** `install:mail` (packages, `MailConfig.cs`, `appsettings.json` and
-   `docker-compose.yml` patches, `docs/MAIL.md`).
-3. **Phase 3:** `--view` support (Razor `Views/Mail/*.cshtml` rendering via native
-   `IRazorViewEngine`), docs, tests, and full verification.
+1. **Phase 1 (IMPLEMENTED):** ADR acceptance, `Laranet.Mail` v1 (`IMailable`,
+   `IMailer`, `MailOptions`, `AddLaranetMail`), `make:mail` without views, `make:enum`,
+   and shared `InstallerSupport` refactor.
+2. **Phase 2 (IMPLEMENTED):** `install:mail` (packages, `MailConfig.cs`,
+   `appsettings.json` and `docker-compose.yml` patches, `docs/MAIL.md`).
+3. **Phase 3 (PENDING):** `--view` support (Razor `Views/Mail/*.cshtml` rendering via
+   native `IRazorViewEngine`), docs, tests, and full verification.
 
 ## Confirmation
 
