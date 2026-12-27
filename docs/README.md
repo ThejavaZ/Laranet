@@ -141,7 +141,7 @@ NuGet packages.
 
 ## Project Status
 
-The current release is **0.4.12** and targets **.NET 10**.
+The current release is **0.4.13** and targets **.NET 10**.
 
 Laranet is evolving toward its first stable release. Published packages are marked
 as such in the package and API references; experimental and planned modules are

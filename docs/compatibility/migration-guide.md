@@ -11,14 +11,12 @@ documented in the [changelog](../../CHANGELOG.md) and in this guide.
 
 ## Current release status
 
-The current release is `0.4.12`. It adds the idempotent `install:admin` command,
-Admin configuration and route scaffolding, `doctor` diagnostics for feature integration
-conflicts, and read-only Identity inspection endpoints. It also fixes
-`install:permission` so it patches the Identity `DbContext` and leaves the project
-compiling. The previous `0.4.11` release added the interactive project wizard,
-vanilla CSS/JS components, automatic DI, optional HTTP response envelopes,
-Identity-based permissions, and the initial `install:permission` command. The
-experimental Admin packages remain outside the compatibility promise.
+The current release is `0.4.13`. It adds the branded flagship UI, reusable Razor
+components, cookie-based web authentication views, Profile and Users screens, and
+`make:component`. The previous `0.4.12` release added the idempotent `install:admin`
+command, Admin configuration and route scaffolding, `doctor` diagnostics, and
+read-only Identity inspection endpoints. The experimental Admin packages remain
+outside the compatibility promise.
 
 This page is the place where each published migration will be recorded.
 
@@ -34,6 +32,14 @@ This page is the place where each published migration will be recorded.
   the project. Register the new context with one line in `Program.cs` and pass
   `--context <type>` to `make:migration`, `migrate`, and `migrate:fresh`. `--seed`
   continues to apply only to the default `AppDbContext`.
+
+### Upgrading to 0.4.13
+
+- Generated flagship applications now include the branded Razor UI, shared components,
+  cookie-based `/login`, `/register`, `/forgot-password`, `/reset-password`, `/profile`,
+  and `/users` views. Existing JWT endpoints under `/api/Auth/*` remain unchanged.
+- Existing applications can generate reusable partials with
+  `laranet make:component <Name>`.
 
 ## Upgrading between versions
 

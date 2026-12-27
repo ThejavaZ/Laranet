@@ -11,5 +11,5 @@ independent of EF Core.
 builder.Services.AddScoped<IAdminDataAdapter, EfCoreAdminDataAdapter>();
 ```
 
-The package is published in the `0.4.12` release train, but remains experimental.
+The package is published in the `0.4.13` release train, but remains experimental.
 Validate it against your application before relying on the API.

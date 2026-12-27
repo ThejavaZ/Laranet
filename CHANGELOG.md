@@ -4,19 +4,7 @@ All notable changes to Laranet will be documented in this file.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.4.12] - 2026-12-26
-
-### Added
-
-- `laranet install:admin` configures the experimental Admin panel with idempotent packages, configuration, routes, and optional standalone authentication scaffolding.
-
-- `laranet install:permission --endpoints` generates optional authenticated role and
-  permission endpoints plus `GET /api/audit/identity`, a read-only inspection of
-  Identity and permission tables with masked token values.
-- `install:permission` now patches the Identity `DbContext` idempotently so the project
-  compiles right after installation.
-
-## [Unreleased]
+## [0.4.13] - 2026-12-27
 
 ### Added
 
@@ -29,13 +17,23 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
   Password, Profile, and a searchable/paginated Users directory. JWT API endpoints
   remain unchanged.
 - `Laranet.Mail`: optional MailKit-based `IMailable`/`IMailer` integration with Mailpit
-  defaults (ADR-0024).
-- `make:enum` with `--values`, `--type` and `--flags`, and `make:mail` with `--fields` and
-  `--view` (native Razor HTML views with `IMailViewRenderer`).
-- `laranet install:mail` installs `Laranet.Mail` with Mailpit defaults in `appsettings.json`
-  and `Smtp__Host=mailpit` in `docker-compose.yml`, idempotently.
-- Shared `InstallerSupport` helpers unifying validation, package insertion, and
-  manifest-aware file writing across `install:*` commands.
+  defaults, `make:mail --view`, `make:enum`, and `install:mail` (ADR-0024).
+- Shared `InstallerSupport` helpers unifying package insertion and manifest-aware
+  writing across `install:*` commands.
+
+## [Unreleased]
+
+## [0.4.12] - 2026-12-26
+
+### Added
+
+- `laranet install:admin` configures the experimental Admin panel with idempotent packages, configuration, routes, and optional standalone authentication scaffolding.
+
+- `laranet install:permission --endpoints` generates optional authenticated role and
+  permission endpoints plus `GET /api/audit/identity`, a read-only inspection of
+  Identity and permission tables with masked token values.
+- `install:permission` now patches the Identity `DbContext` idempotently so the project
+  compiles right after installation.
 
 ## [0.4.11] - 2026-12-25
 

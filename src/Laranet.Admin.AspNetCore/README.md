@@ -31,7 +31,7 @@ Supported dashboard icons include `box`, `users`, `cart`, `file`, `tag`, `calend
 The built-in admin UI uses English consistently for its labels, actions, and messages.
 
 It does not include EF Core, Identity, a database provider, a custom view engine, or a
-JavaScript framework. The package is published in the `0.4.12` release train, but its
+JavaScript framework. The package is published in the `0.4.13` release train, but its
 API remains experimental.
 
 ### Standalone authentication

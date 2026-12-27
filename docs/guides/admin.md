@@ -1,7 +1,7 @@
 # Admin prototype
 
 > **Status:** Experimental prototype. The contracts are not a stable API. The three
-> Admin packages are published in `0.4.12` but remain outside the stable compatibility
+> Admin packages are published in `0.4.13` but remain outside the stable compatibility
 > promise.
 
 Sprint 20 validates a first administrative use case with:

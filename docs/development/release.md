@@ -20,6 +20,7 @@ Packages in a release:
 - `Laranet.Admin.AspNetCore`
 - `Laranet.Admin.EntityFrameworkCore`
 - `Laranet.Http`
+- `Laranet.Mail`
 - `Laranet.Permission`
 - `Laranet.Web`
 - `Laranet.Cli`
@@ -112,7 +113,7 @@ surface until its real-application validation and API review are complete (see t
    bash .github/scripts/verify-packages.sh artifacts/packages "$version"
    ```
 
-   The loop picks up all thirteen packages, including the two optional framework
+   The loop picks up all fourteen packages, including the two optional framework
    integrations and the three experimental `Laranet.Admin.*` packages;
    `verify-packages.sh` fails if any is missing.
 
@@ -120,8 +121,8 @@ surface until its real-application validation and API review are complete (see t
 7. Tag the commit and push the tag:
 
    ```bash
-   git tag v0.4.12
-   git push origin v0.4.12
+   git tag v0.4.13
+   git push origin v0.4.13
    ```
 
 The tag triggers `.github/workflows/release.yml`, which repeats the build, tests,
@@ -134,11 +135,11 @@ with a version input.
 
 The workflow:
 
-1. Resolves the version from the tag (`v0.4.12` becomes `0.4.12`).
+1. Resolves the version from the tag (`v0.4.13` becomes `0.4.13`).
 2. Verifies that every production project declares the same version.
 3. Restores, builds, and runs the full test suite.
-4. Packs the thirteen packages.
-5. Verifies that exactly ten `.nupkg` files were produced with the expected
+4. Packs the fourteen packages.
+5. Verifies that exactly fourteen `.nupkg` files were produced with the expected
    version and valid metadata.
 6. Generates an SPDX 2.2 SBOM over the packed files and uploads it as a
    `sbom-<version>` artifact.
@@ -181,7 +182,7 @@ the roadmap rather than being closed.
 Verify a downloaded package against the recorded attestations:
 
 ```bash
-gh attestation verify Laranet.Data.0.4.12.nupkg -R TheJavaZ/Laranet
+gh attestation verify Laranet.Data.0.4.13.nupkg -R TheJavaZ/Laranet
 ```
 
 ### Trusted Publishing
@@ -219,7 +220,7 @@ NuGet.org API key. The temporary key from the workflow is not available outside
 GitHub Actions.
 
 ```bash
-dotnet nuget push artifacts/packages/Laranet.0.4.12.nupkg \
+dotnet nuget push artifacts/packages/Laranet.0.4.13.nupkg \
   --api-key "$NUGET_API_KEY" \
   --source https://api.nuget.org/v3/index.json
 
@@ -235,7 +236,7 @@ dotnet nuget push artifacts/packages/Laranet.0.4.12.nupkg \
 3. Confirm the CLI installs and reports the expected version:
 
    ```bash
-   dotnet tool install --global Laranet.Cli --version 0.4.12
+   dotnet tool install --global Laranet.Cli --version 0.4.13
    laranet --version
    ```
 

@@ -20,5 +20,5 @@ The adapter supports provider-translatable search, filters, ordering, pagination
 mapping, CRUD, and convention-based soft delete. It also provides the persistent
 Admin authentication integration used by the Admin sample.
 
-This package is published in `0.4.12`, but remains experimental and should be
+This package is published in `0.4.13`, but remains experimental and should be
 validated against the application's provider before production use.
