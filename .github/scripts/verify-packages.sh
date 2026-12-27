@@ -22,13 +22,14 @@ mapfile -t packages < <(
        -o -name 'Laranet.Admin.EntityFrameworkCore.[0-9]*.nupkg' \
        -o -name 'Laranet.Cli.[0-9]*.nupkg' \
        -o -name 'Laranet.Http.[0-9]*.nupkg' \
+       -o -name 'Laranet.Mail.[0-9]*.nupkg' \
        -o -name 'Laranet.Permission.[0-9]*.nupkg' \
        -o -name 'Laranet.Web.[0-9]*.nupkg' \) \
     | sort
 )
 
-if [ "${#packages[@]}" -ne 13 ]; then
-  echo "::error::Expected exactly thirteen production packages, found ${#packages[@]}."
+if [ "${#packages[@]}" -ne 14 ]; then
+  echo "::error::Expected exactly fourteen production packages, found ${#packages[@]}."
   exit 1
 fi
 
@@ -40,6 +41,7 @@ validation_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.AspNetCore.
 di_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.DependencyInjection.[0-9]*.nupkg')"
 cli_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.Cli.[0-9]*.nupkg')"
 http_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.Http.[0-9]*.nupkg')"
+mail_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.Mail.[0-9]*.nupkg')"
 permission_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.Permission.[0-9]*.nupkg')"
 web_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.Web.[0-9]*.nupkg')"
 admin_package="$(find "$package_dir" -maxdepth 1 -name 'Laranet.Admin.[0-9]*.nupkg')"
@@ -54,6 +56,7 @@ validation_nuspec="$(unzip -p "$validation_package" '*.nuspec')"
 di_nuspec="$(unzip -p "$di_package" '*.nuspec')"
 cli_nuspec="$(unzip -p "$cli_package" '*.nuspec')"
 http_nuspec="$(unzip -p "$http_package" '*.nuspec')"
+mail_nuspec="$(unzip -p "$mail_package" '*.nuspec')"
 permission_nuspec="$(unzip -p "$permission_package" '*.nuspec')"
 web_nuspec="$(unzip -p "$web_package" '*.nuspec')"
 admin_nuspec="$(unzip -p "$admin_package" '*.nuspec')"

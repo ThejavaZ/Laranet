@@ -27,4 +27,6 @@ internal enum GeneratorKind
     Entity,
     EntityConfiguration,
     EntityDbSet,
+    Enum,
+    Mail,
 }

@@ -30,6 +30,7 @@ for project in \
   Laranet.Admin.AspNetCore \
   Laranet.Admin.EntityFrameworkCore \
   Laranet.Http \
+  Laranet.Mail \
   Laranet.Permission \
   Laranet.Web; do
   dotnet pack "$repository_root/src/$project/$project.csproj" \

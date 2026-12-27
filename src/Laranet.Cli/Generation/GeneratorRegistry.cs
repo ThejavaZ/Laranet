@@ -30,6 +30,8 @@ internal static class GeneratorRegistry
             [GeneratorKind.Entity] = new EntityGenerator(),
             [GeneratorKind.EntityConfiguration] = new EntityGenerator(),
             [GeneratorKind.EntityDbSet] = new EntityGenerator(),
+            [GeneratorKind.Enum] = new EnumGenerator(),
+            [GeneratorKind.Mail] = new MailGenerator(),
         };
 
     /// <summary>

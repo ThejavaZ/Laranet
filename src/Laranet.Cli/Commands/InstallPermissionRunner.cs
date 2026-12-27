@@ -47,11 +47,16 @@ internal static class InstallPermissionRunner
         TextWriter error)
     {
         var outputDirectory = Path.GetFullPath(parseResult.GetValue(outputOption) ?? ".");
-        var projectFile = ProjectResolver.Resolve(outputDirectory);
-        var projectDirectory = Path.GetDirectoryName(projectFile)!;
-        var projectContent = File.ReadAllText(projectFile);
+        var (projectFile, projectDirectory, projectContent) =
+            InstallerSupport.RequireNet10Project(outputDirectory);
 
-        ValidateProject(projectContent, projectFile);
+        if (!projectContent.Contains("Microsoft.AspNetCore.Identity.EntityFrameworkCore", StringComparison.Ordinal) &&
+            !projectContent.Contains("Microsoft.AspNetCore.Identity", StringComparison.Ordinal))
+        {
+            throw new CliException(
+                $"'{projectFile}' does not reference ASP.NET Core Identity. " +
+                "install:permission builds on Identity roles and users.");
+        }
 
         var baseNamespace = NamespaceResolver.Resolve(
             outputDirectory,
@@ -133,36 +138,35 @@ internal static class InstallPermissionRunner
                     """));
         }
 
-        var writer = new GenerationWriter(output, error, outputDirectory);
-        var result = writer.Write(
-            new GenerationPlan("Permission", files),
-            new GenerationOptions(force, dryRun));
+        var result = InstallerSupport.WriteFiles(
+            "Permission",
+            files,
+            outputDirectory,
+            force,
+            dryRun,
+            output,
+            error);
 
         if (result != 0)
         {
             return result;
         }
 
-        var hasPackage = PackageInstaller.HasPackage(outputDirectory, PermissionPackage);
+        InstallerSupport.EnsurePackages(
+            outputDirectory,
+            [PermissionPackage],
+            version,
+            output,
+            dryRun);
 
         if (dryRun)
         {
-            if (!hasPackage)
-            {
-                output.WriteLine($"would add      PackageReference {PermissionPackage} {version}");
-            }
-
             if (scaffoldMigration)
             {
                 output.WriteLine("would scaffold AddPermissions migration (not applied)");
             }
 
             return 0;
-        }
-
-        if (PackageInstaller.EnsurePackage(outputDirectory, PermissionPackage, version) is { } added)
-        {
-            output.WriteLine($"added          PackageReference {added} {version}");
         }
 
         if (scaffoldMigration)
@@ -252,22 +256,5 @@ internal static class InstallPermissionRunner
             """;
     }
 
-    private static void ValidateProject(string projectContent, string projectFile)
-    {
-        if (!projectContent.Contains("net10.0", StringComparison.Ordinal))
-        {
-            throw new CliException(
-                $"'{projectFile}' does not target net10.0. " +
-                "install:permission requires a .NET 10 project.");
-        }
-
-        if (!projectContent.Contains("Microsoft.AspNetCore.Identity.EntityFrameworkCore", StringComparison.Ordinal) &&
-            !projectContent.Contains("Microsoft.AspNetCore.Identity", StringComparison.Ordinal))
-        {
-            throw new CliException(
-                $"'{projectFile}' does not reference ASP.NET Core Identity. " +
-                "install:permission builds on Identity roles and users.");
-        }
-    }
 
 }

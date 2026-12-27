@@ -75,6 +75,7 @@ jobs:
             src/Laranet.Admin.EntityFrameworkCore/Laranet.Admin.EntityFrameworkCore.csproj \
             src/Laranet.Cli/Laranet.Cli.csproj \
             src/Laranet.Http/Laranet.Http.csproj \
+            src/Laranet.Mail/Laranet.Mail.csproj \
             src/Laranet.Web/Laranet.Web.csproj; do
             project_version="$(grep -oP '(?<=<Version>)[^<]+' "$project" | head -n 1)"
 
@@ -109,6 +110,7 @@ jobs:
           dotnet pack src/Laranet.Admin.EntityFrameworkCore/Laranet.Admin.EntityFrameworkCore.csproj --configuration Release --no-build --output artifacts/packages
           dotnet pack src/Laranet.Cli/Laranet.Cli.csproj --configuration Release --no-build --output artifacts/packages
           dotnet pack src/Laranet.Http/Laranet.Http.csproj --configuration Release --no-build --output artifacts/packages
+          dotnet pack src/Laranet.Mail/Laranet.Mail.csproj --configuration Release --no-build --output artifacts/packages
           dotnet pack src/Laranet.Permission/Laranet.Permission.csproj --configuration Release --no-build --output artifacts/packages
           dotnet pack src/Laranet.Web/Laranet.Web.csproj --configuration Release --no-build --output artifacts/packages
 

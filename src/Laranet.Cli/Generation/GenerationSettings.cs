@@ -16,7 +16,10 @@ internal sealed record GenerationSettings(
     ControllerProfile ControllerProfile = ControllerProfile.Api,
     bool WithInterface = false,
     bool ListQuery = false,
-    string? ConnectionName = null);
+    string? ConnectionName = null,
+    IReadOnlyList<string>? EnumValues = null,
+    string? EnumUnderlyingType = null,
+    bool EnumFlags = false);
 
 /// <summary>
 /// Settings used when generating a new project.

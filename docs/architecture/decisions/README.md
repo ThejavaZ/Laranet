@@ -33,6 +33,7 @@ Their purpose is to preserve architectural knowledge and provide transparency in
 | [0021](0021-optional-http-response-envelope.md) | Offer an Optional Standardized HTTP Response Envelope | Accepted |
 | [0022](0022-identity-based-permission-model.md) | Provide an Identity-Based Permission Model | Accepted |
 | [0023](0023-idempotent-cli-install-commands.md) | Idempotent CLI `install:*` Commands | Accepted |
+| [0024](0024-optional-mail-integration.md) | Provide an Optional Mail Integration and `make:mail` / `install:mail` | Accepted |
 
 ## ADR Status
 

@@ -27,6 +27,8 @@ internal sealed class TemplateCatalog
         [GeneratorKind.Entity] = "entity.tpl",
         [GeneratorKind.EntityConfiguration] = "entityconfiguration.tpl",
         [GeneratorKind.EntityDbSet] = "entitydbset.tpl",
+        [GeneratorKind.Enum] = "enum.tpl",
+        [GeneratorKind.Mail] = "mail.tpl",
     };
 
     private readonly string? directory;

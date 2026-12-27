@@ -49,10 +49,8 @@ internal static class InstallAdminRunner
         TextWriter error)
     {
         var outputDirectory = Path.GetFullPath(parseResult.GetValue(outputOption) ?? ".");
-        var projectFile = ProjectResolver.Resolve(outputDirectory);
-        var projectContent = File.ReadAllText(projectFile);
-
-        ValidateProject(projectContent, projectFile);
+        var (projectFile, _, projectContent) =
+            InstallerSupport.RequireNet10Project(outputDirectory);
 
         var baseNamespace = NamespaceResolver.Resolve(
             outputDirectory,
@@ -139,33 +137,26 @@ internal static class InstallAdminRunner
                     """));
         }
 
-        var writer = new GenerationWriter(output, error, outputDirectory);
-        var result = writer.Write(
-            new GenerationPlan("Admin", files),
-            new GenerationOptions(force, dryRun));
+        var result = InstallerSupport.WriteFiles(
+            "Admin",
+            files,
+            outputDirectory,
+            force,
+            dryRun,
+            output,
+            error);
 
         if (result != 0)
         {
             return result;
         }
 
-        foreach (var package in AdminPackages)
-        {
-            if (dryRun)
-            {
-                if (!PackageInstaller.HasPackage(outputDirectory, package))
-                {
-                    output.WriteLine($"would add      PackageReference {package} {version}");
-                }
-
-                continue;
-            }
-
-            if (PackageInstaller.EnsurePackage(outputDirectory, package, version) is { } added)
-            {
-                output.WriteLine($"added          PackageReference {added} {version}");
-            }
-        }
+        InstallerSupport.EnsurePackages(
+            outputDirectory,
+            AdminPackages,
+            version,
+            output,
+            dryRun);
 
         if (dryRun)
         {
@@ -306,13 +297,5 @@ internal static class InstallAdminRunner
             """;
     }
 
-    private static void ValidateProject(string projectContent, string projectFile)
-    {
-        if (!projectContent.Contains("net10.0", StringComparison.Ordinal))
-        {
-            throw new CliException(
-                $"'{projectFile}' does not target net10.0. " +
-                "install:admin requires a .NET 10 project.");
-        }
-    }
+
 }

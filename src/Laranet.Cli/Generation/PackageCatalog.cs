@@ -21,6 +21,7 @@ internal static class PackageCatalog
         new("Laranet.AspNetCore.Validation", ["validation"]),
         new("Laranet.DependencyInjection", ["di"]),
         new("Laranet.Http", ["http"]),
+        new("Laranet.Mail", ["mail"]),
         new("Laranet.Permission", ["permission"]),
         new("Laranet.Web", ["web"]),
         new("Laranet.Admin", ["admin"]),

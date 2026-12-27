@@ -42,6 +42,7 @@
     <ProjectReference Include="../../src/Laranet.DependencyInjection/Laranet.DependencyInjection.csproj" />
     <ProjectReference Include="../../src/Laranet.EntityFrameworkCore/Laranet.EntityFrameworkCore.csproj" />
     <ProjectReference Include="../../src/Laranet.Http/Laranet.Http.csproj" />
+    <ProjectReference Include="../../src/Laranet.Mail/Laranet.Mail.csproj" />
     <ProjectReference Include="../../src/Laranet.Permission/Laranet.Permission.csproj" />
     <ProjectReference Include="../../src/Laranet.Web/Laranet.Web.csproj" />
     <ProjectReference Include="../../samples/Laranet.Samples.Admin/Laranet.Samples.Admin.csproj" />

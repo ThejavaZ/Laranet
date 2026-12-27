@@ -10,6 +10,8 @@ internal static class GeneratorSupport
         {
             ["Models"] = ["App", "Models"],
             ["Contracts"] = ["App", "Http", "Contracts"],
+            ["Enums"] = ["App", "Enums"],
+            ["Mail"] = ["App", "Mail"],
             ["Controllers"] = ["App", "Http", "Controllers"],
             ["Services"] = ["App", "Services"],
             ["Services/Interfaces"] = ["App", "Services", "Interfaces"],

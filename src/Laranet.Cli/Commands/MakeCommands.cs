@@ -6,7 +6,7 @@ namespace Laranet.Cli.Commands;
 /// <summary>
 /// Creates the code generation commands.
 /// </summary>
-internal static class MakeCommands
+internal static partial class MakeCommands
 {
     public static IEnumerable<Command> Create(
         TextWriter output,
@@ -70,6 +70,10 @@ internal static class MakeCommands
         yield return CreateRequest(output, error, input);
 
         yield return CreateEntity(output, error, input);
+
+        yield return CreateEnum(output, error, input);
+
+        yield return CreateMail(output, error, input);
 
         yield return ApiResourceCommand.Create(output, error, input);
 
@@ -244,6 +248,143 @@ internal static class MakeCommands
 
         return command;
     }
+
+    private static Command CreateEnum(
+        TextWriter output,
+        TextWriter error,
+        TextReader input)
+    {
+        var arguments = new GeneratorArguments(
+            CommandSymbols.Name("The enum name."),
+            CommandSymbols.Output(),
+            CommandSymbols.Namespace(),
+            CommandSymbols.Force(),
+            CommandSymbols.DryRun(),
+            CommandSymbols.Flat(),
+            CommandSymbols.Interactive());
+        var values = new Option<string?>("--values")
+        {
+            Description = "Comma-separated enum members, such as \"Pending,Paid,Shipped\".",
+        };
+        var underlyingType = new Option<string>("--type")
+        {
+            Description = "The underlying type: int (default), string, byte, or long.",
+            DefaultValueFactory = _ => "int",
+        };
+        var flags = new Option<bool>("--flags")
+        {
+            Description = "Marks the enum with [Flags].",
+        };
+
+        var command = CommandSymbols.CreateGeneratorCommand(
+            "make:enum",
+            "Generates a C# enum.",
+            arguments);
+
+        command.Options.Add(values);
+        command.Options.Add(underlyingType);
+        command.Options.Add(flags);
+
+        command.SetAction(parseResult => GeneratorRunner.Run(
+            GeneratorKind.Enum,
+            parseResult,
+            arguments,
+            input,
+            output,
+            error,
+            parse => new GenerationSettings(
+                EnumValues: ParseEnumValues(parse.GetValue(values)),
+                EnumUnderlyingType: ParseEnumType(parse.GetValue(underlyingType)),
+                EnumFlags: parse.GetValue(flags))));
+
+        return command;
+    }
+
+    private static Command CreateMail(
+        TextWriter output,
+        TextWriter error,
+        TextReader input)
+    {
+        var arguments = new GeneratorArguments(
+            CommandSymbols.Name("The mail name."),
+            CommandSymbols.Output(),
+            CommandSymbols.Namespace(),
+            CommandSymbols.Force(),
+            CommandSymbols.DryRun(),
+            CommandSymbols.Flat(),
+            CommandSymbols.Interactive());
+        var fields = new Option<string?>("--fields")
+        {
+            Description =
+                "The mailable fields as Name:type pairs separated by commas. " +
+                "Defaults to no extra fields beyond the recipient.",
+        };
+
+        var command = CommandSymbols.CreateGeneratorCommand(
+            "make:mail",
+            "Generates an editable IMailable class for Laranet.Mail.",
+            arguments);
+
+        command.Options.Add(fields);
+
+        command.SetAction(parseResult => GeneratorRunner.Run(
+            GeneratorKind.Mail,
+            parseResult,
+            arguments,
+            input,
+            output,
+            error,
+            parse => new GenerationSettings(
+                Fields: CrudFieldParser.Parse(parse.GetValue(fields)))));
+
+        return command;
+    }
+
+    private static IReadOnlyList<string> ParseEnumValues(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return [];
+        }
+
+        var members = value
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(member => member.Trim())
+            .ToArray();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var member in members)
+        {
+            if (!IdentifierRegex().IsMatch(member))
+            {
+                throw new CliException(
+                    $"'{member}' is not a valid enum member. Use C# identifiers.");
+            }
+
+            if (!seen.Add(member))
+            {
+                throw new CliException($"Enum member '{member}' is declared more than once.");
+            }
+        }
+
+        return members;
+    }
+
+    private static string ParseEnumType(string? value)
+    {
+        return value?.Trim().ToLowerInvariant() switch
+        {
+            null or "" or "int" or "int32" => "int",
+            "string" => "string",
+            "byte" or "int8" => "byte",
+            "long" or "int64" => "long",
+            _ => throw new CliException(
+                "The enum type must be one of: int, string, byte, long."),
+        };
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^[A-Za-z_][A-Za-z0-9_]*$")]
+    private static partial System.Text.RegularExpressions.Regex IdentifierRegex();
 
     private static Command CreateEntity(
         TextWriter output,

@@ -10,7 +10,6 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 - `laranet install:admin` configures the experimental Admin panel with idempotent packages, configuration, routes, and optional standalone authentication scaffolding.
 
-
 - `laranet install:permission --endpoints` generates optional authenticated role and
   permission endpoints plus `GET /api/audit/identity`, a read-only inspection of
   Identity and permission tables with masked token values.
@@ -19,7 +18,13 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
-No changes yet.
+### Added
+
+- `Laranet.Mail`: optional MailKit-based `IMailable`/`IMailer` integration with Mailpit
+  defaults (ADR-0024).
+- `make:enum` with `--values`, `--type` and `--flags`, and `make:mail` with `--fields`.
+- Shared `InstallerSupport` helpers unifying validation, package insertion, and
+  manifest-aware file writing across `install:*` commands.
 
 ## [0.4.11] - 2026-12-25
 

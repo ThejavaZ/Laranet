@@ -80,7 +80,7 @@ Status legend:
 | `Laranet.Views` | View engine | Out of scope | Razor / Blazor |
 | `Laranet.Tasks` | Background jobs | Out of scope | Hangfire / Quartz.NET |
 | `Laranet.Cache` | Caching abstractions | Out of scope | `IMemoryCache` / Redis |
-| `Laranet.Mail` | Email abstractions | Out of scope | .NET mail libraries |
+| `Laranet.Mail` | Optional Mailable and SMTP integration | Optional integration per [ADR-0024](decisions/0024-optional-mail-integration.md) | `MailKit`, ASP.NET Core |
 | `Laranet.Storage` | File storage abstractions | Out of scope | Provider SDKs |
 | `Laranet.Logging` | Structured logging | Out of scope | `ILogger` |
 | `Laranet.Localization` | Internationalization | Out of scope | `IStringLocalizer` |
