@@ -66,6 +66,10 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
   `ITenantStore`/`ITenantService`, composable EF Core tenant query filters
   (`TenantId` with `CompanyId` alias) that preserve ADR-0009 soft-delete filters, and
   save-time tenant validation/stamping. Single-tenant projects are unaffected.
+- `laranet install:multitenancy` installs both packages idempotently, patches the
+  `DbContext`, `Program.cs`, middleware, and `appsettings.json`, and generates an
+  editable tenant catalog CRUD (`/tenants` and `/api/tenant`) with
+  `--identity-scope Shared|PerTenant`, `--require-tenant`, `--dry-run`, and `--force`.
 
 ### Fixed
 

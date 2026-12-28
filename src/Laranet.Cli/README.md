@@ -295,6 +295,7 @@ other properties that require human judgment.
 | `laranet make:mail <name>` | An editable `IMailable` class (`--fields`, `--view` for Razor HTML views) |
 | `laranet make:component <name>` | A reusable Razor partial in `Views/Shared/Components/` |
 | `laranet install:mail` | Installs optional `Laranet.Mail` with Mailpit defaults idempotently |
+| `laranet install:multitenancy` | Installs optional multi-tenancy and an editable tenant catalog CRUD idempotently |
 | `laranet make:admin-resource <name>` | Admin resource class with typed metadata |
 | `laranet admin:install` | Installs the admin panel in the application |
 | `laranet admin:resource <name>` | Generates an admin resource with auto-detection |

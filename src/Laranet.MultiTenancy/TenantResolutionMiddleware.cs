@@ -11,15 +11,15 @@ namespace Laranet.MultiTenancy;
 /// <param name="next">The next middleware.</param>
 /// <param name="resolver">The tenant resolver.</param>
 /// <param name="options">The configured options.</param>
-/// <param name="context">The scoped tenant context.</param>
 public sealed class TenantResolutionMiddleware(
     RequestDelegate next,
     ITenantResolver resolver,
-    IOptions<MultiTenancyOptions> options,
-    TenantContext context)
+    IOptions<MultiTenancyOptions> options)
 {
     /// <summary>Resolves the tenant and invokes the next middleware.</summary>
-    public async Task InvokeAsync(HttpContext httpContext)
+    public async Task InvokeAsync(
+        HttpContext httpContext,
+        TenantContext context)
     {
         var tenantId = await resolver.ResolveAsync(
             httpContext,

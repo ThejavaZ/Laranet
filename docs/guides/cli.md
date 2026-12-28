@@ -344,6 +344,28 @@ honoured. Add `builder.Services.AddMailConfiguration(builder.Configuration);` on
 `Program.cs` and inject `IMailer` to send `IMailable` messages. View sent messages at
 `http://localhost:8025`.
 
+## Install optional multi-tenancy
+
+`laranet install:multitenancy` adds the optional multi-tenancy packages and an editable
+tenant catalog CRUD to an existing .NET 10 project (ADR-0025):
+
+```bash
+laranet install:multitenancy [--output <dir>] [--dry-run] [--force]
+laranet install:multitenancy --identity-scope PerTenant --require-tenant
+```
+
+It adds `Laranet.MultiTenancy` and `Laranet.MultiTenancy.EntityFrameworkCore` once,
+patches the `DbContext` to implement `ITenantDbContext` with a composable
+`TenantId` query filter, inserts `AddMultiTenancyConfiguration(...)` in `Program.cs`
+and `TenantResolutionMiddleware` after authentication, writes `MultiTenancy` defaults
+in `appsettings.json`, and generates `/tenants` (cookie auth), `/api/tenant` (JWT auth),
+`Config/MultiTenancyConfig.cs`, and `docs/MULTITENANCY.md`. Existing user values and
+edited files are preserved unless `--force` is passed.
+
+Tenant resolution uses the Identity `TenantId` claim by default. `X-Tenant` is opt-in
+behind an allowlist and never enabled by default. Single-tenant projects need no
+installer and carry no multi-tenancy cost.
+
 ## Flagship UI and authentication
 
 The `laranet` template includes a branded, plain-CSS UI foundation with reusable

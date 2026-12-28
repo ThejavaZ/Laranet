@@ -75,11 +75,10 @@ public class MultiTenancyUnitTests
                 return Task.CompletedTask;
             },
             provider.GetRequiredService<ITenantResolver>(),
-            provider.GetRequiredService<IOptions<MultiTenancyOptions>>(),
-            provider.GetRequiredService<TenantContext>());
+            provider.GetRequiredService<IOptions<MultiTenancyOptions>>());
 
         var context = new DefaultHttpContext();
-        await middleware.InvokeAsync(context);
+        await middleware.InvokeAsync(context, provider.GetRequiredService<TenantContext>());
 
         Assert.Equal(StatusCodes.Status401Unauthorized, context.Response.StatusCode);
         Assert.False(invoked);
@@ -100,12 +99,11 @@ public class MultiTenancyUnitTests
                 return Task.CompletedTask;
             },
             provider.GetRequiredService<ITenantResolver>(),
-            provider.GetRequiredService<IOptions<MultiTenancyOptions>>(),
-            provider.GetRequiredService<TenantContext>());
+            provider.GetRequiredService<IOptions<MultiTenancyOptions>>());
 
         var context = new DefaultHttpContext();
         context.User = new ClaimsPrincipal(new ClaimsIdentity("Test"));
-        await middleware.InvokeAsync(context);
+        await middleware.InvokeAsync(context, provider.GetRequiredService<TenantContext>());
 
         Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
         Assert.False(invoked);
@@ -127,14 +125,15 @@ public class MultiTenancyUnitTests
                 return Task.CompletedTask;
             },
             scope.ServiceProvider.GetRequiredService<ITenantResolver>(),
-            scope.ServiceProvider.GetRequiredService<IOptions<MultiTenancyOptions>>(),
-            scope.ServiceProvider.GetRequiredService<TenantContext>());
+            scope.ServiceProvider.GetRequiredService<IOptions<MultiTenancyOptions>>());
 
         var context = new DefaultHttpContext();
         context.User = new ClaimsPrincipal(new ClaimsIdentity(
             [new Claim("TenantId", "tenant-a")],
             "Test"));
-        await middleware.InvokeAsync(context);
+        await middleware.InvokeAsync(
+            context,
+            scope.ServiceProvider.GetRequiredService<TenantContext>());
 
         Assert.True(invoked);
         Assert.Equal("tenant-a", scope.ServiceProvider.GetRequiredService<ITenantContext>().TenantId);

@@ -123,9 +123,10 @@ Idempotent, built on `InstallerSupport` and `InstallerConfigPatchers` (ADR-0023)
 2. Patches the target `DbContext` to implement `ITenantDbContext` and call
    `modelBuilder.ApplyLaranetMultiTenancy()` (targeted, idempotent insertions that
    preserve the rest of the file).
-3. Generates `Config/MultiTenancyConfig.cs` exposing
-   `AddMultiTenancyConfiguration()`, `App/Middleware/TenantResolutionMiddleware.cs`
-   (ordinary editable code), and `docs/MULTITENANCY.md`.
+3. Adds `builder.Services.AddMultiTenancyConfiguration(...)` in `Program.cs` and
+   `app.UseMiddleware<TenantResolutionMiddleware>()` after authentication (the
+   middleware itself ships in `Laranet.MultiTenancy`), and generates
+   `Config/MultiTenancyConfig.cs` and `docs/MULTITENANCY.md`.
 4. Inserts `MultiTenancy` defaults in `appsettings.json` only when absent, preserving
    user values.
 5. Generates an editable **tenant catalog CRUD** following the
@@ -200,7 +201,7 @@ Idempotent, built on `InstallerSupport` and `InstallerConfigPatchers` (ADR-0023)
 2. **Phase 2 (IMPLEMENTED):** `Laranet.MultiTenancy` and `Laranet.MultiTenancy.EntityFrameworkCore`
    packages, unit tests, and SQLite + provider-matrix integration tests (including
    soft-delete filter composition and write validation).
-3. **Phase 3:** `laranet install:multitenancy` on `InstallerSupport`, docs, and CLI
+3. **Phase 3 (IMPLEMENTED):** `laranet install:multitenancy` on `InstallerSupport`, docs, and CLI
    tests.
 4. **Phase 4:** End-to-end validation on a real application, full verification, and
    release on the shared version train (ADR-0008).

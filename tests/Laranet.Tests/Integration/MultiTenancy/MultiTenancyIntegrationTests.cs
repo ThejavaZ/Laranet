@@ -114,6 +114,43 @@ public class MultiTenancyIntegrationTests
     }
 
     [Fact]
+    public async Task DiRegistration_ShouldActivateQueryFiltersAndSaveInterceptor()
+    {
+        var connection = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var _ = connection;
+
+        var tenantContext = new TestTenantContext("tenant-a");
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddLaranetMultiTenancy();
+        services.AddSingleton<ITenantContext>(tenantContext);
+        services.AddSingleton<ITenantContextAccessor>(new TestTenantContextAccessor(tenantContext));
+        services.AddDbContext<TenantTestContext>(options => options.UseSqlite(connection));
+        services.AddLaranetMultiTenancyEntityFrameworkCore<TenantTestContext>();
+        await using var provider = services.BuildServiceProvider();
+
+        using var scope = provider.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<TenantTestContext>();
+        await db.Database.EnsureCreatedAsync();
+
+        db.Documents.Add(new TenantDocument { Name = "A active", TenantId = "tenant-a" });
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        await db.Database.ExecuteSqlRawAsync(
+            "INSERT INTO Documents (Name, TenantId, IsDeleted, DeletedAt) " +
+            "VALUES ('B active', 'tenant-b', 0, NULL)");
+
+        var visible = await db.Documents.ToArrayAsync();
+        Assert.Single(visible);
+        Assert.Equal("A active", visible[0].Name);
+
+        db.Documents.Add(new TenantDocument { Name = "Intruder", TenantId = "tenant-b" });
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
+    }
+
+    [Fact]
     public async Task TenantStoreAndService_ShouldManageCatalog()
     {
         await using var database = await MultiTenancyContextFactory.CreateAsync(
@@ -227,7 +264,7 @@ internal static class MultiTenancyContextFactory
         MultiTenancyOptions? options = null)
     {
         var originalTenantId = tenantContext.TenantId;
-        var accessor = new TestAccessor(tenantContext);
+        var accessor = new TestTenantContextAccessor(tenantContext);
         var interceptor = new TenantSaveChangesInterceptor(
             tenantContext,
             Options.Create(options ?? new MultiTenancyOptions()));
@@ -340,8 +377,9 @@ internal static class MultiTenancyContextFactory
         }
     }
 
-    private sealed class TestAccessor(ITenantContext context) : ITenantContextAccessor
-    {
-        public string? CurrentTenantId => context.TenantId;
-    }
+}
+
+internal sealed class TestTenantContextAccessor(ITenantContext context) : ITenantContextAccessor
+{
+    public string? CurrentTenantId => context.TenantId;
 }

@@ -1,5 +1,6 @@
 using Laranet.MultiTenancy;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Microsoft.Extensions.DependencyInjection;
@@ -10,9 +11,9 @@ namespace Microsoft.Extensions.DependencyInjection;
 public static class LaranetMultiTenancyEntityFrameworkCoreServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers <see cref="ITenantStore"/> and the save-time tenant validation
-    /// interceptor for <typeparamref name="TContext"/>. Call after registering the
-    /// application's <see cref="DbContext"/>.
+    /// Registers <see cref="ITenantStore"/>, the save-time tenant validation
+    /// interceptor, and its <c>DbContext</c> options configuration for
+    /// <typeparamref name="TContext"/>. Call after <c>AddDbContext&lt;TContext&gt;()</c>.
     /// </summary>
     /// <typeparam name="TContext">The application's DbContext implementing <see cref="ITenantDbContext"/>.</typeparam>
     /// <param name="services">The service collection.</param>
@@ -26,11 +27,9 @@ public static class LaranetMultiTenancyEntityFrameworkCoreServiceCollectionExten
 
         services.TryAddScoped<ITenantStore, EfCoreTenantStore<TContext>>();
         services.TryAddScoped<TenantSaveChangesInterceptor>();
-        services.AddOptions<DbContextOptions<TContext>>()
-            .Configure<IServiceProvider>((options, provider) =>
-                new DbContextOptionsBuilder<TContext>(options)
-                    .AddInterceptors(
-                        provider.GetRequiredService<TenantSaveChangesInterceptor>()));
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<
+            IDbContextOptionsConfiguration<TContext>,
+            TenantDbContextOptionsConfiguration<TContext>>());
 
         return services;
     }
