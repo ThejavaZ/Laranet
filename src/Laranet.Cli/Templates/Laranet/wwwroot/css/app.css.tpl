@@ -1046,18 +1046,35 @@ a:hover {
 
 /* Responsive ------------------------------------------------------------ */
 @media (max-width: 760px) {
-    .site-navbar {
-        align-items: flex-start;
+    /* Card mode: no internal scroll container, so row menus can overflow the
+       table box instead of clipping the rows into a scrollable slice. */
+    .table-wrap {
+        overflow: visible;
+    }
+
+    .toolbar {
         flex-direction: column;
+        align-items: stretch;
+    }
+
+    .toolbar-actions {
+        width: 100%;
+    }
+
+    .toolbar-actions form {
+        flex: 1 1 auto;
+        min-width: 0;
+        flex-wrap: wrap;
+    }
+
+    .toolbar-actions .form-input {
+        flex: 1 1 8rem;
+        min-width: 0;
+        width: auto;
     }
 
     .data-table thead {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
+        display: none;
     }
 
     .data-table,
@@ -1079,6 +1096,7 @@ a:hover {
         gap: 1rem;
         border-bottom: 0;
         padding: 0.35rem 1rem;
+        overflow-wrap: anywhere;
     }
 
     .data-table td::before {

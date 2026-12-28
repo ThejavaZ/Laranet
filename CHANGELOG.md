@@ -23,6 +23,12 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+- Fixed the mobile table layout (≤760px): `.table-wrap` no longer becomes a two-axis
+  scroll container that clipped rows when a `⋯` menu opened, the header row is hidden
+  deterministically with `display: none`, long cell values wrap with `overflow-wrap`,
+  and the toolbar stacks cleanly on narrow screens. Applies to every screen using
+  `.data-table`: Users, Roles, Permissions, Logins, Tokens, and the `_Table` component.
+
 - New application shell: a collapsible sidebar (Dashboard, Administration, Security)
   with `aria-current="page"` and a mobile hamburger, plus a minimal topbar with the app
   name, the Development badge, and an avatar menu holding Profile and Sign out.
