@@ -56,6 +56,16 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+### Fixed
+
+- `install:admin` now always emits `using Laranet.Admin.EntityFrameworkCore;` in
+  `Config/AdminConfig.cs` (required by `UseEfCore<TContext>()` even without
+  `--standalone-auth`) and generates consistently indented registration lines.
+- `EntityIntrospector` no longer misclassifies base types such as `IdentityUser` as
+  interfaces, and recognizes the inherited `string Id` of Identity entities. As a
+  result, `laranet admin:resource User` and `make:crud User` work on generated
+  projects; `admin:resource` skips Identity-managed security columns.
+
 ## [0.4.12] - 2026-12-26
 
 ### Added

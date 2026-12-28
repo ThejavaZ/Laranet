@@ -185,22 +185,21 @@ internal static class InstallAdminRunner
         string contextName,
         bool standaloneAuth)
     {
-        var usings = standaloneAuth
-            ? "using Laranet.Admin.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore;\n"
-            : string.Empty;
+        var usings = "using Laranet.Admin.EntityFrameworkCore;\n" +
+            (standaloneAuth ? "using Microsoft.EntityFrameworkCore;\n" : string.Empty);
 
         var standalone = standaloneAuth
             ? """
-                            services.AddDbContext<AdminAuthenticationDbContext>(options =>
-                                options.UseSqlite(
-                                    configuration.GetConnectionString("AdminAuth")
-                                    ?? throw new InvalidOperationException(
-                                        "ConnectionStrings:AdminAuth is missing. Set it with " +
-                                        "'dotnet user-secrets set \"ConnectionStrings:AdminAuth\" \"<value>\"'.")));
-                            services.AddLaranetAdminAuthentication();
-                            services.AddLaranetAdminEntityFrameworkCoreAuthentication();
+        services.AddDbContext<AdminAuthenticationDbContext>(options =>
+            options.UseSqlite(
+                configuration.GetConnectionString("AdminAuth")
+                ?? throw new InvalidOperationException(
+                    "ConnectionStrings:AdminAuth is missing. Set it with " +
+                    "'dotnet user-secrets set \"ConnectionStrings:AdminAuth\" \"<value>\"'.")));
+        services.AddLaranetAdminAuthentication();
+        services.AddLaranetAdminEntityFrameworkCoreAuthentication();
 
-                """
+"""
             : string.Empty;
 
         return $$"""
@@ -223,7 +222,8 @@ internal static class InstallAdminRunner
                     IConfiguration configuration)
                 {
                     services.AddLaranetAdmin(options => options.UseEfCore<{{contextName}}>());
-                {{standalone}}                services.AddRazorPages();
+            {{standalone}}
+                    services.AddRazorPages();
 
                     return services;
                 }

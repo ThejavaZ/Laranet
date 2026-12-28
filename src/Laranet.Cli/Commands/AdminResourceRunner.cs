@@ -8,6 +8,26 @@ namespace Laranet.Cli.Commands;
 /// </summary>
 internal static class AdminResourceRunner
 {
+    /// <summary>
+    /// Identity-owned columns that must never become editable admin resource fields.
+    /// </summary>
+    private static readonly string[] IdentityManagedFields =
+    [
+        "Id",
+        "PasswordHash",
+        "SecurityStamp",
+        "ConcurrencyStamp",
+        "AccessFailedCount",
+        "LockoutEnd",
+        "LockoutEnabled",
+        "TwoFactorEnabled",
+        "PhoneNumber",
+        "PhoneNumberConfirmed",
+        "EmailConfirmed",
+        "NormalizedEmail",
+        "NormalizedUserName",
+    ];
+
     public static int Run(
         ParseResult parseResult,
         AdminResourceArguments arguments,
@@ -44,14 +64,16 @@ internal static class AdminResourceRunner
         var fields = CrudFieldParser.Parse(parseResult.GetValue(arguments.Fields), allowId: true);
         var policy = parseResult.GetValue(arguments.Policy);
 
-        // Auto-detect existing entity
+        // Auto-detect fields without requiring a source-declared key: Identity
+        // entities inherit their Id from ASP.NET Core Identity.
         var settings = CrudSettings.Load(outputDirectory);
-        var metadata = EntityIntrospector.TryRead(outputDirectory, name, settings);
-        if (metadata is not null && string.IsNullOrWhiteSpace(parseResult.GetValue(arguments.Fields)))
+        var detected = EntityIntrospector.TryReadResponseFields(outputDirectory, name, settings);
+
+        if (detected is not null && string.IsNullOrWhiteSpace(parseResult.GetValue(arguments.Fields)))
         {
-            fields = metadata.ResponseFields
+            fields = detected
                 .Where(field => !settings.IsServerManaged(field.Name) &&
-                    !string.Equals(field.Name, metadata.KeyName, StringComparison.Ordinal))
+                    !IdentityManagedFields.Contains(field.Name, StringComparer.OrdinalIgnoreCase))
                 .ToArray();
             output.WriteLine(
                 $"info: detected existing entity '{name}'; generating Admin resource from its source.");

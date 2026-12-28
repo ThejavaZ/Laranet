@@ -1,4 +1,5 @@
 using Laranet.Cli;
+using Laranet.Cli.Generation;
 using Laranet.Tests.TestSupport;
 
 namespace Laranet.Tests.Integration.Cli;
@@ -26,8 +27,9 @@ public class InstallAdminTests
         Assert.Equal(1, Count(project, "Laranet.Admin.EntityFrameworkCore\""));
 
         var config = File.ReadAllText(directory.GetPath("Config", "AdminConfig.cs"));
+        Assert.Contains("using Laranet.Admin.EntityFrameworkCore;", config);
         Assert.Contains("AddLaranetAdmin(options => options.UseEfCore<AppDbContext>())", config);
-        Assert.Contains("AddRazorPages", config);
+        Assert.Contains("        services.AddRazorPages();", config);
     }
 
     [Fact]
@@ -41,9 +43,11 @@ public class InstallAdminTests
         Assert.Equal(0, result.ExitCode);
         Assert.True(File.Exists(directory.GetPath(
             "Database", "Factories", "AdminAuthenticationDbContextFactory.cs")));
-        Assert.Contains(
-            "AddLaranetAdminEntityFrameworkCoreAuthentication",
-            File.ReadAllText(directory.GetPath("Config", "AdminConfig.cs")));
+        var config = File.ReadAllText(directory.GetPath("Config", "AdminConfig.cs"));
+        Assert.Contains("using Laranet.Admin.EntityFrameworkCore;", config);
+        Assert.Contains("using Microsoft.EntityFrameworkCore;", config);
+        Assert.Contains("AddLaranetAdminEntityFrameworkCoreAuthentication", config);
+        Assert.Contains("        services.AddRazorPages();", config);
     }
 
     [Fact]
@@ -58,6 +62,48 @@ public class InstallAdminTests
         Assert.Contains("would add", result.Output);
         Assert.False(File.Exists(directory.GetPath("Config", "AdminConfig.cs")));
         Assert.DoesNotContain("Laranet.Admin", File.ReadAllText(directory.GetPath("App.csproj")));
+    }
+
+    [Fact]
+    public void AdminResource_ShouldSupportIdentityEntityWithInheritedKey()
+    {
+        using var directory = new TemporaryDirectory();
+        CreateProject(directory);
+        Directory.CreateDirectory(directory.GetPath("App", "Models"));
+        File.WriteAllText(
+            directory.GetPath("App", "Models", "User.cs"),
+            """
+            using Microsoft.AspNetCore.Identity;
+
+            namespace Test.App.App.Models;
+
+            public sealed class User : IdentityUser
+            {
+                public string? Name { get; set; }
+
+                public bool Status { get; set; } = true;
+            }
+            """);
+
+        var metadata = EntityIntrospector.TryRead(directory.Root, "User");
+        Assert.NotNull(metadata);
+        Assert.Equal("Id", metadata.KeyName);
+        Assert.Equal("string", metadata.KeyType);
+
+        var result = Run(
+            "admin:resource", "User",
+            "--output", directory.Root,
+            "--namespace", "Test.App");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("detected existing entity 'User'", result.Output);
+
+        var content = File.ReadAllText(directory.GetPath("Admin", "Resources", "UserResource.cs"));
+        Assert.Contains("AdminResource<User>", content);
+        Assert.Contains("model.Name", content);
+        Assert.DoesNotContain("PasswordHash", content);
+        Assert.DoesNotContain("SecurityStamp", content);
+        Assert.Contains("resource.Permission(\"Admin.User\")", content);
     }
 
     private static void CreateProject(TemporaryDirectory directory)

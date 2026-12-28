@@ -172,8 +172,27 @@ internal static partial class EntityIntrospector
         var interfaces = chain.SelectMany(item => item.Interfaces).ToHashSet(
             StringComparer.Ordinal);
 
+        // Identity entities inherit their string Id from ASP.NET Core Identity,
+        // whose source lives outside the generated project.
+        if (chain[0].BaseTypes.Any(IsIdentityEntityBase) &&
+            !properties.Any(property => property.IsKey ||
+                string.Equals(property.Name, "Id", StringComparison.OrdinalIgnoreCase)))
+        {
+            properties =
+            [
+                .. properties,
+                new SourceProperty("Id", "string", IsNullable: false, IsKey: true, MaxLength: null),
+            ];
+        }
+
         return new EntityShape(chain[0].Namespace, properties, interfaces);
     }
+
+    private static bool IsInterfaceName(string name) =>
+        name.Length > 1 && name[0] == 'I' && char.IsUpper(name[1]);
+
+    private static bool IsIdentityEntityBase(string name) =>
+        name is "IdentityUser" or "IdentityRole" or "IdentityUser<string>" or "IdentityRole<string>";
 
     private static SourceProperty ResolveKey(
         IReadOnlyList<SourceProperty> properties,
@@ -261,7 +280,7 @@ internal static partial class EntityIntrospector
             .Select(value => value.Split('.').Last())
             .ToArray();
         var interfaces = baseTypes
-            .Where(value => value.StartsWith('I'))
+            .Where(IsInterfaceName)
             .ToArray();
         var attributes = AttributesBefore(source, typeMatch.Index);
         var tableName = TableRegex().Match(attributes).Groups["name"].Value;
