@@ -578,7 +578,9 @@ a:hover {
 
 /* Tables ---------------------------------------------------------------- */
 .table-wrap {
-    overflow-x: auto;
+    /* Never a scroll container: a computed overflow-y would clip the rows and the
+       open row menu into a scrollable slice. Long values wrap instead (see td). */
+    overflow: visible;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
@@ -596,6 +598,7 @@ a:hover {
     text-align: left;
     border-bottom: 1px solid var(--border);
     vertical-align: middle;
+    overflow-wrap: anywhere;
 }
 
 .data-table thead th {
@@ -905,6 +908,13 @@ a:hover {
     gap: 0.6rem;
 }
 
+.toolbar-actions form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 .toolbar-actions .form-input {
     width: min(16rem, 100%);
 }
@@ -1046,11 +1056,6 @@ a:hover {
 
 /* Responsive ------------------------------------------------------------ */
 @media (max-width: 760px) {
-    /* Card mode: no internal scroll container, so row menus can overflow the
-       table box instead of clipping the rows into a scrollable slice. */
-    .table-wrap {
-        overflow: visible;
-    }
 
     .toolbar {
         flex-direction: column;
@@ -1095,8 +1100,8 @@ a:hover {
         justify-content: space-between;
         gap: 1rem;
         border-bottom: 0;
+
         padding: 0.35rem 1rem;
-        overflow-wrap: anywhere;
     }
 
     .data-table td::before {
