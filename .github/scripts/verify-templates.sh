@@ -31,6 +31,8 @@ for project in \
   Laranet.Admin.EntityFrameworkCore \
   Laranet.Http \
   Laranet.Mail \
+  Laranet.MultiTenancy \
+  Laranet.MultiTenancy.EntityFrameworkCore \
   Laranet.Permission \
   Laranet.Web; do
   dotnet pack "$repository_root/src/$project/$project.csproj" \

@@ -51,7 +51,7 @@ owns and can edit.
 ## Considered Options
 
 1. **Optional `Laranet.MultiTenancy` package + optional EF Core adapter + CLI
-   `install:tenancy`.** Tenant resolution and contracts live in the provider-neutral
+   `install:multitenancy`.** Tenant resolution and contracts live in the provider-neutral
    package; query-filter composition and save-time validation live in the EF Core
    adapter; the installer leaves editable wiring in the application.
 2. **Per-application tenant column and query filters (no new package).** Avoids a new
@@ -114,7 +114,7 @@ installer**, following the established pattern of ADR-0022/0023/0024.
 - All provider compatibility rules of ADR-0009 apply; SQLite, SQL Server,
   PostgreSQL, MySQL, and MariaDB are covered by integration tests.
 
-### CLI `install:tenancy`
+### CLI `install:multitenancy`
 
 Idempotent, built on `InstallerSupport` and `InstallerConfigPatchers` (ADR-0023):
 
@@ -188,7 +188,7 @@ Idempotent, built on `InstallerSupport` and `InstallerConfigPatchers` (ADR-0023)
    roles, and `Laranet.Permission` tables can be global (shared) or tenant-scoped; the
    installer generates editable code and documentation for the chosen mode. There is no
    hidden global scope imposed by the package.
-4. **Single-tenant projects remain first-class:** a project without `install:tenancy`
+4. **Single-tenant projects remain first-class:** a project without `install:multitenancy`
    has zero multi-tenancy middleware, packages, or runtime cost. Multi-tenancy is
    strictly opt-in; not every Laranet application is multi-tenant.
 5. **Tenant catalog CRUD:** the tenant catalog is manageable as an editable CRUD stack,
@@ -197,7 +197,7 @@ Idempotent, built on `InstallerSupport` and `InstallerConfigPatchers` (ADR-0023)
 ## Implementation Phases
 
 1. **Phase 1 (IMPLEMENTED):** ADR acceptance and resolution of the design decisions.
-2. **Phase 2:** `Laranet.MultiTenancy` and `Laranet.MultiTenancy.EntityFrameworkCore`
+2. **Phase 2 (IMPLEMENTED):** `Laranet.MultiTenancy` and `Laranet.MultiTenancy.EntityFrameworkCore`
    packages, unit tests, and SQLite + provider-matrix integration tests (including
    soft-delete filter composition and write validation).
 3. **Phase 3:** `laranet install:multitenancy` on `InstallerSupport`, docs, and CLI
@@ -211,6 +211,6 @@ Idempotent, built on `InstallerSupport` and `InstallerConfigPatchers` (ADR-0023)
   fail-closed semantics.
 - Integration tests for query-filter composition with soft delete, `IgnoreQueryFilters()`,
   save-time tenant validation, and all five database providers.
-- CLI tests for `install:tenancy` idempotency (`--dry-run`, `--force`, edited-file
+- CLI tests for `install:multitenancy` idempotency (`--dry-run`, `--force`, edited-file
   protection, package insertion, DbContext patch).
 - Full suite, `dotnet format --verify-no-changes`, and all `verify-*.sh` scripts.

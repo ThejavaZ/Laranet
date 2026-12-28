@@ -56,6 +56,17 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+### Added
+
+- `Laranet.MultiTenancy` and `Laranet.MultiTenancy.EntityFrameworkCore` (Phase 2 of
+  [ADR-0025](docs/architecture/decisions/0025-optional-multitenancy-integration.md)):
+  scoped `ITenantContext`, `ClaimTenantResolver` (Identity claim) by default, opt-in
+  `X-Tenant` header resolver behind an allowlist, `TenantResolutionMiddleware` with
+  configurable `RequireTenant` fail-closed semantics, `Tenant` catalog with
+  `ITenantStore`/`ITenantService`, composable EF Core tenant query filters
+  (`TenantId` with `CompanyId` alias) that preserve ADR-0009 soft-delete filters, and
+  save-time tenant validation/stamping. Single-tenant projects are unaffected.
+
 ### Fixed
 
 - `install:admin` now always emits `using Laranet.Admin.EntityFrameworkCore;` in

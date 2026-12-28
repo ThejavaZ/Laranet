@@ -21,6 +21,8 @@ Packages in a release:
 - `Laranet.Admin.EntityFrameworkCore`
 - `Laranet.Http`
 - `Laranet.Mail`
+- `Laranet.MultiTenancy`
+- `Laranet.MultiTenancy.EntityFrameworkCore`
 - `Laranet.Permission`
 - `Laranet.Web`
 - `Laranet.Cli`
