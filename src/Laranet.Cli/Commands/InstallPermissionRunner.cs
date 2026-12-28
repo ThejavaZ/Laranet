@@ -204,6 +204,7 @@ internal static class InstallPermissionRunner
         ("UsersIndexView", "Views/Users/Index.cshtml"),
         ("UsersCreateView", "Views/Users/Create.cshtml"),
         ("UsersEditView", "Views/Users/Edit.cshtml"),
+        ("UsersRolesView", "Views/Users/Roles.cshtml"),
     ];
 
     /// <summary>

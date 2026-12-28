@@ -23,6 +23,9 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+- The generated Users CRUD can now assign Identity roles at `/users/{id}/roles` with a
+  single save, invalidating `PermissionCache` so effective permissions update immediately.
+
 - Fixed the table layout at every width: `.table-wrap` was `overflow-x: auto`, which
   per spec computes `overflow-y` to `auto` as well, so opening a `⋯` row menu turned
   the table into a scroll container that clipped the header and the rows into a slice.

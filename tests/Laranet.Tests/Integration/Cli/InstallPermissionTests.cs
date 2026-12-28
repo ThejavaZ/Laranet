@@ -211,9 +211,13 @@ public class InstallPermissionTests
         Assert.Contains("[HttpGet(\"/users/create\")]", usersController);
         Assert.Contains("[HttpPost(\"/users/{id}/delete\")]", usersController);
         Assert.Contains("userManager.CreateAsync", usersController);
+        Assert.Contains("[HttpGet(\"/users/{id}/roles\")]", usersController);
+        Assert.Contains("userManager.AddToRolesAsync", usersController);
+        Assert.Contains("cache.Invalidate()", usersController);
 
         Assert.True(File.Exists(directory.GetPath("Views", "Users", "Create.cshtml")));
         Assert.True(File.Exists(directory.GetPath("Views", "Users", "Edit.cshtml")));
+        Assert.True(File.Exists(directory.GetPath("Views", "Users", "Roles.cshtml")));
 
         var usersIndex = File.ReadAllText(directory.GetPath("Views", "Users", "Index.cshtml"));
         Assert.Contains("data-dialog-open", usersIndex);

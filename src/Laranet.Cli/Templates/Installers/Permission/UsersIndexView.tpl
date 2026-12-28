@@ -89,6 +89,7 @@ else
                                 <details class="row-menu">
                                     <summary aria-label="More actions">⋯</summary>
                                     <div class="row-menu-panel">
+                                        <a href="/users/@user.Id/roles">Roles</a>
                                         <a href="/users/@user.Id/edit">Edit</a>
                                         <button type="button" data-dialog-open="delete-user-@user.Id">Delete</button>
                                     </div>

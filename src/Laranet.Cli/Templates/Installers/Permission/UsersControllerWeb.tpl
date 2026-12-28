@@ -4,6 +4,7 @@ using {{Namespace}}.Common;
 using {{Namespace}}.Models;
 using {{Namespace}}.Services.Interfaces;
 using Laranet.Data.Pagination;
+using Laranet.Permission;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -17,7 +18,9 @@ namespace {{Namespace}}.App.Http.Controllers;
 [Authorize(AuthenticationSchemes = "Identity.Application")]
 public sealed class UsersController(
     IUserService users,
-    UserManager<User> userManager) : Controller
+    UserManager<User> userManager,
+    RoleManager<IdentityRole> roles,
+    PermissionCache cache) : Controller
 {
     /// <summary>Lists users with search, sorting, and pagination.</summary>
     [HttpGet("/users")]
@@ -148,6 +151,90 @@ public sealed class UsersController(
         }
 
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Shows the role assignments for one user.</summary>
+    [HttpGet("/users/{id}/roles")]
+    public async Task<IActionResult> UserRoles(string id, CancellationToken cancellationToken)
+    {
+        var user = await users.GetByIdAsync(id, cancellationToken);
+
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        return View("Roles", new UserRolesModel
+        {
+            User = user,
+            Assigned = (await userManager.GetRolesAsync(user)).ToArray(),
+            All = roles.Roles.OrderBy(role => role.Name).ToArray(),
+        });
+    }
+
+    /// <summary>Replaces the Identity roles assigned to a user.</summary>
+    [HttpPost("/users/{id}/roles")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateUserRoles(
+        string id,
+        List<string>? selected,
+        CancellationToken cancellationToken)
+    {
+        var user = await users.GetByIdAsync(id, cancellationToken);
+
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        var current = await userManager.GetRolesAsync(user);
+        var requested = selected ?? [];
+        var toRemove = current.Except(requested, StringComparer.Ordinal).ToArray();
+        var toAdd = requested.Except(current, StringComparer.Ordinal).ToArray();
+        var errors = new List<string>();
+
+        if (toRemove.Length > 0)
+        {
+            var result = await userManager.RemoveFromRolesAsync(user, toRemove);
+
+            if (!result.Succeeded)
+            {
+                errors.AddRange(result.Errors.Select(error => error.Description));
+            }
+        }
+
+        if (toAdd.Length > 0)
+        {
+            var result = await userManager.AddToRolesAsync(user, toAdd);
+
+            if (!result.Succeeded)
+            {
+                errors.AddRange(result.Errors.Select(error => error.Description));
+            }
+        }
+
+        if (errors.Count > 0)
+        {
+            TempData["Error"] = string.Join("; ", errors);
+        }
+        else
+        {
+            // Role membership changes effective permissions; invalidate the cache.
+            cache.Invalidate();
+            TempData["Status"] = "Roles updated.";
+        }
+
+        return Redirect($"/users/{id}/roles");
+    }
+
+    /// <summary>User plus its Identity roles for the assignment screen.</summary>
+    public sealed record UserRolesModel
+    {
+        public required User User { get; init; }
+
+        public IReadOnlyList<string> Assigned { get; init; } = [];
+
+        public IReadOnlyList<IdentityRole> All { get; init; } = [];
     }
 
     /// <summary>Create-user form bound from the browser.</summary>

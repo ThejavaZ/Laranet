@@ -312,7 +312,8 @@ laranet install:permission --endpoints [--migration] [--dry-run] [--force]
 ```
 
 - API (JWT): `/api/role`, `/api/permission`, plus role-permission assignment routes.
-- Web (Identity cookie): full CRUD for `/users` (create with password, edit, delete),
+- Web (Identity cookie): full CRUD for `/users` (create with password, edit, delete,
+  role assignment at `/users/{id}/roles` with permission-cache invalidation),
   `/roles` (create, rename, delete, assign permissions) and `/permissions` (create,
   edit, delete), with search, toolbar, `⋯` row menus, delete confirmation dialogs,
   and auto-dismissing toasts.
