@@ -81,6 +81,8 @@ Status legend:
 | `Laranet.Tasks` | Background jobs | Out of scope | Hangfire / Quartz.NET |
 | `Laranet.Cache` | Caching abstractions | Out of scope | `IMemoryCache` / Redis |
 | `Laranet.Mail` | Optional Mailable and SMTP integration | Published (`0.4.14`) per [ADR-0024](decisions/0024-optional-mail-integration.md) | `MailKit`, ASP.NET Core |
+| `Laranet.MultiTenancy` | Optional tenant context, resolution and contracts | Optional integration per [ADR-0025](decisions/0025-optional-multitenancy-integration.md) | ASP.NET Core |
+| `Laranet.MultiTenancy.EntityFrameworkCore` | Optional tenant query filters and save-time validation | Optional integration per [ADR-0025](decisions/0025-optional-multitenancy-integration.md) | `Laranet.MultiTenancy`, EF Core |
 | `Laranet.Storage` | File storage abstractions | Out of scope | Provider SDKs |
 | `Laranet.Logging` | Structured logging | Out of scope | `ILogger` |
 | `Laranet.Localization` | Internationalization | Out of scope | `IStringLocalizer` |
