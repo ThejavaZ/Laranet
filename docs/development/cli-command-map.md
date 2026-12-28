@@ -63,7 +63,7 @@ flags, and the overlaps that were resolved during the CLI audit.
 ## Notes
 
 - `about` and `env` are not implemented commands. `route:list` is implemented.
-- `install:permission` and `install:admin` are published in `0.4.14` and remain
+- `install:permission` and `install:admin` are published in `0.4.15` and remain
   idempotent project installers. See
   [ADR-0023](../architecture/decisions/0023-idempotent-cli-install-commands.md).
   `install:auth` and `install:pagination` are out of scope because the flagship template

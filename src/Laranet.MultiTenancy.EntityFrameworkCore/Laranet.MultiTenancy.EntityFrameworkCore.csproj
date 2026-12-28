@@ -7,7 +7,7 @@
 
     <!-- Package metadata -->
     <PackageId>Laranet.MultiTenancy.EntityFrameworkCore</PackageId>
-    <Version>0.4.14</Version>
+    <Version>0.4.15</Version>
     <Description>
       Optional EF Core tenant query filters and save-time tenant validation for Laranet.MultiTenancy.
     </Description>

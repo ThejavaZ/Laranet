@@ -11,7 +11,11 @@ documented in the [changelog](../../CHANGELOG.md) and in this guide.
 
 ## Current release status
 
-The current release is `0.4.14`. It adds the editable roles/permissions/users CRUD
+The current release is `0.4.15`. It adds optional multi-tenancy
+(`Laranet.MultiTenancy`, `Laranet.MultiTenancy.EntityFrameworkCore`,
+`install:multitenancy` with an editable tenant catalog CRUD), inherited Identity key
+support for `admin:resource` and `make:crud`, and fixes to `install:admin` generated
+`AdminConfig.cs`. The `0.4.14` release added the editable roles/permissions/users CRUD
 stack, user role assignment, sidebar shell and dashboard, responsive table fixes,
 `Laranet.Mail`, `make:component`, `make:enum`, `make:mail`, and `install:mail`.
 The `0.4.13` release added the branded flagship UI, shared Razor components,
@@ -35,6 +39,17 @@ This page is the place where each published migration will be recorded.
   the project. Register the new context with one line in `Program.cs` and pass
   `--context <type>` to `make:migration`, `migrate`, and `migrate:fresh`. `--seed`
   continues to apply only to the default `AppDbContext`.
+
+### Upgrading to 0.4.15
+
+- `laranet install:multitenancy` is available for multi-tenant applications. It adds
+  two optional packages, patches the `DbContext` and pipeline, and generates an editable
+  tenant catalog CRUD. Single-tenant projects need no changes.
+- `install:admin` now emits `using Laranet.Admin.EntityFrameworkCore;` in
+  `Config/AdminConfig.cs` even without `--standalone-auth`; regenerate with
+  `laranet install:admin --force` if you kept the broken generated file.
+- `laranet admin:resource User` and `make:crud User` now recognize the `Id` inherited
+  from `IdentityUser`.
 
 ### Upgrading to 0.4.14
 

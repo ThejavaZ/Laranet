@@ -85,7 +85,8 @@ The current release line is `0.4.x`:
 | `0.4.11` | Interactive project wizard, convention-based DI, optional HTTP envelopes, Identity permissions | Published |
 | `0.4.12` | Idempotent `install:admin`, `install:permission` DbContext patch, `doctor` diagnostics | Published |
 | `0.4.13` | Branded Razor UI, cookie-based web auth, reusable components, `make:component` | Published |
-| `0.4.14` | Editable Users/Roles/Permissions CRUD, user role assignment, sidebar shell, `Laranet.Mail` | Published (current) |
+| `0.4.15` | Optional multi-tenancy (`install:multitenancy`), Admin/Identity key fixes | Published (current) |
+| `0.4.14` | Editable Users/Roles/Permissions CRUD, user role assignment, sidebar shell, `Laranet.Mail` | Published |
 
 `Laranet.Http` was introduced in `0.2.1`. Within a version line, patch releases are
 backward compatible and keep package versions synchronized.

@@ -22,5 +22,5 @@ The main extension points are:
 Applications register resources and provide an adapter implementation. The prototype
 is demonstrated by `Laranet.Samples.Admin`.
 
-This package is published in `0.4.14`, but its API remains experimental and is not a
+This package is published in `0.4.15`, but its API remains experimental and is not a
 stable release contract.

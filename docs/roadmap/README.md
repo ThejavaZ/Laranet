@@ -58,16 +58,16 @@ architecture and the CLI supports the full development workflow.
 
 | Package                       | Responsibility                                   | Status                     |
 | ----------------------------- | ------------------------------------------------ | -------------------------- |
-| `Laranet`                     | Core abstractions and shared functionality       | Published (`0.4.14`); intentionally empty |
-| `Laranet.Data`                | Query extensions, pagination, searching, sorting | Published (`0.4.14`) |
-| `Laranet.EntityFrameworkCore` | EF Core integration, async query execution, and optional conventions | Published (`0.4.14`) |
-| `Laranet.AspNetCore`          | ASP.NET Core integration                         | Published (`0.4.14`) |
-| `Laranet.Cli`                 | Project and code generation commands             | Published (`0.4.14`) |
-| `Laranet.Http`                | Optional convenience layer over `HttpClient` with safe retries | Published (`0.4.14`) |
-| `Laranet.AspNetCore.Validation` | Optional FluentValidation integration for Minimal APIs and MVC | Published (`0.4.14`) |
-| `Laranet.Web` | Laravel-style route facade over native endpoint routing | Published (`0.4.14`) |
-| `Laranet.DependencyInjection` | Optional convention-based service registration | Published (`0.4.14`) |
-| `Laranet.Permission` | Optional Identity-based permissions over ASP.NET Core Authorization | Published (`0.4.14`) |
+| `Laranet`                     | Core abstractions and shared functionality       | Published (`0.4.15`); intentionally empty |
+| `Laranet.Data`                | Query extensions, pagination, searching, sorting | Published (`0.4.15`) |
+| `Laranet.EntityFrameworkCore` | EF Core integration, async query execution, and optional conventions | Published (`0.4.15`) |
+| `Laranet.AspNetCore`          | ASP.NET Core integration                         | Published (`0.4.15`) |
+| `Laranet.Cli`                 | Project and code generation commands             | Published (`0.4.15`) |
+| `Laranet.Http`                | Optional convenience layer over `HttpClient` with safe retries | Published (`0.4.15`) |
+| `Laranet.AspNetCore.Validation` | Optional FluentValidation integration for Minimal APIs and MVC | Published (`0.4.15`) |
+| `Laranet.Web` | Laravel-style route facade over native endpoint routing | Published (`0.4.15`) |
+| `Laranet.DependencyInjection` | Optional convention-based service registration | Published (`0.4.15`) |
+| `Laranet.Permission` | Optional Identity-based permissions over ASP.NET Core Authorization | Published (`0.4.15`) |
 | `Laranet.Analyzers`           | Optional Roslyn diagnostics                      | Planned for Version 5     |
 | `Laranet.Admin`               | Experimental provider-neutral admin contracts   | Prototype; V4 candidate |
 | `Laranet.Admin.AspNetCore`    | Razor-based admin UI                             | Candidate for Version 4   |

@@ -7,7 +7,7 @@
 
     <!-- Package metadata -->
     <PackageId>Laranet.MultiTenancy</PackageId>
-    <Version>0.4.14</Version>
+    <Version>0.4.15</Version>
     <Description>
       Optional tenant context, resolution, and tenant catalog contracts for Laranet applications.
     </Description>

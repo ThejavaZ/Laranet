@@ -27,4 +27,4 @@ persistent `IAdminUserStore`.
 Additional extension points include `IAdminAuditSink`,
 `IAdminPasswordResetSender`, and `UseLaranetAdminSecurityHeaders`.
 
-This package is published in `0.4.14`, but remains experimental.
+This package is published in `0.4.15`, but remains experimental.

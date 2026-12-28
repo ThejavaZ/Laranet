@@ -4,6 +4,33 @@ All notable changes to Laranet will be documented in this file.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.15] - 2026-12-27
+
+### Added
+
+- `Laranet.MultiTenancy` and `Laranet.MultiTenancy.EntityFrameworkCore` (Phase 2 of
+  [ADR-0025](docs/architecture/decisions/0025-optional-multitenancy-integration.md)):
+  scoped `ITenantContext`, `ClaimTenantResolver` (Identity claim) by default, opt-in
+  `X-Tenant` header resolver behind an allowlist, `TenantResolutionMiddleware` with
+  configurable `RequireTenant` fail-closed semantics, `Tenant` catalog with
+  `ITenantStore`/`ITenantService`, composable EF Core tenant query filters
+  (`TenantId` with `CompanyId` alias) that preserve ADR-0009 soft-delete filters, and
+  save-time tenant validation/stamping. Single-tenant projects are unaffected.
+- `laranet install:multitenancy` installs both packages idempotently, patches the
+  `DbContext`, `Program.cs`, middleware, and `appsettings.json`, and generates an
+  editable tenant catalog CRUD (`/tenants` and `/api/tenant`) with
+  `--identity-scope Shared|PerTenant`, `--require-tenant`, `--dry-run`, and `--force`.
+
+### Fixed
+
+- `install:admin` now always emits `using Laranet.Admin.EntityFrameworkCore;` in
+  `Config/AdminConfig.cs` (required by `UseEfCore<TContext>()` even without
+  `--standalone-auth`) and generates consistently indented registration lines.
+- `EntityIntrospector` no longer misclassifies base types such as `IdentityUser` as
+  interfaces, and recognizes the inherited `string Id` of Identity entities. As a
+  result, `laranet admin:resource User` and `make:crud User` work on generated
+  projects; `admin:resource` skips Identity-managed security columns.
+
 ## [0.4.14] - 2026-12-27
 
 ### Added
@@ -53,33 +80,6 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - `.table-wrap` no longer becomes a two-axis scroll container that clipped table
   headers and rows when opening a `⋯` menu at any viewport width; cards hide thead
   deterministically, wrap long values, and stack the toolbar cleanly on mobile.
-
-## [Unreleased]
-
-### Added
-
-- `Laranet.MultiTenancy` and `Laranet.MultiTenancy.EntityFrameworkCore` (Phase 2 of
-  [ADR-0025](docs/architecture/decisions/0025-optional-multitenancy-integration.md)):
-  scoped `ITenantContext`, `ClaimTenantResolver` (Identity claim) by default, opt-in
-  `X-Tenant` header resolver behind an allowlist, `TenantResolutionMiddleware` with
-  configurable `RequireTenant` fail-closed semantics, `Tenant` catalog with
-  `ITenantStore`/`ITenantService`, composable EF Core tenant query filters
-  (`TenantId` with `CompanyId` alias) that preserve ADR-0009 soft-delete filters, and
-  save-time tenant validation/stamping. Single-tenant projects are unaffected.
-- `laranet install:multitenancy` installs both packages idempotently, patches the
-  `DbContext`, `Program.cs`, middleware, and `appsettings.json`, and generates an
-  editable tenant catalog CRUD (`/tenants` and `/api/tenant`) with
-  `--identity-scope Shared|PerTenant`, `--require-tenant`, `--dry-run`, and `--force`.
-
-### Fixed
-
-- `install:admin` now always emits `using Laranet.Admin.EntityFrameworkCore;` in
-  `Config/AdminConfig.cs` (required by `UseEfCore<TContext>()` even without
-  `--standalone-auth`) and generates consistently indented registration lines.
-- `EntityIntrospector` no longer misclassifies base types such as `IdentityUser` as
-  interfaces, and recognizes the inherited `string Id` of Identity entities. As a
-  result, `laranet admin:resource User` and `make:crud User` work on generated
-  projects; `admin:resource` skips Identity-managed security columns.
 
 ## [0.4.12] - 2026-12-26
 
@@ -603,3 +603,7 @@ During initial development, the project may use `0.x` versions. Public APIs shou
 - `0.1.1` (2026-11-09): multi-column `Search`, shared package icon, and documentation updates.
 
 - `0.2.1` (2026-11-14): Laranet.Http, EF Core conventions, project templates, and `make:crud`.
+
+[Unreleased]: https://github.com/TheJavaZ/Laranet/compare/v0.4.15...HEAD
+[0.4.15]: https://github.com/TheJavaZ/Laranet/releases/tag/v0.4.15
+[0.4.14]: https://github.com/TheJavaZ/Laranet/releases/tag/v0.4.14

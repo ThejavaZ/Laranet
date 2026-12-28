@@ -7,7 +7,7 @@
 
     <!-- Package metadata -->
     <PackageId>Laranet.DependencyInjection</PackageId>
-    <Version>0.4.14</Version>
+    <Version>0.4.15</Version>
     <Description>
       Optional convention-based service registration for Laranet applications, built on
       Microsoft.Extensions.DependencyInjection.
