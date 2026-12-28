@@ -61,16 +61,16 @@ Status legend:
 | `Laranet.Data` | Provider-neutral query search, sorting, filtering, pagination | Published | — |
 | `Laranet.EntityFrameworkCore` | EF Core integration, query execution, and optional conventions | Published | `Laranet.Data`, EF Core |
 | `Laranet.AspNetCore` | ASP.NET Core pagination and optional standardized responses | Published | `Laranet.Data`, ASP.NET Core |
-| `Laranet.DependencyInjection` | Optional convention-based service registration | Published (`0.4.13`) | `Microsoft.Extensions.DependencyInjection.Abstractions` |
-| `Laranet.Permission` | Optional Identity-based permissions over ASP.NET Core Authorization | Published (`0.4.13`) | ASP.NET Core, Identity EF Core, EF Core |
+| `Laranet.DependencyInjection` | Optional convention-based service registration | Published (`0.4.14`) | `Microsoft.Extensions.DependencyInjection.Abstractions` |
+| `Laranet.Permission` | Optional Identity-based permissions over ASP.NET Core Authorization | Published (`0.4.14`) | ASP.NET Core, Identity EF Core, EF Core |
 | `Laranet.Web` | Laravel-style route facade over native endpoint routing | Published | ASP.NET Core |
 | `Laranet.Cli` | Project creation and code generation | Published | — |
 | `Laranet.Http` | Optional convenience layer over `HttpClient` | Published (V3; Sprints 18.1–18.2) | BCL, `Microsoft.Extensions.Http` |
-| `Laranet.AspNetCore.Validation` | Optional FluentValidation integration for Minimal APIs and MVC | Published (`0.4.13`) | `FluentValidation`, ASP.NET Core |
+| `Laranet.AspNetCore.Validation` | Optional FluentValidation integration for Minimal APIs and MVC | Published (`0.4.14`) | `FluentValidation`, ASP.NET Core |
 | `Laranet.Analyzers` | Optional Roslyn diagnostics | Candidate | Roslyn |
-| `Laranet.Admin` | Provider-neutral admin resource and adapter contracts | Published (`0.4.13`); experimental | — |
-| `Laranet.Admin.AspNetCore` | Optional Razor-based admin UI | Published (`0.4.13`); experimental | `Laranet.Admin`, ASP.NET Core |
-| `Laranet.Admin.EntityFrameworkCore` | Optional EF Core data adapter | Published (`0.4.13`); experimental | `Laranet.Admin`, EF Core |
+| `Laranet.Admin` | Provider-neutral admin resource and adapter contracts | Published (`0.4.14`); experimental | — |
+| `Laranet.Admin.AspNetCore` | Optional Razor-based admin UI | Published (`0.4.14`); experimental | `Laranet.Admin`, ASP.NET Core |
+| `Laranet.Admin.EntityFrameworkCore` | Optional EF Core data adapter | Published (`0.4.14`); experimental | `Laranet.Admin`, EF Core |
 | `Laranet.Data.Dapper` | Dapper adapter | Candidate | `Laranet.Data`, Dapper |
 | `Laranet.Data.AdoNet` | ADO.NET adapter | Candidate | `Laranet.Data` |
 | `Laranet.Testing` | Test fixtures and helpers | Candidate | Test frameworks |
@@ -80,7 +80,7 @@ Status legend:
 | `Laranet.Views` | View engine | Out of scope | Razor / Blazor |
 | `Laranet.Tasks` | Background jobs | Out of scope | Hangfire / Quartz.NET |
 | `Laranet.Cache` | Caching abstractions | Out of scope | `IMemoryCache` / Redis |
-| `Laranet.Mail` | Optional Mailable and SMTP integration | Optional integration per [ADR-0024](decisions/0024-optional-mail-integration.md) | `MailKit`, ASP.NET Core |
+| `Laranet.Mail` | Optional Mailable and SMTP integration | Published (`0.4.14`) per [ADR-0024](decisions/0024-optional-mail-integration.md) | `MailKit`, ASP.NET Core |
 | `Laranet.Storage` | File storage abstractions | Out of scope | Provider SDKs |
 | `Laranet.Logging` | Structured logging | Out of scope | `ILogger` |
 | `Laranet.Localization` | Internationalization | Out of scope | `IStringLocalizer` |
@@ -235,7 +235,11 @@ A new module enters the ecosystem only when it satisfies all of these:
 | `0.4.0` | Version 4, Sprints 22–25 | Admin ADR, core, Razor UI, and pilot | Candidate |
 | `0.4.8` | Version 5 preparation | Eleven packages, framework template, route facade, CLI migrations | Published |
 | `0.4.9` | Version 5 preparation | Tailwind web root, Docker Compose, controller profiles, list queries | Published |
-| `0.4.13` | Version 5 preparation | Vanilla CSS/JS, plain web root, multi-database contexts | Published |
+| `0.4.10` | Version 5 preparation | Vanilla CSS/JS, plain web root, multi-database contexts | Published |
+| `0.4.11` | Version 5 preparation | Interactive wizard, convention-based DI, permissions | Published |
+| `0.4.12` | Version 5 preparation | Idempotent Admin installation and Identity inspection | Published |
+| `0.4.13` | Version 5 preparation | Branded Razor UI, cookie web auth, reusable components | Published |
+| `0.4.14` | Version 5 preparation | Editable CRUD stack, user role assignment, sidebar shell, optional Mail | Published |
 | `0.5.0` | Version 4, Sprints 26–28 | Web/Blazor templates, optional adapters, ecosystem hardening | Candidate |
 | `1.0.0` | Version 5 | API freeze, release integrity, data experience, diagnostics, enterprise template | Planned (admin excluded) |
 | `1.x` | Version 6 | Modules, API resources, events, jobs, permissions | Direction (not scheduled) |

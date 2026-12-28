@@ -37,15 +37,15 @@ native conventions:
 
 ### 2.1 Packages and build gates
 
-Thirteen production packages at `0.4.13`: `Laranet`, `Laranet.Data`,
+Fourteen production packages at `0.4.14`: `Laranet`, `Laranet.Data`,
 `Laranet.EntityFrameworkCore`, `Laranet.AspNetCore`, `Laranet.AspNetCore.Validation`,
 `Laranet.Http`, `Laranet.Web`, `Laranet.DependencyInjection`,
-`Laranet.Permission`, `Laranet.Cli`, and three experimental `Laranet.Admin.*`.
+`Laranet.Permission`, `Laranet.Mail`, `Laranet.Cli`, and three experimental `Laranet.Admin.*`.
 
 - `Directory.Build.props`: `net10.0`, nullable enabled, implicit usings,
   `TreatWarningsAsErrors=true`, `GenerateDocumentationFile=true`, NuGet audit as errors.
 - `Directory.Build.targets`: `EnablePackageValidation=true` with
-  `PackageValidationBaselineVersion=0.4.9` for the seven "1.0 surface" packages
+  `PackageValidationBaselineVersion=0.4.13` for the seven "1.0 surface" packages
   (`Laranet`, `Laranet.Data`, `Laranet.EntityFrameworkCore`, `Laranet.AspNetCore`,
   `Laranet.AspNetCore.Validation`, `Laranet.Cli`, `Laranet.Http`). Additive public APIs
   are allowed; removals/signature changes fail `dotnet pack` with ApiCompat errors.
@@ -136,7 +136,7 @@ rejects assembly scanning by default for modules.
     `<PackageReference>` into the nearest `.csproj` (used only by `make:dbcontext`;
     no `--dry-run` and no manifest tracking).
   - `ProjectResolver`, `NamespaceResolver`, `CommandSymbols`, `CliGuard`, `CliStyle`.
-  - `LaranetVersion.Current` reads the CLI assembly version (currently `0.4.13`).
+  - `LaranetVersion.Current` reads the CLI assembly version (currently `0.4.14`).
   - `PackageCatalog` maps aliases to package IDs for `--with` (missing `Laranet.Web`).
 - No `install:*` command exists. `docs/roadmap/v5.md` and v6 §2.7 require commands only
   for capabilities that already exist and forbid decorative commands.
@@ -392,7 +392,7 @@ Deferred (do **not** implement now, per "commands only for features that already
 ## 5. Migration strategy
 
 - All new public APIs are **additive**; no removal or signature change in the seven
-  1.0-surface packages, so `PackageValidationBaselineVersion=0.4.9` stays valid.
+  1.0-surface packages, so `PackageValidationBaselineVersion=0.4.13` stays valid.
 - New packages (`Laranet.DependencyInjection`, `Laranet.Permission`) join the same
   version train (`0.5.x` or `0.4.x` per release decision) and are added to
   `PackageCatalog`, `ProjectTemplateCatalog` (`--with`), and `docs/packages/README.md`.
@@ -455,7 +455,7 @@ Deferred (do **not** implement now, per "commands only for features that already
    `PackageCatalog`, CI, and release-manifest wiring for the three new packages
    (`Laranet.DependencyInjection`, `Laranet.Permission`, `Laranet.Web`) are deferred to
    the next release so generated projects keep referencing published versions.
-6. **Phase 5 — Release (PENDING):** version bump (`0.4.13`), catalog/CI wiring, docs
+6. **Phase 5 — Release (PENDING):** version bump (`0.4.14`), catalog/CI wiring, docs
    update, tag/release only on explicit instruction.
 
 Each phase is a small, reviewable commit/PR with `dotnet test`, `dotnet format

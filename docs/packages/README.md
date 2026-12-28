@@ -12,6 +12,7 @@ application uses.
 | `Laranet.Web` | Laravel-style route facade over native ASP.NET Core endpoint routing | `dotnet add package Laranet.Web` | [README](../../src/Laranet.Web/README.md) |
 | `Laranet.Cli` | Project creation and code generation | `dotnet tool install --global Laranet.Cli` | [README](../../src/Laranet.Cli/README.md) |
 | `Laranet.Http` | Typed, cancellation-aware convenience layer with safe retries over `HttpClient` | `dotnet add package Laranet.Http` | [README](../../src/Laranet.Http/README.md) |
+| `Laranet.Mail` | Optional Mailable/SMTP integration built on MailKit and ready for Mailpit | `dotnet add package Laranet.Mail` | [README](../../src/Laranet.Mail/README.md) |
 | `Laranet.Admin` | Provider-neutral admin metadata and adapter contracts | `dotnet add package Laranet.Admin` | [README](../../src/Laranet.Admin/README.md) |
 | `Laranet.Admin.AspNetCore` | Razor Pages admin integration | `dotnet add package Laranet.Admin.AspNetCore` | [README](../../src/Laranet.Admin.AspNetCore/README.md) |
 | `Laranet.Admin.EntityFrameworkCore` | EF Core admin data adapter | `dotnet add package Laranet.Admin.EntityFrameworkCore` | [README](../../src/Laranet.Admin.EntityFrameworkCore/README.md) |
@@ -19,8 +20,8 @@ application uses.
 | `Laranet.Permission` | Identity-based permissions over native Authorization | `dotnet add package Laranet.Permission` | [README](../../src/Laranet.Permission/README.md) |
 | `Laranet` | Core package reserved for shared abstractions | `dotnet add package Laranet` | [README](../../src/Laranet/README.md) |
 
-The `0.4.13` line has thirteen production packages, including
-`Laranet.DependencyInjection`, `Laranet.Permission`, and `Laranet.Web`. The Admin
+The `0.4.14` line has fourteen production packages, including
+`Laranet.DependencyInjection`, `Laranet.Permission`, `Laranet.Mail`, and `Laranet.Web`. The Admin
 packages are published but remain experimental.
 
 ## Dependency boundaries

@@ -81,7 +81,11 @@ The current release line is `0.4.x`:
 | `0.4.7` | Eleven production packages, including `Laranet.Web` | Published |
 | `0.4.8` | Eleven production packages with the full CLI and framework template | Published |
 | `0.4.9` | Framework template with Tailwind CSS, Docker Compose, and generator profiles | Published |
-| `0.4.13` | Plain vanilla CSS/JS template, independent database contexts, and `--context` migrations | Published (current) |
+| `0.4.10` | Vanilla CSS/JS web root, multi-DbContext support, and `--context` migrations | Published |
+| `0.4.11` | Interactive project wizard, convention-based DI, optional HTTP envelopes, Identity permissions | Published |
+| `0.4.12` | Idempotent `install:admin`, `install:permission` DbContext patch, `doctor` diagnostics | Published |
+| `0.4.13` | Branded Razor UI, cookie-based web auth, reusable components, `make:component` | Published |
+| `0.4.14` | Editable Users/Roles/Permissions CRUD, user role assignment, sidebar shell, `Laranet.Mail` | Published (current) |
 
 `Laranet.Http` was introduced in `0.2.1`. Within a version line, patch releases are
 backward compatible and keep package versions synchronized.

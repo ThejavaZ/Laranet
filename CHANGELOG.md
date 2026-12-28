@@ -4,74 +4,57 @@ All notable changes to Laranet will be documented in this file.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.4.13] - 2026-12-27
+## [0.4.14] - 2026-12-27
 
 ### Added
 
-- Flagship Laranet UI design system with official branding, reusable Razor partials for
+- Flagship Laranet UI design system with official branding and reusable Razor partials:
   buttons, fields, alerts, badges, tables, dialogs, overlays, skeletons, avatars,
-  stats, pagination, and empty states.
-- `laranet make:component <Name>` for reusable partials under
-  `Views/Shared/Components/`.
+  stats, pagination, empty states, and toasts.
 - Cookie-based web authentication views for Login, Register, Forgot Password, Reset
-  Password, Profile, and a searchable/paginated Users directory. JWT API endpoints
-  remain unchanged.
-- `Laranet.Mail`: optional MailKit-based `IMailable`/`IMailer` integration with Mailpit
-  defaults, `make:mail --view`, `make:enum`, and `install:mail` (ADR-0024).
-- Shared `InstallerSupport` helpers unifying package insertion and manifest-aware
-  writing across `install:*` commands.
+  Password, Profile, Users, Roles, Permissions, External Logins, and Tokens. JWT API
+  endpoints under `/api/Auth/*` remain unchanged.
+- `laranet make:component <Name>`, `make:enum`, `make:mail` (with `--view`), and
+  `install:mail` for Mailpit-ready SMTP (ADR-0024).
+- `Laranet.Mail`: optional MailKit-based `IMailable`/`IMailer` integration with native
+  Razor HTML rendering (`IMailViewRenderer`) and password-reset delivery.
+- `install:permission --endpoints` now generates an editable CRUD stack in the
+  application: API and web controllers, services, repository, resources, requests,
+  validators, and Razor views for Users, Roles, and Permissions, plus user role
+  assignment at `/users/{id}/roles` with `PermissionCache` invalidation. The
+  package's `MapLaranetPermissionEndpoints()` stays published but is no longer generated.
+- Shared `InstallerSupport` / `InstallerConfigPatchers` helpers unifying validation,
+  package insertion, manifest-aware writing, and idempotent config patches across
+  `install:*` commands; installers now resolve the manifest root from `laranet new`.
+
+### Changed
+
+- `_Navbar` was replaced by a collapsible `_Sidebar` (General, Administration,
+  Security) and a minimal topbar with app name, Development badge, and avatar menu.
+- The Welcome page is now a dashboard showing users, roles, permissions, and
+  environment totals via `_Stat`, with safe placeholders before migrations or when
+  permissions are not installed.
+- Development-only branding: the topbar banner, footer note, and Welcome "Get started"
+  card render only in `Development`; repeated "Read only"/"Editable" badges removed.
+- Role permission assignment uses a matrix grouped by `resource.*` prefix with filter,
+  select-all per group, and one save.
+- Browser errors render the branded `Views/Home/Error.cshtml` page (with development
+  details); API clients keep the `application/problem+json` contract.
+- Replaced all `students.*` examples with `users.*` across templates, docs, and tests.
+
+### Fixed
+
+- The Identity cookie is now populated on every request (the default scheme is JWT),
+  fixing the perceived sign-out when navigating to `/`.
+- Users pagination links, cookie-authenticated logout antiforgery, and remember-me
+  form binding.
+- Razor header syntax `Name@sortIndicator(...)` printed literally; now explicit
+  `Name @(sortIndicator(...))`.
+- `.table-wrap` no longer becomes a two-axis scroll container that clipped table
+  headers and rows when opening a `⋯` menu at any viewport width; cards hide thead
+  deterministically, wrap long values, and stack the toolbar cleanly on mobile.
 
 ## [Unreleased]
-
-- The generated Users CRUD can now assign Identity roles at `/users/{id}/roles` with a
-  single save, invalidating `PermissionCache` so effective permissions update immediately.
-
-- Fixed the table layout at every width: `.table-wrap` was `overflow-x: auto`, which
-  per spec computes `overflow-y` to `auto` as well, so opening a `⋯` row menu turned
-  the table into a scroll container that clipped the header and the rows into a slice.
-  It is now `overflow: visible` with `overflow-wrap: anywhere` on cells, the header
-  row is hidden deterministically in card mode (`display: none`), the toolbar stacks
-  cleanly on narrow screens, and search field plus button stay on one line on desktop.
-  Applies to every screen using `.data-table`: Users, Roles, Permissions, Logins,
-  Tokens, and the `_Table` component.
-
-- New application shell: a collapsible sidebar (Dashboard, Administration, Security)
-  with `aria-current="page"` and a mobile hamburger, plus a minimal topbar with the app
-  name, the Development badge, and an avatar menu holding Profile and Sign out.
-- The Welcome page is now a dashboard: users, roles, permissions, and environment
-  totals via the `_Stat` component, degrading to placeholders when the database does
-  not exist yet or the permission integration is not installed.
-- `_Navbar` was replaced by `_Sidebar`; the generated shell uses `.app-shell`,
-  `.sidebar`, and `.topbar` instead of the previous single-row navigation.
-
-- `install:permission --endpoints` now also generates a web CRUD for **Users**
-  (create with a password via `UserManager`, edit, delete, self-delete guard) and
-  upgrades Roles/Permissions screens to the same pattern: toolbar with search and a
-  primary action, create dialogs, `⋯` row menus, delete confirmation dialogs, edit
-  screens, and auto-dismissing toasts from `TempData`.
-- The role permission matrix groups permissions by `resource.*` prefix with a client
-  filter, select-all per group, and one save button.
-- Development-only branding: the topbar banner, the footer note, and the Welcome
-  "Get started" card now render only when `IWebHostEnvironment.IsDevelopment()` is
-  true, so end users see a clean shell in production.
-- Removed the repeated "Read only" / "Editable" badges from the roles, permissions,
-  logins, and tokens screens; empty states now explain the situation instead.
-
-- `install:permission --endpoints` now generates an editable CRUD stack inside the
-  application instead of delegating to the package: API and web controllers, services,
-  repository, resources, requests, validators, and Razor views for `/roles` and
-  `/permissions`. `MapLaranetPermissionEndpoints()` stays published but is no longer
-  generated.
-- Browser errors now render the branded `Views/Home/Error.cshtml` page (with
-  development-only details) instead of a raw JSON body; API clients keep the
-  `application/problem+json` contract.
-- Fixed the perceived sign-out when navigating to `/`: the Identity cookie is now
-  populated on every request, since the default scheme is JWT for API clients.
-- Fixed Users pagination links, cookie-authenticated logout antiforgery, and the
-  remember-me form binding.
-- Added read-only Identity catalogs for Roles, Permissions, External Logins, and
-  Authentication Tokens. Token values and provider keys are masked; no mutation UI is
-  exposed.
 
 ## [0.4.12] - 2026-12-26
 

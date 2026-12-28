@@ -11,9 +11,12 @@ documented in the [changelog](../../CHANGELOG.md) and in this guide.
 
 ## Current release status
 
-The current release is `0.4.13`. It adds the branded flagship UI, reusable Razor
-components, cookie-based web authentication views, Profile and Users screens, and
-`make:component`. The previous `0.4.12` release added the idempotent `install:admin`
+The current release is `0.4.14`. It adds the editable roles/permissions/users CRUD
+stack, user role assignment, sidebar shell and dashboard, responsive table fixes,
+`Laranet.Mail`, `make:component`, `make:enum`, `make:mail`, and `install:mail`.
+The `0.4.13` release added the branded flagship UI, shared Razor components,
+cookie-based web authentication views, Profile and Users screens. The `0.4.12` release
+added the idempotent `install:admin`
 command, Admin configuration and route scaffolding, `doctor` diagnostics, and
 read-only Identity inspection endpoints. The experimental Admin packages remain
 outside the compatibility promise.
@@ -32,6 +35,18 @@ This page is the place where each published migration will be recorded.
   the project. Register the new context with one line in `Program.cs` and pass
   `--context <type>` to `make:migration`, `migrate`, and `migrate:fresh`. `--seed`
   continues to apply only to the default `AppDbContext`.
+
+### Upgrading to 0.4.14
+
+- `install:permission --endpoints` now generates an editable CRUD stack inside your
+  application (controllers, services, repository, resources, requests, validators,
+  and Razor views) for Users, Roles, and Permissions, plus user role assignment at
+  `/users/{id}/roles`. It no longer generates `Routes/PermissionEndpoints.cs`; the
+  package method `MapLaranetPermissionEndpoints()` stays published for compatibility.
+- `laranet new` generates a sidebar + topbar shell and a dashboard on `/`, with
+  development-only branding hints, auto-dismissing toasts, and responsive tables.
+- `Laranet.Mail` is now published as an optional package; install it with
+  `laranet install:mail` (or `--with mail`).
 
 ### Upgrading to 0.4.13
 

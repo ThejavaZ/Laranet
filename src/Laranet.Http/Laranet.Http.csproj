@@ -7,7 +7,7 @@
 
     <!-- Package metadata -->
     <PackageId>Laranet.Http</PackageId>
-    <Version>0.4.13</Version>
+    <Version>0.4.14</Version>
     <Description>
       Optional convenience layer over HttpClient for typed, cancellation-aware API calls with safe retries.
     </Description>

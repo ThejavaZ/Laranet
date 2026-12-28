@@ -40,22 +40,23 @@ Optional, explicitly adopted exceptions are documented by ADR-0020 (convention-b
 
 Laranet is organized into independent modules.
 
-Current projects:
+Current production packages (all on the same release train):
 
-- `Laranet`: Core toolkit.
+- `Laranet`: Core toolkit, intentionally empty (ADR-0005).
 - `Laranet.Data`: Provider-neutral data and IQueryable utilities.
+- `Laranet.EntityFrameworkCore`: EF Core query execution and optional conventions.
+- `Laranet.AspNetCore`: Optional pagination and HTTP response integration.
+- `Laranet.AspNetCore.Validation`: Optional FluentValidation integration.
 - `Laranet.DependencyInjection`: Optional convention-based service registration.
 - `Laranet.Permission`: Optional Identity-based permissions over native Authorization.
-- `Laranet.AspNetCore`: Optional pagination and HTTP response integration.
+- `Laranet.Mail`: Optional MailKit-based Mailable/SMTP integration (ADR-0024).
+- `Laranet.Http`: Optional typed `HttpClient` convenience layer with safe retries.
+- `Laranet.Web`: Optional Laravel-style route facade over native endpoint routing.
 - `Laranet.Cli`: Project creation, generation, and idempotent install commands.
+- `Laranet.Admin`, `Laranet.Admin.AspNetCore`, `Laranet.Admin.EntityFrameworkCore`:
+  experimental admin integration, outside the default template.
 
-Planned integrations may include:
-
-- `Laranet.EntityFrameworkCore`
-- `Laranet.AspNetCore`
-- `Laranet.Cli`
-
-These modules must remain optional and independently maintainable.
+These modules remain optional and independently maintainable.
 
 ### Dependency Rules
 

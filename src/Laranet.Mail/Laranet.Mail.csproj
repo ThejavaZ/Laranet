@@ -7,7 +7,7 @@
 
     <!-- Package metadata -->
     <PackageId>Laranet.Mail</PackageId>
-    <Version>0.4.13</Version>
+    <Version>0.4.14</Version>
     <Description>
       Optional Mailable and SMTP email integration for Laranet applications, built on MailKit and ready for Mailpit in development.
     </Description>

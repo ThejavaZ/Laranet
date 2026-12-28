@@ -36,11 +36,11 @@ intent and shows the common combinations.
 
 ## Experimental API
 
-The Admin packages are published in `0.4.13` but remain experimental and outside the
+The Admin packages are published in `0.4.14` but remain experimental and outside the
 stable compatibility promise. Their contracts are documented here so applications can
 evaluate them accurately. The [roadmap](../roadmap/README.md) tracks future evolution.
 `Laranet.Http` and `Laranet.AspNetCore.Validation` are also documented here and ship
-with `0.4.13`.
+with `0.4.14`.
 
 ## Related
 

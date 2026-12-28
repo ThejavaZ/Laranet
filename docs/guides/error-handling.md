@@ -40,6 +40,14 @@ With this configuration:
   traces in production.
 - Status codes without a body, such as `404`, also receive a `ProblemDetails` body.
 
+## Flagship template errors
+
+The `laranet` project template registers `App/Middleware/ErrorHandlingMiddleware` and
+`ErrorPageRenderer`. Unhandled exceptions return the branded `Views/Home/Error.cshtml`
+page when the request accepts `text/html` (including exception details in Development),
+and an RFC 7807 `application/problem+json` body for API clients. Web authentication uses
+native Identity cookies, while JWT remains the default scheme for `/api/*`.
+
 ## Validation errors
 
 Return `ValidationProblemDetails` for invalid input. In MVC, `[ApiController]`

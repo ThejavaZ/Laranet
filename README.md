@@ -42,6 +42,7 @@ conventions, query utilities, integrations, and code generation on top of them.
 | `Laranet.Web` | Laravel-style route facade over native ASP.NET Core endpoint routing. |
 | `Laranet.DependencyInjection` | Opt-in convention-based service registration. |
 | `Laranet.Permission` | Identity-based roles and permissions with `[Permission]` policies. |
+| `Laranet.Mail` | Optional MailKit-based `IMailable`/`IMailer` integration with Mailpit defaults. |
 | `Laranet.Cli` | Project creation, code generation, and `install:*` commands. |
 | `Laranet.Admin` | Experimental provider-neutral admin contracts. |
 | `Laranet.Admin.AspNetCore` | Experimental Razor Pages admin integration. |
